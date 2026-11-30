@@ -994,6 +994,21 @@
     const pos = new Map(ids.map((id, i) => [id, i])), f = await fichas();
     return f.filter((x) => x.serie === serie && x.tmdb && pos.has(x.tmdb)).sort((a, b) => pos.get(a.tmdb) - pos.get(b.tmdb));
   }
+  var tpm = {};
+  function temporadaInfo(it, n) {
+    if (!it || !it.tmdb) return Promise.resolve({});
+    const k = it.tmdb + ":" + n;
+    return tpm[k] || (tpm[k] = get("".concat(TMDB, "/tv/").concat(it.tmdb, "/season/").concat(n, "?api_key=").concat(KEY2, "&language=pt-BR"), { text: false, timeout: 12e3 }).then((j) => {
+      const o = {};
+      (j.episodes || []).forEach((e) => {
+        o[e.episode_number] = { name: e.name || "", still: e.still_path ? IMG + "w300" + e.still_path : "", min: e.runtime || 0 };
+      });
+      return o;
+    }).catch(() => {
+      delete tpm[k];
+      return {};
+    }));
+  }
 
   // src/ui.js
   var toast = (m, ms = 3500) => {
@@ -1605,7 +1620,7 @@
   };
 
   // src/upd.js
-  var VER = "2.2.32";
+  var VER = "2.2.33";
   var D = () => window.__DREKZ || null;
   var nova = null;
   var mostrando = false;
@@ -2363,7 +2378,7 @@
     let n = 5;
     if (TC()) {
       const nx = proxEp(1), R = 63;
-      const el2 = h("div", { class: "nx", html: '<div class="r1"><div class="th2" style="' + thumbCss(nx.ep.n) + '"></div><div class="tx"><span>A SEGUIR</span><b>' + esc(epRot(nx.ep)) + '</b></div></div><div class="r2"></div>' });
+      const el2 = h("div", { class: "nx", html: '<div class="r1"><div class="th2" style="' + thumbCss(nx.ep.n, tmi(nx.s, nx.ep.n).still) + '"></div><div class="tx"><span>A SEGUIR</span><b>' + esc(epRot(nx.ep, nx.s)) + '</b></div></div><div class="r2"></div>' });
       const go2 = h("button", { class: "go", onclick: () => {
         aprendeCred();
         cancelaCont();
@@ -2376,6 +2391,12 @@
       el2.querySelector(".r2").append(go2, no);
       $("#pl").append(el2);
       mine.cd = { el: el2 };
+      carregaTemp(nx.s, () => {
+        if (S !== mine || !mine.cd) return;
+        const t = el2.querySelector(".th2"), b = el2.querySelector(".tx b");
+        if (t) t.style.cssText = thumbCss(nx.ep.n, tmi(nx.s, nx.ep.n).still);
+        if (b) b.textContent = epRot(nx.ep, nx.s);
+      });
       if (!estatico) mine.cd.iv = setInterval(() => {
         if (S !== mine || !mine.cd) {
           clearInterval(mine.cd && mine.cd.iv);
@@ -2474,12 +2495,30 @@
   };
   var esc = (x) => String(x == null ? "" : x).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   var GR = [["#1d4f6b", "#3b2f86"], ["#2b4c7e", "#1a1230"], ["#6b2f5c", "#1f3b73"], ["#1f6b63", "#2a1f0e"], ["#5a3a1e", "#1b2a55"], ["#3b2f86", "#0e5a52"]];
-  function thumbCss(i) {
-    const g = GR[(+i || 0) % GR.length], p = S && S.it && S.it.poster;
-    return "background:" + (p && /^https?:/.test(p) ? 'url("' + String(p).replace(/"/g, "%22") + '") center 22%/cover no-repeat,' : "") + "linear-gradient(135deg," + g[0] + "," + g[1] + ")";
+  function thumbCss(i, still) {
+    const g = GR[(+i || 0) % GR.length], p = still || S && S.it && (S.it.fundo || S.it.poster);
+    return "background:" + (p && /^https?:/.test(p) ? "url('" + String(p).replace(/['"()\s]/g, (c) => "%" + c.charCodeAt(0).toString(16)) + "') center 22%/cover no-repeat," : "") + "linear-gradient(135deg," + g[0] + "," + g[1] + ")";
   }
   var epGen = (ep) => /^Epis[oó]dio \d+$/i.test(ep.title || "");
-  var epRot = (ep) => epGen(ep) ? "Epis\xF3dio " + ep.n : ep.n + ". " + ep.title;
+  var tmi = (s, n) => S && S.tm && S.tm[s] && S.tm[s][n] || {};
+  var epNome = (s, ep) => epGen(ep) ? tmi(s, ep.n).name || "" : ep.title;
+  var epRot = (ep, s) => {
+    const nm = epNome(s, ep);
+    return nm ? ep.n + ". " + nm : "Epis\xF3dio " + ep.n;
+  };
+  function carregaTemp(s, fn) {
+    const mine = S;
+    if (!mine || !mine.it.serie) return;
+    if (mine.tm && mine.tm[s]) {
+      fn && fn();
+      return;
+    }
+    temporadaInfo(mine.it, s).then((o) => {
+      if (S !== mine) return;
+      (mine.tm = mine.tm || {})[s] = o;
+      fn && fn();
+    });
+  }
   function fechaPn() {
     const pe = $("#pl");
     pe.querySelectorAll(".pnl,.dim,.spd").forEach((e) => e.remove());
@@ -2510,7 +2549,7 @@
       osd(true);
     }, html }), bt = (ico, t, fn, cl) => h("div", { class: "btn f " + (cl || ""), onclick: fn, html: ico + "<span>" + t + "</span>" });
     const ep = S.serie && S.seasons && (S.seasons.find((x) => x.n === S.s) || { eps: [] }).eps.find((x) => x.n === S.e);
-    const sub = S.serie ? "Temporada " + S.s + " \xB7 Epis\xF3dio " + S.e + (ep && !epGen(ep) ? " \xB7 " + ep.title : "") : "";
+    const sub = S.serie ? "Temporada " + S.s + " \xB7 Epis\xF3dio " + S.e + (ep && epNome(S.s, ep) ? " \xB7 " + epNome(S.s, ep) : "") : "";
     const w = h("div", { class: "pbw" }, h("div", { class: "pb" }, h("div", { class: "bf" }), h("i")), h("div", { class: "th" }), h("div", { class: "bub" }));
     const left = h("div", { class: "g" }, bt(ICO.clock, "Velocidade (" + spd + "x)", speedMenu, "bsp"), bt(ICO.cc, "\xC1udio e legendas", audPanel)), right = h("div", { class: "g" });
     if (S.serie) {
@@ -2529,6 +2568,10 @@
       h("div", { id: "gv" })
     );
     if (briV != null && !nbri()) nivelBri(briV);
+    if (S.serie) carregaTemp(S.s, () => {
+      const sm = $("#pl .tt small"), e2 = ep && epNome(S.s, ep);
+      if (sm && e2) sm.textContent = "Temporada " + S.s + " \xB7 Epis\xF3dio " + S.e + " \xB7 " + e2;
+    });
     arrasta(w);
     paint();
   }
@@ -2561,6 +2604,9 @@
     const draw = () => {
       p.innerHTML = "";
       const se = S.seasons.find((x) => x.n === sel) || S.seasons[0];
+      if (!(S.tm && S.tm[se.n])) carregaTemp(se.n, () => {
+        if (p.isConnected && sel === se.n) draw();
+      });
       const sb = h("div", { class: "sb f", onclick: () => {
         menu = !menu;
         draw();
@@ -2588,7 +2634,7 @@
             }
             irEp({ s: se.n, ep: e });
           },
-          html: '<div class="th2" style="' + thumbCss(e.n) + '">' + (isC ? '<div class="ic">' + ICO.pz + "</div>" : "") + (pc ? '<div class="pg"><i style="width:' + pc + '%"></i></div>' : "") + '</div><div class="tx"><b>' + esc(epRot(e)) + "</b><span>" + (isC ? "Reproduzindo agora" : w ? "Assistido" : "Toque para assistir") + "</span></div>"
+          html: '<div class="th2" style="' + thumbCss(e.n, tmi(se.n, e.n).still) + '">' + (isC ? '<div class="ic">' + ICO.pz + "</div>" : "") + (pc ? '<div class="pg"><i style="width:' + pc + '%"></i></div>' : "") + '</div><div class="tx"><b>' + esc(epRot(e, se.n)) + "</b><span>" + (isC ? "Reproduzindo agora" : w ? "Assistido" : tmi(se.n, e.n).min ? tmi(se.n, e.n).min + " min" : "Toque para assistir") + "</span></div>"
         });
         if (isC) cur2 = row;
         ls.append(row);
