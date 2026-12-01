@@ -574,7 +574,7 @@
         const v = { url: l };
         if (ref) v.referer = ref;
         if (ua) v.userAgent = ua;
-        out.push({ id: "ml_" + id + "_" + n++, name: nome, cat: "\u2605 " + (grupo || "Minhas listas"), logo, variants: [v] });
+        out.push({ id: "ml_" + id + "_" + n++, name: nome, cat: "\u2605 Minhas listas", grupo: grupo || "", logo, variants: [v] });
         nome = "";
       }
     }
@@ -1649,7 +1649,7 @@
   };
 
   // src/upd.js
-  var VER = "2.2.35";
+  var VER = "2.2.36";
   var D = () => window.__DREKZ || null;
   var nova = null;
   var mostrando = false;
