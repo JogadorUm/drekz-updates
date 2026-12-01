@@ -1649,7 +1649,7 @@
   };
 
   // src/upd.js
-  var VER = "2.2.36";
+  var VER = "2.2.37";
   var D = () => window.__DREKZ || null;
   var nova = null;
   var mostrando = false;
@@ -2105,7 +2105,7 @@
             } else if (S.srcs) {
               o.fonte = S.si + 1;
               o.host = host2(S.srcs[S.si]);
-              if (ms > 1e4) hostRep.marca(o.host, false);
+              if (ms > 4e3) hostRep.marca(o.host, false);
             }
             track("trava", o);
           }
