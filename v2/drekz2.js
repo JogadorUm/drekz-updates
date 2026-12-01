@@ -1649,7 +1649,7 @@
   };
 
   // src/upd.js
-  var VER = "2.2.37";
+  var VER = "2.2.38";
   var D = () => window.__DREKZ || null;
   var nova = null;
   var mostrando = false;
@@ -4017,7 +4017,17 @@
     } } }));
     const sobre = cartao(
       h("div", { class: "as-row" }, h("div", { class: "as-tx" }, h("b", null, "Drekz TV"), h("small", null, TV() ? X.VERSAO : "Pre-Alpha " + vApp + " \xB7 n\xFAcleo " + X.VERSAO.replace(/^Pre-Alpha /, "")))),
-      h("div", { class: "as-row" }, h("div", { class: "as-tx" }, h("b", null, "Plataforma"), h("small", null, TV() ? window.tizen ? "Samsung (Tizen)" : window.Native ? "Android TV" : "Navegador" : "Android")))
+      h("div", { class: "as-row" }, h("div", { class: "as-tx" }, h("b", null, "Plataforma"), h("small", null, TV() ? window.tizen ? "Samsung (Tizen)" : window.Native ? "Android TV" : "Navegador" : "Android"))),
+      linha({ ic: "info", t: "Cat\xE1logo", s: "Toque para contar filmes e s\xE9ries", fn: (r) => {
+        const sm = r.querySelector("small");
+        sm.textContent = "Contando\u2026";
+        X.D.fichas().then((f) => {
+          const s = f.filter((x) => x.serie).length;
+          sm.textContent = f.length ? (f.length - s).toLocaleString("pt-BR") + " filmes \xB7 " + s.toLocaleString("pt-BR") + " s\xE9ries" : "Cat\xE1logo ainda n\xE3o carregou. Tente de novo.";
+        }).catch(() => {
+          sm.textContent = "N\xE3o foi poss\xEDvel contar agora.";
+        });
+      } })
     );
     const w = h("div", { class: "as-w" });
     m.append(w);
