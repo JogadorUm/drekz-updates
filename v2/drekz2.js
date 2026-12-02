@@ -215,6 +215,7 @@
     destaques: () => destaques,
     destaquesSync: () => destaquesSync,
     detalhes: () => detalhes,
+    disponiveis: () => disponiveis,
     epgFor: () => epgFor,
     fichas: () => fichas,
     fontesFilme: () => fontesFilme,
@@ -643,16 +644,25 @@
     focusFirst(m);
   }
   var CAT_URL = "https://raw.githubusercontent.com/JogadorUm/minha-lista/refs/heads/main/catalogo.txt";
+  var API_OK = (u) => /^https:\/\/(mgeb\.space\/|raw\.githubusercontent\.com\/JogadorUm\/)[^\s]+$/i.test(String(u || ""));
   var PONTE_OK = (u) => /^https:\/\/jogadorum\.github\.io\/[^\s]+$/i.test(String(u || ""));
   function parseCat(t) {
     const out = [];
-    let ponte = "", tm = false;
+    let ponte = "", tm = false, apiF = "", apiS = "";
     for (let l of String(t).split(/\r?\n/)) {
       l = l.trim();
       if (!l || l[0] === "#") continue;
       let m = /^ponte\s*[:=]\s*(https?:\/\/\S+)/i.exec(l);
       if (m) {
         if (PONTE_OK(m[1])) ponte = m[1];
+        continue;
+      }
+      m = /^(filmes|series|séries)\s*[:=]\s*(https?:\/\/\S+)/i.exec(l);
+      if (m) {
+        if (API_OK(m[2])) {
+          if (/^f/i.test(m[1])) apiF = m[2];
+          else apiS = m[2];
+        }
         continue;
       }
       if (/^tmdb\s*[:=]\s*(sim|on|true|1)\s*$/i.test(l)) {
@@ -678,7 +688,7 @@
       out.push(it);
     }
     out.forEach((x) => x.ponte = ponte);
-    return { ponte, tmdb: tm, itens: out };
+    return { ponte, tmdb: tm, apiF, apiS, itens: out };
   }
   async function catalogoExterno() {
     let t = "";
@@ -1149,14 +1159,41 @@
     const X = await catx();
     return !!(X.tmdb && X.ponte);
   }
+  function idsDe(j) {
+    const a = Array.isArray(j) ? j : j && (j.data || j.results || j.ids || j.items) || [];
+    return a.map((x) => x && typeof x === "object" ? x.tmdb_id || x.tmdb || x.id : x).map(Number).filter((n) => n > 0);
+  }
+  async function disponiveis() {
+    if (mem.disp) return mem.disp;
+    const X = await catx(), o = { f: null, s: null, ef: "", es: "" };
+    await Promise.all([["f", X.apiF], ["s", X.apiS]].map(async ([k, u]) => {
+      if (!u) return;
+      const K4 = "disp_" + k, c = cache.get(K4, null);
+      let a = null;
+      if (c && Date.now() - c.t < 432e5) a = c.s.split(",").map(Number);
+      else {
+        try {
+          a = idsDe(await get(u, { text: false, timeout: 25e3 }));
+          if (a.length) cache.set(K4, { t: Date.now(), s: a.join(",") });
+        } catch (e) {
+          a = c ? c.s.split(",").map(Number) : null;
+          o["e" + k] = c ? "" : "n\xE3o carregou";
+        }
+      }
+      if (a && a.length) o[k] = new Set(a);
+    }));
+    return mem.disp = o;
+  }
   async function tmItens(l) {
-    const X = await catx(), f = await fichas(), by = /* @__PURE__ */ new Map(), seen = /* @__PURE__ */ new Set(), out = [];
+    const X = await catx(), f = await fichas(), DP = await disponiveis(), by = /* @__PURE__ */ new Map(), seen = /* @__PURE__ */ new Set(), out = [];
     f.forEach((x) => {
       if (!x.ext && x.tmdb) by.set((x.serie ? "s" : "f") + x.tmdb, x);
     });
     for (const r of l) {
       const k = (r.serie ? "s" : "f") + r.tmdb;
       if (seen.has(k) || !r.title) continue;
+      const SS = r.serie ? DP.s : DP.f;
+      if (!by.has(k) && SS && !SS.has(r.tmdb)) continue;
       seen.add(k);
       out.push(by.get(k) || {
         id: (r.serie ? "s_" : "f_") + r.title,
@@ -1175,7 +1212,7 @@
   }
   async function tmdbLista(tm, serie, gen) {
     if (!await tmdbAtivo()) return [];
-    const ty = serie ? "tv" : "movie", gid = gen && gen !== "Todos" ? (serie ? GM.t : GM.m)[gen] : 0, K4 = "tm_" + tm + "_" + ty + "_" + (gid || 0), c = cache.get(K4, null);
+    const ty = serie ? "tv" : "movie", gid = gen && gen !== "Todos" ? (serie ? GM.t : GM.m)[gen] : 0, DP = await disponiveis(), NP = (serie ? DP.s : DP.f) ? 6 : 3, K4 = "tm_" + tm + "_" + ty + "_" + (gid || 0) + "_" + NP, c = cache.get(K4, null);
     let l;
     if (c && Date.now() - c.t < 432e5) l = c.l;
     else {
@@ -1188,7 +1225,7 @@
           return [];
         }
       };
-      l = (await Promise.all([1, 2, 3].map(g1))).flat();
+      l = (await Promise.all(Array.from({ length: NP }, (_, i) => i + 1).map(g1))).flat();
       if (l.length) cache.set(K4, { t: Date.now(), l });
     }
     return tmItens(l || []);
@@ -1813,7 +1850,7 @@
   };
 
   // src/upd.js
-  var VER = "2.2.41";
+  var VER = "2.2.42";
   var D = () => window.__DREKZ || null;
   var nova = null;
   var mostrando = false;
@@ -4262,9 +4299,12 @@
       linha({ ic: "info", t: "Cat\xE1logo", s: "Toque para contar filmes e s\xE9ries", fn: (r) => {
         const sm = r.querySelector("small");
         sm.textContent = "Contando\u2026";
-        X.D.fichas().then((f) => {
-          const s = f.filter((x) => x.serie).length;
-          sm.textContent = f.length ? (f.length - s).toLocaleString("pt-BR") + " filmes \xB7 " + s.toLocaleString("pt-BR") + " s\xE9ries" : "Cat\xE1logo ainda n\xE3o carregou. Tente de novo.";
+        Promise.all([X.D.fichas(), X.D.disponiveis(), X.D.catx()]).then(([f, dp, cx]) => {
+          const n = (x) => x.toLocaleString("pt-BR"), ss = f.filter((x) => !x.ext), se = f.filter((x) => x.ext), a = ss.filter((x) => x.serie).length, b = se.filter((x) => x.serie).length, p = [];
+          if (ss.length) p.push("Saimo " + n(ss.length - a) + " filmes \xB7 " + n(a) + " s\xE9ries");
+          if (se.length) p.push("Seu cat\xE1logo " + n(se.length - b) + " filmes \xB7 " + n(b) + " s\xE9ries");
+          if (cx.tmdb && cx.ponte) p.push("Fornecedor " + (dp.f || dp.s ? n(dp.f ? dp.f.size : 0) + " filmes \xB7 " + n(dp.s ? dp.s.size : 0) + " s\xE9ries" : cx.apiF || cx.apiS ? "lista n\xE3o carregou" : "sem lista (TMDB completo)"));
+          sm.textContent = p.length ? p.join(" | ") : "Cat\xE1logo ainda n\xE3o carregou. Tente de novo.";
         }).catch(() => {
           sm.textContent = "N\xE3o foi poss\xEDvel contar agora.";
         });
