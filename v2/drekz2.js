@@ -218,6 +218,7 @@
     epgFor: () => epgFor,
     fichas: () => fichas,
     fontesFilme: () => fontesFilme,
+    origem: () => origem,
     parseCanais: () => parseCanais,
     porProvedor: () => porProvedor,
     porTipo: () => porTipo,
@@ -968,6 +969,10 @@
       if (X.tmdb && X.ponte) Object.assign(it, { ext: 1, ponte: X.ponte });
     }
     return it;
+  }
+  async function origem(it) {
+    await extDe(it);
+    return it.ext ? it.src ? "Link direto (seu cat\xE1logo)" : "Drekz \xB7 sua ponte (jogadorum.github.io)" : "Saimo";
   }
   async function fontesFilme(it) {
     if (it.sources && it.sources.length) return it.sources;
@@ -1808,7 +1813,7 @@
   };
 
   // src/upd.js
-  var VER = "2.2.40";
+  var VER = "2.2.41";
   var D = () => window.__DREKZ || null;
   var nova = null;
   var mostrando = false;
@@ -5067,7 +5072,12 @@
       const bg = h("div", { class: "bg", style: it.fundo ? "background-image:url('" + it.fundo + "')" : "" });
       const metaTxt = () => [it.ano, it.serie ? "S\xE9rie" : "Filme", it.genres && it.genres.join(" \xB7 "), it.nota ? "\u2605 " + it.nota.toFixed(1) : ""].filter(Boolean).join("  \xB7  ");
       const metaEl = h("div", { class: "meta" }, metaTxt()), sinEl = h("p", null, it.sinopse || "");
-      const tx2 = h("div", { class: "tx" }, h("h1", null, it.title), metaEl, sinEl);
+      const orEl = h("div", { class: "meta", style: "opacity:.75;margin:-4px 0 8px" }, "");
+      origem(it).then((o) => {
+        orEl.textContent = "Fonte: " + o;
+      }).catch(() => {
+      });
+      const tx2 = h("div", { class: "tx" }, h("h1", null, it.title), metaEl, orEl, sinEl);
       const btns = h("div", { style: "margin-bottom:28px" });
       tx2.append(btns);
       m.append(h("div", { class: "det" }, bg, h("div", { class: "in" }, h("div", { class: "po", style: it.poster ? "background-image:url('" + it.poster + "')" : "" }), tx2)));
