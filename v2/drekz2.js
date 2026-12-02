@@ -226,10 +226,12 @@
     recarregar: () => recarregar,
     temporadaInfo: () => temporadaInfo,
     temporadas: () => temporadas,
+    tipoTM: () => tipoTM,
     tmdbAtivo: () => tmdbAtivo,
     tmdbBusca: () => tmdbBusca,
     tmdbBuscaItens: () => tmdbBuscaItens,
-    tmdbLista: () => tmdbLista
+    tmdbLista: () => tmdbLista,
+    tmdbProv: () => tmdbProv
   });
 
   // src/store.js
@@ -1154,7 +1156,13 @@
     m: { "A\xE7\xE3o": 28, "Aventura": 12, "Anima\xE7\xE3o": 16, "Com\xE9dia": 35, "Crime": 80, "Document\xE1rio": 99, "Drama": 18, "Fam\xEDlia": 10751, "Fantasia": 14, "Terror": 27, "Romance": 10749, "Fic\xE7\xE3o cient\xEDfica": 878, "Suspense": 53 },
     t: { "A\xE7\xE3o e Aventura": 10759, "Anima\xE7\xE3o": 16, "Com\xE9dia": 35, "Crime": 80, "Document\xE1rio": 99, "Drama": 18, "Fam\xEDlia": 10751, "Mist\xE9rio": 9648, "Sci-Fi e Fantasia": 10765, "Reality": 10764 }
   };
-  var TMGEN = (serie) => Object.keys(serie ? GM.t : GM.m);
+  var GAN = {
+    m: { "A\xE7\xE3o": 28, "Aventura": 12, "Com\xE9dia": 35, "Drama": 18, "Fantasia": 14, "Fic\xE7\xE3o cient\xEDfica": 878, "Romance": 10749, "Terror": 27 },
+    t: { "A\xE7\xE3o e Aventura": 10759, "Com\xE9dia": 35, "Drama": 18, "Sci-Fi e Fantasia": 10765, "Mist\xE9rio": 9648, "Crime": 80 }
+  };
+  var GDO = { m: { "Com\xE9dia": 35, "Romance": 10749, "Mist\xE9rio": 9648, "A\xE7\xE3o": 28 }, t: { "Com\xE9dia": 35, "Crime": 80, "Mist\xE9rio": 9648, "Sci-Fi e Fantasia": 10765, "A\xE7\xE3o e Aventura": 10759, "Fam\xEDlia": 10751 } };
+  var gmapa = (tm, serie) => (tm === "anime" ? GAN : tm === "dorama" ? GDO : GM)[serie ? "t" : "m"];
+  var TMGEN = (serie, tm) => Object.keys(gmapa(tm, serie));
   async function tmdbAtivo() {
     const X = await catx();
     return !!(X.tmdb && X.ponte);
@@ -1210,25 +1218,54 @@
     }
     return out;
   }
+  var tmCache = async (K4, mk) => {
+    const c = cache.get(K4, null);
+    if (c && Date.now() - c.t < 432e5) return c.l;
+    const l = await mk();
+    if (l && l.length) cache.set(K4, { t: Date.now(), l });
+    return l || [];
+  };
+  var tmPaginas = async (ep, serie, n) => {
+    const sep = ep.includes("?") ? "&" : "?";
+    const g1 = async (pg) => {
+      try {
+        const j = await get("".concat(TMDB, "/").concat(ep).concat(sep, "api_key=").concat(KEY2, "&language=pt-BR&page=").concat(pg), { text: false, timeout: 1e4 });
+        return (j.results || []).filter((r) => r.poster_path).map((r) => ({ tmdb: r.id, title: r.title || r.name, poster: r.poster_path, serie }));
+      } catch (e) {
+        return [];
+      }
+    };
+    return (await Promise.all(Array.from({ length: n }, (_, i) => i + 1).map(g1))).flat();
+  };
   async function tmdbLista(tm, serie, gen) {
     if (!await tmdbAtivo()) return [];
-    const ty = serie ? "tv" : "movie", gid = gen && gen !== "Todos" ? (serie ? GM.t : GM.m)[gen] : 0, DP = await disponiveis(), NP = (serie ? DP.s : DP.f) ? 6 : 3, K4 = "tm_" + tm + "_" + ty + "_" + (gid || 0) + "_" + NP, c = cache.get(K4, null);
-    let l;
-    if (c && Date.now() - c.t < 432e5) l = c.l;
-    else {
-      const ep = gid ? "discover/".concat(ty, "?with_genres=").concat(gid, "&sort_by=").concat(tm === "top" ? "vote_average.desc&vote_count.gte=500" : "popularity.desc") : { popular: ty + "/popular", top: ty + "/top_rated", now: serie ? "tv/on_the_air" : "movie/now_playing" }[tm], sep = ep.includes("?") ? "&" : "?";
-      const g1 = async (pg) => {
-        try {
-          const j = await get("".concat(TMDB, "/").concat(ep).concat(sep, "api_key=").concat(KEY2, "&language=pt-BR&page=").concat(pg), { text: false, timeout: 1e4 });
-          return (j.results || []).filter((r) => r.poster_path).map((r) => ({ tmdb: r.id, title: r.title || r.name, poster: r.poster_path, serie }));
-        } catch (e) {
-          return [];
-        }
-      };
-      l = (await Promise.all(Array.from({ length: NP }, (_, i) => i + 1).map(g1))).flat();
-      if (l.length) cache.set(K4, { t: Date.now(), l });
-    }
-    return tmItens(l || []);
+    const ty = serie ? "tv" : "movie", gid = gen && gen !== "Todos" ? gmapa(tm, serie)[gen] : 0, DP = await disponiveis(), NP = ((serie ? DP.s : DP.f) ? 6 : 3) + (tm === "anime" || tm === "dorama" ? 2 : 0);
+    const K4 = "tm_" + tm + "_" + ty + "_" + (gid || 0) + "_" + NP;
+    const l = await tmCache(K4, async () => {
+      if (tm === "anime") {
+        const g = [16, gid].filter(Boolean).join(",");
+        const [a, b] = await Promise.all([
+          tmPaginas("discover/".concat(ty, "?with_genres=").concat(g, "&with_original_language=ja&sort_by=popularity.desc"), serie, NP),
+          gid ? [] : tmPaginas("discover/".concat(ty, "?watch_region=BR&with_watch_providers=283&with_watch_monetization_types=flatrate&sort_by=popularity.desc"), serie, 3)
+        ]);
+        return [...a, ...b];
+      }
+      if (tm === "dorama") return tmPaginas("discover/".concat(ty, "?with_origin_country=").concat(encodeURIComponent("KR|JP|CN|TW|TH"), "&with_genres=").concat(gid || 18, "&without_genres=16&sort_by=popularity.desc"), serie, NP);
+      const ep = gid ? "discover/".concat(ty, "?with_genres=").concat(gid, "&sort_by=").concat(tm === "top" ? "vote_average.desc&vote_count.gte=500" : "popularity.desc") : { popular: ty + "/popular", top: ty + "/top_rated", now: serie ? "tv/on_the_air" : "movie/now_playing" }[tm];
+      return tmPaginas(ep, serie, NP);
+    });
+    return tmItens(l);
+  }
+  async function tmdbProv(p, serie) {
+    if (!await tmdbAtivo()) return [];
+    const ty = serie ? "tv" : "movie", DP = await disponiveis(), NP = (serie ? DP.s : DP.f) ? 6 : 3;
+    const l = await tmCache("tp_" + p.id + "_" + ty + "_" + NP, () => tmPaginas("discover/".concat(ty, "?watch_region=BR&with_watch_providers=").concat(encodeURIComponent(p.id), "&with_watch_monetization_types=flatrate&sort_by=popularity.desc"), serie, NP));
+    return tmItens(l);
+  }
+  async function tipoTM(chave2, serie, gen) {
+    const [a, b] = await Promise.all([porTipo(chave2, serie), tmdbLista(chave2, serie, gen)]), seen = new Set(b.map((x) => x.tmdb).filter(Boolean));
+    const extra = a.filter((x) => !x.tmdb || !seen.has(x.tmdb)).filter((x) => !gen || gen === "Todos" || (x.genres || []).some((g) => norm(g).includes(norm(gen))));
+    return [...b, ...extra];
   }
   async function tmdbBuscaItens(q) {
     if (!await tmdbAtivo()) return [];
@@ -1850,7 +1887,7 @@
   };
 
   // src/upd.js
-  var VER = "2.2.42";
+  var VER = "2.2.43";
   var D = () => window.__DREKZ || null;
   var nova = null;
   var mostrando = false;
@@ -5335,7 +5372,7 @@
     if (!todos.length && !tmOn) return m.append(h("div", { class: "vazio" }, "Cat\xE1logo n\xE3o carregou. Confira a internet."));
     const cat = arg && arg.cat || "Tudo", gn = arg && arg.gen || "Todos", lt = arg && arg.letra || "";
     const re = (a) => go(serie ? "series" : "filmes", __spreadValues({ cat, gen: gn, letra: lt }, a), { push: false });
-    const cats = [{ n: "Tudo" }, ...tmOn ? [{ n: "Populares", tm: "popular" }, { n: "Mais bem avaliados", tm: "top" }, { n: serie ? "No ar" : "Em cartaz", tm: "now" }] : [], { n: "Animes", k: "anime", c: "#FFB454" }, { n: "Doramas", k: "dorama", c: "#FF7EB6" }, ...PROV];
+    const cats = [{ n: "Tudo" }, ...tmOn ? [{ n: "Populares", tm: "popular" }, { n: "Mais bem avaliados", tm: "top" }, { n: serie ? "No ar" : "Em cartaz", tm: "now" }] : [], { n: "Animes", k: "anime", c: "#FFB454" }, { n: "Doramas", k: "dorama", c: "#FF7EB6" }, ...PROV.filter((p) => !(tmOn && p.n === "Crunchyroll"))];
     m.append(h("div", { class: "chips" }, cats.map((c) => h(
       "div",
       { class: "chip f" + (c.n === cat ? " sel" : ""), style: c.n === cat && c.c ? "background:" + c.c + ";color:#0a0612" : "", onclick: () => c.n === cat ? null : re({ cat: c.n, gen: "Todos", letra: "" }) },
@@ -5370,10 +5407,10 @@
       mostra();
     } else {
       const c = cats.find((x) => x.n === cat) || cats[0];
-      if (c.tm) m.append(h("div", { class: "chips" }, ["Todos", ...TMGEN(serie)].map((g) => h("div", { class: "chip f" + (g === gn ? " sel" : ""), onclick: () => re({ gen: g }) }, g))));
+      if (c.tm || tmOn && c.k) m.append(h("div", { class: "chips" }, ["Todos", ...TMGEN(serie, c.tm || c.k)].map((g) => h("div", { class: "chip f" + (g === gn ? " sel" : ""), onclick: () => re({ gen: g }) }, g))));
       m.append(grid);
       grid.append(h("div", { class: "vazio" }, "Buscando " + cat + "..."));
-      (c.tm ? tmdbLista(c.tm, serie, gn) : c.k ? porTipo(c.k, serie) : porProvedor(c, serie)).then((r) => {
+      (c.tm ? tmdbLista(c.tm, serie, gn) : c.k ? tmOn ? tipoTM(c.k, serie, gn) : porTipo(c.k, serie) : tmOn ? tmdbProv(c, serie) : porProvedor(c, serie)).then((r) => {
         if (!grid.isConnected) return;
         l = r;
         mostra();

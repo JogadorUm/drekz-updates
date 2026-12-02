@@ -1,1 +1,1 @@
-{"codigo": 173, "versao": "2.2.42", "notas": "Novo: o catálogo mostra só os títulos que o fornecedor tem (listas de IDs do TMDB), e o contador em Ajustes separa Saimo, seu catálogo e fornecedor.", "arquivo": "apk/DrekzConnect.apk", "tamanho": 7586001}
+{"codigo": 174, "versao": "2.2.43", "notas": "Novo: Animes e Doramas vêm do TMDB (completos, com gêneros); provedores puxam o catálogo completo; Crunchyroll agora está dentro de Animes.", "arquivo": "apk/DrekzConnect.apk", "tamanho": 7586765}
