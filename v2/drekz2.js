@@ -207,9 +207,11 @@
   var data_exports = {};
   __export(data_exports, {
     PROV: () => PROV,
+    TMGEN: () => TMGEN,
     canais: () => canais,
     canaisSync: () => canaisSync,
     categorias: () => categorias,
+    catx: () => catx,
     destaques: () => destaques,
     destaquesSync: () => destaquesSync,
     detalhes: () => detalhes,
@@ -222,7 +224,10 @@
     recarregar: () => recarregar,
     temporadaInfo: () => temporadaInfo,
     temporadas: () => temporadas,
-    tmdbBusca: () => tmdbBusca
+    tmdbAtivo: () => tmdbAtivo,
+    tmdbBusca: () => tmdbBusca,
+    tmdbBuscaItens: () => tmdbBuscaItens,
+    tmdbLista: () => tmdbLista
   });
 
   // src/store.js
@@ -636,15 +641,21 @@
     desenha();
     focusFirst(m);
   }
+  var CAT_URL = "https://raw.githubusercontent.com/JogadorUm/minha-lista/refs/heads/main/catalogo.txt";
+  var PONTE_OK = (u) => /^https:\/\/jogadorum\.github\.io\/[^\s]+$/i.test(String(u || ""));
   function parseCat(t) {
     const out = [];
-    let ponte = "";
+    let ponte = "", tm = false;
     for (let l of String(t).split(/\r?\n/)) {
       l = l.trim();
       if (!l || l[0] === "#") continue;
-      const m = /^ponte\s*[:=]\s*(https?:\/\/\S+)/i.exec(l);
+      let m = /^ponte\s*[:=]\s*(https?:\/\/\S+)/i.exec(l);
       if (m) {
-        ponte = m[1];
+        if (PONTE_OK(m[1])) ponte = m[1];
+        continue;
+      }
+      if (/^tmdb\s*[:=]\s*(sim|on|true|1)\s*$/i.test(l)) {
+        tm = true;
         continue;
       }
       const o = (l.includes("	") ? l.split("	") : l.split("|")).map((x) => x.trim());
@@ -666,73 +677,20 @@
       out.push(it);
     }
     out.forEach((x) => x.ponte = ponte);
-    return { ponte, itens: out };
+    return { ponte, tmdb: tm, itens: out };
   }
   async function catalogoExterno() {
-    let u = (prefs.get().catExt || "").trim();
-    if (!u) return { ponte: "", itens: [] };
-    const nz = normaliza(u);
-    if (nz.erro || !nz.url) return { ponte: "", itens: [] };
     let t = "";
     const c = cache.get("catx", null);
     try {
-      t = await get(nz.url, { timeout: 2e4 });
-      cache.set("catx", { u: nz.url, t });
+      t = await get(CAT_URL, { timeout: 2e4 });
+      if (/^\s*(#|ponte|tmdb|[sf]\s*[|\t])/im.test(t)) cache.set("catx", { u: CAT_URL, t });
+      else t = "";
     } catch (e) {
-      t = c && c.u === nz.url ? c.t : "";
+      t = "";
     }
+    if (!t && c && c.u === CAT_URL) t = c.t;
     return parseCat(t);
-  }
-  function telaCatExt(m) {
-    const st = h("div", { class: "vazio", style: "padding:6px 8px 14px" }, "");
-    const inp = h("input", { class: "f cx-txt", type: "text", placeholder: "Endere\xE7o do catalogo.txt (GitHub)", autocomplete: "off", autocapitalize: "off", spellcheck: "false", "data-first": 1, value: prefs.get().catExt || "", style: "width:100%;max-width:900px;font-size:26px;padding:14px 20px;box-sizing:border-box;margin:0 0 12px" });
-    const btn2 = (t, fn, x) => h("div", { class: "btn f" + (x ? " pri" : ""), onclick: fn }, t);
-    const salva3 = async () => {
-      const u = inp.value.trim();
-      if (!u) {
-        prefs.set({ catExt: "" });
-        cache.set("catx", null);
-        recarregar();
-        st.textContent = "Cat\xE1logo externo removido.";
-        return;
-      }
-      const nz = normaliza(u);
-      if (nz.erro) {
-        st.textContent = nz.erro;
-        return;
-      }
-      if (!/^https?:\/\/\S+$/i.test(nz.url)) {
-        st.textContent = "Digite um endere\xE7o que comece com http:// ou https://";
-        return;
-      }
-      st.textContent = "Conferindo o cat\xE1logo...";
-      let t;
-      try {
-        t = await get(nz.url, { timeout: 15e3 });
-      } catch (e) {
-        st.textContent = "N\xE3o consegui abrir esse endere\xE7o (sem acesso ou fora do ar).";
-        return;
-      }
-      const r = parseCat(t);
-      if (!r.itens.length) {
-        st.textContent = "N\xE3o encontrei t\xEDtulos nesse arquivo. Confira o formato das linhas.";
-        return;
-      }
-      prefs.set({ catExt: u });
-      cache.set("catx", { u: nz.url, t });
-      recarregar();
-      const ns = r.itens.filter((x) => x.serie).length;
-      st.textContent = r.itens.length - ns + " filmes e " + ns + " s\xE9ries adicionados." + (r.ponte ? "" : " Aten\xE7\xE3o: falta a linha \u201Cponte: https://\u2026\u201D no come\xE7o do arquivo; sem ela s\xF3 tocam os filmes com link direto.");
-    };
-    m.append(
-      h("h1", null, "Cat\xE1logo externo"),
-      h("div", { class: "vazio", style: "padding:0 8px 10px" }, "Cole o endere\xE7o do seu catalogo.txt (pode ser o link normal do arquivo no GitHub). Os t\xEDtulos aparecem junto com os outros em Filmes, S\xE9ries e Animes. Deixe vazio e salve para remover. O Drekz n\xE3o fornece nem hospeda esse conte\xFAdo: voc\xEA \xE9 respons\xE1vel pelo que adicionar."),
-      inp,
-      btn2("Salvar e conferir", salva3, 1),
-      st,
-      btn2("Voltar", () => window.__drekz.go("ajustes"))
-    );
-    focusFirst(m);
   }
 
   // src/data.js
@@ -885,6 +843,10 @@
     });
   }
   var poster = (p, w) => !p ? "" : /^https?:/.test(p) ? p : IMG + w + p;
+  async function catx() {
+    if (mem.catx) return mem.catx;
+    return mem.catx = await catalogoExterno();
+  }
   async function fichas() {
     if (mem.fichas) return mem.fichas;
     const out = [];
@@ -909,7 +871,7 @@
     }
     try {
       const ids = new Set(out.map((x) => x.id));
-      for (const x of (await catalogoExterno()).itens) if (!ids.has(x.id)) {
+      for (const x of (await catx()).itens) if (!ids.has(x.id)) {
         ids.add(x.id);
         out.push(x);
       }
@@ -1000,8 +962,10 @@
   async function extDe(it) {
     if (it.ext) return it;
     const f = (await fichas()).find((x) => x.id === it.id);
-    if (f && f.ext) {
-      Object.assign(it, { ext: 1, ponte: f.ponte, src: f.src, eps: f.eps, tmdb: it.tmdb || f.tmdb });
+    if (f && f.ext) Object.assign(it, { ext: 1, ponte: f.ponte, src: f.src, eps: f.eps, tmdb: it.tmdb || f.tmdb });
+    else if (!f && it.tmdb) {
+      const X = await catx();
+      if (X.tmdb && X.ponte) Object.assign(it, { ext: 1, ponte: X.ponte });
     }
     return it;
   }
@@ -1170,6 +1134,68 @@
       delete tpm[k];
       return {};
     }));
+  }
+  var GM = {
+    m: { "A\xE7\xE3o": 28, "Aventura": 12, "Anima\xE7\xE3o": 16, "Com\xE9dia": 35, "Crime": 80, "Document\xE1rio": 99, "Drama": 18, "Fam\xEDlia": 10751, "Fantasia": 14, "Terror": 27, "Romance": 10749, "Fic\xE7\xE3o cient\xEDfica": 878, "Suspense": 53 },
+    t: { "A\xE7\xE3o e Aventura": 10759, "Anima\xE7\xE3o": 16, "Com\xE9dia": 35, "Crime": 80, "Document\xE1rio": 99, "Drama": 18, "Fam\xEDlia": 10751, "Mist\xE9rio": 9648, "Sci-Fi e Fantasia": 10765, "Reality": 10764 }
+  };
+  var TMGEN = (serie) => Object.keys(serie ? GM.t : GM.m);
+  async function tmdbAtivo() {
+    const X = await catx();
+    return !!(X.tmdb && X.ponte);
+  }
+  async function tmItens(l) {
+    const X = await catx(), f = await fichas(), by = /* @__PURE__ */ new Map(), seen = /* @__PURE__ */ new Set(), out = [];
+    f.forEach((x) => {
+      if (!x.ext && x.tmdb) by.set((x.serie ? "s" : "f") + x.tmdb, x);
+    });
+    for (const r of l) {
+      const k = (r.serie ? "s" : "f") + r.tmdb;
+      if (seen.has(k) || !r.title) continue;
+      seen.add(k);
+      out.push(by.get(k) || {
+        id: (r.serie ? "s_" : "f_") + r.title,
+        title: r.title,
+        serie: !!r.serie,
+        tmdb: r.tmdb,
+        poster: r.poster ? IMG + "w342" + r.poster : "",
+        genres: [],
+        letra: /[A-Z]/.test(r.title[0].toUpperCase()) ? r.title[0].toUpperCase() : "#",
+        n: norm(r.title),
+        ext: 1,
+        ponte: X.ponte
+      });
+    }
+    return out;
+  }
+  async function tmdbLista(tm, serie, gen) {
+    if (!await tmdbAtivo()) return [];
+    const ty = serie ? "tv" : "movie", gid = gen && gen !== "Todos" ? (serie ? GM.t : GM.m)[gen] : 0, K4 = "tm_" + tm + "_" + ty + "_" + (gid || 0), c = cache.get(K4, null);
+    let l;
+    if (c && Date.now() - c.t < 432e5) l = c.l;
+    else {
+      const ep = gid ? "discover/".concat(ty, "?with_genres=").concat(gid, "&sort_by=").concat(tm === "top" ? "vote_average.desc&vote_count.gte=500" : "popularity.desc") : { popular: ty + "/popular", top: ty + "/top_rated", now: serie ? "tv/on_the_air" : "movie/now_playing" }[tm], sep = ep.includes("?") ? "&" : "?";
+      const g1 = async (pg) => {
+        try {
+          const j = await get("".concat(TMDB, "/").concat(ep).concat(sep, "api_key=").concat(KEY2, "&language=pt-BR&page=").concat(pg), { text: false, timeout: 1e4 });
+          return (j.results || []).filter((r) => r.poster_path).map((r) => ({ tmdb: r.id, title: r.title || r.name, poster: r.poster_path, serie }));
+        } catch (e) {
+          return [];
+        }
+      };
+      l = (await Promise.all([1, 2, 3].map(g1))).flat();
+      if (l.length) cache.set(K4, { t: Date.now(), l });
+    }
+    return tmItens(l || []);
+  }
+  async function tmdbBuscaItens(q) {
+    if (!await tmdbAtivo()) return [];
+    try {
+      const j = await get("".concat(TMDB, "/search/multi?api_key=").concat(KEY2, "&language=pt-BR&query=").concat(encodeURIComponent(q)), { text: false, timeout: 8e3 });
+      return tmItens((j.results || []).filter((r) => (r.media_type === "movie" || r.media_type === "tv") && r.poster_path).map((r) => ({ tmdb: r.id, title: r.title || r.name, poster: r.poster_path, serie: r.media_type === "tv" })));
+    } catch (e) {
+      return [];
+    }
   }
 
   // src/ui.js
@@ -1782,7 +1808,7 @@
   };
 
   // src/upd.js
-  var VER = "2.2.39";
+  var VER = "2.2.40";
   var D = () => window.__DREKZ || null;
   var nova = null;
   var mostrando = false;
@@ -2096,6 +2122,10 @@
   function abrirEmbed(it, ctx) {
     limpa();
     const url3 = String(ctx.srcs[0]).replace(/^embed:/, ""), todos = [];
+    if (!/^https:\/\/jogadorum\.github\.io\//i.test(url3)) {
+      toast("Fonte n\xE3o permitida.");
+      return;
+    }
     (ctx.seasons || []).forEach((se) => se.eps.forEach((ep) => todos.push({ s: se.n, ep })));
     const i = todos.findIndex((x) => x.s === ctx.s && x.ep.n === ctx.e);
     const vai = (d) => {
@@ -3445,13 +3475,21 @@
     let r = lista2.map((it) => ({ it, s: score(q, qt, it) })).filter((x) => x.s > 0).sort((a, b) => b.s - a.s).map((x) => x.it);
     if (r.length < 6) {
       const ids = await tmdbBusca(texto2);
-      const seen = new Set(r.map((x) => x.id));
+      const seen2 = new Set(r.map((x) => x.id));
       for (const x of ids) {
         const f = lista2.find((y) => y.tmdb === x.tmdb && y.serie === x.tv);
-        if (f && !seen.has(f.id)) {
-          seen.add(f.id);
+        if (f && !seen2.has(f.id)) {
+          seen2.add(f.id);
           r.push(f);
         }
+      }
+    }
+    const seen = new Set(r.map((x) => (x.serie ? "s" : "f") + x.tmdb));
+    for (const it of await tmdbBuscaItens(texto2)) {
+      const k = (it.serie ? "s" : "f") + it.tmdb;
+      if (!seen.has(k)) {
+        seen.add(k);
+        r.push(it);
       }
     }
     return r.slice(0, 120);
@@ -4119,7 +4157,6 @@
       sec(
         "CONTE\xDADO",
         linha({ ic: "list", t: "Minhas listas (M3U)", val: nl ? nl + (nl === 1 ? " lista" : " listas") : "", nav: 1, fn: () => X.go("listas") }),
-        linha({ ic: "list", t: "Cat\xE1logo externo", s: "Filmes, s\xE9ries e animes do seu reposit\xF3rio", val: p().catExt ? "Ligado" : "", nav: 1, fn: () => X.go("catext") }),
         linha({ ic: "ch", t: "Canais extras", s: "Reserva e \u201CMais canais\u201D", sw: { on: p().extras !== false, fn: (v) => {
           X.prefs.set({ extras: v });
           X.D.recarregar && X.D.recarregar();
@@ -5117,9 +5154,6 @@
     listas(m) {
       telaListas(m);
     },
-    catext(m) {
-      telaCatExt(m);
-    },
     conta(m) {
       telaConta(m);
     },
@@ -5245,13 +5279,13 @@
     const sel = serie ? "series" : "filmes";
     m.append(h("h1", null, serie ? "S\xE9ries" : "Filmes"), abasAssistir(sel));
     aguarda(m);
-    const todos = (await fichas()).filter((f) => f.serie === serie);
+    const todos = (await fichas()).filter((f) => f.serie === serie), tmOn = await tmdbAtivo();
     m.innerHTML = "";
     m.append(h("h1", null, serie ? "S\xE9ries" : "Filmes"), abasAssistir(sel));
-    if (!todos.length) return m.append(h("div", { class: "vazio" }, "Cat\xE1logo n\xE3o carregou. Confira a internet."));
+    if (!todos.length && !tmOn) return m.append(h("div", { class: "vazio" }, "Cat\xE1logo n\xE3o carregou. Confira a internet."));
     const cat = arg && arg.cat || "Tudo", gn = arg && arg.gen || "Todos", lt = arg && arg.letra || "";
     const re = (a) => go(serie ? "series" : "filmes", __spreadValues({ cat, gen: gn, letra: lt }, a), { push: false });
-    const cats = [{ n: "Tudo" }, { n: "Animes", k: "anime", c: "#FFB454" }, { n: "Doramas", k: "dorama", c: "#FF7EB6" }, ...PROV];
+    const cats = [{ n: "Tudo" }, ...tmOn ? [{ n: "Populares", tm: "popular" }, { n: "Mais bem avaliados", tm: "top" }, { n: serie ? "No ar" : "Em cartaz", tm: "now" }] : [], { n: "Animes", k: "anime", c: "#FFB454" }, { n: "Doramas", k: "dorama", c: "#FF7EB6" }, ...PROV];
     m.append(h("div", { class: "chips" }, cats.map((c) => h(
       "div",
       { class: "chip f" + (c.n === cat ? " sel" : ""), style: c.n === cat && c.c ? "background:" + c.c + ";color:#0a0612" : "", onclick: () => c.n === cat ? null : re({ cat: c.n, gen: "Todos", letra: "" }) },
@@ -5285,10 +5319,11 @@
       m.append(grid);
       mostra();
     } else {
-      const c = cats.find((x) => x.n === cat);
+      const c = cats.find((x) => x.n === cat) || cats[0];
+      if (c.tm) m.append(h("div", { class: "chips" }, ["Todos", ...TMGEN(serie)].map((g) => h("div", { class: "chip f" + (g === gn ? " sel" : ""), onclick: () => re({ gen: g }) }, g))));
       m.append(grid);
       grid.append(h("div", { class: "vazio" }, "Buscando " + cat + "..."));
-      (c.k ? porTipo(c.k, serie) : porProvedor(c, serie)).then((r) => {
+      (c.tm ? tmdbLista(c.tm, serie, gn) : c.k ? porTipo(c.k, serie) : porProvedor(c, serie)).then((r) => {
         if (!grid.isConnected) return;
         l = r;
         mostra();
