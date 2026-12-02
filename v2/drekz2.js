@@ -1245,7 +1245,7 @@
       if (tm === "anime") {
         const g = [16, gid].filter(Boolean).join(",");
         const [a, b] = await Promise.all([
-          tmPaginas("discover/".concat(ty, "?with_genres=").concat(g, "&with_original_language=ja&sort_by=popularity.desc"), serie, NP),
+          tmPaginas("discover/".concat(ty, "?with_genres=").concat(g, "&with_origin_country=").concat(encodeURIComponent("JP|CN|KR|TW|HK|TH"), "&sort_by=popularity.desc"), serie, NP),
           gid ? [] : tmPaginas("discover/".concat(ty, "?watch_region=BR&with_watch_providers=283&with_watch_monetization_types=flatrate&sort_by=popularity.desc"), serie, 3)
         ]);
         return [...a, ...b];
@@ -1887,7 +1887,7 @@
   };
 
   // src/upd.js
-  var VER = "2.2.43";
+  var VER = "2.2.44";
   var D = () => window.__DREKZ || null;
   var nova = null;
   var mostrando = false;
