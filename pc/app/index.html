@@ -9,6 +9,13 @@
 <script>
 // Usa o núcleo mais novo publicado (mesmo da TV/Box); se estiver sem internet, usa a cópia embutida.
 (function(){
+  // Identifica o app como aparelho (TV/Box/PC): libera "Conectar celular" e a verificação de atualização.
+  var BASE="https://jogadorum.github.io/drekz-updates/";
+  window.__DREKZ={emb:163,build:163,base:BASE,pc:true};
+  try{
+    var x=new XMLHttpRequest();x.open("GET",BASE+"versao.json?t="+Date.now(),false);x.timeout=4000;x.send();
+    var j=JSON.parse(x.responseText);if(j&&j.v2&&j.v2.build)window.__DREKZ.build=j.v2.build;
+  }catch(e){}
   function poe(src,fim){var s=document.createElement("script");s.src=src;s.onload=function(){var c=document.getElementById("carregando");c&&c.remove()};s.onerror=fim;document.body.appendChild(s)}
   poe("https://jogadorum.github.io/drekz-updates/v2/drekz2.js?t="+Math.floor(Date.now()/300000),function(){poe("./drekz-tv.js",function(){var c=document.getElementById("carregando");if(c)c.textContent="Não consegui carregar o Drekz TV."})});
 })();
