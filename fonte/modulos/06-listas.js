@@ -1,0 +1,235 @@
+  // src/listas.js
+  var K2 = "drekz2_listas2";
+  var mapa = () => {
+    try {
+      const o = JSON.parse(localStorage.getItem(K2) || "null");
+      if (o && typeof o === "object") return o;
+      const v = JSON.parse(localStorage.getItem("drekz2_listas") || "[]"), m = {};
+      (Array.isArray(v) ? v : []).forEach((x) => {
+        if (x && x.id && x.url) m[x.id] = { t: 1, on: 1, url: x.url, nome: x.nome || "" };
+      });
+      return m;
+    } catch (e) {
+      return {};
+    }
+  };
+  var grava = (m) => {
+    try {
+      localStorage.setItem(K2, JSON.stringify(m));
+    } catch (e) {
+    }
+  };
+  var lista = () => {
+    const m = mapa();
+    return Object.keys(m).filter((k) => m[k].on).map((k) => ({ id: k, url: m[k].url, nome: m[k].nome }));
+  };
+  var listasMapa = mapa;
+  function listasMerge(r) {
+    const m = mapa();
+    let n = 0;
+    for (const k in r || {}) {
+      const x = r[k];
+      if (!x || typeof x.t !== "number" || !x.url) continue;
+      const c = m[k];
+      if (!c || x.t > c.t) {
+        m[k] = { t: x.t, on: x.on ? 1 : 0, url: x.url, nome: x.nome || "" };
+        n++;
+      }
+    }
+    if (n) grava(m);
+    return n;
+  }
+  var aviso = () => {
+    try {
+      window.dispatchEvent(new Event("drekz-prog"));
+    } catch (e) {
+    }
+  };
+  var removeLista = (id) => {
+    const m = mapa();
+    if (m[id]) {
+      m[id] = __spreadProps(__spreadValues({}, m[id]), { t: Date.now(), on: 0 });
+      grava(m);
+      aviso();
+    }
+  };
+  function normaliza(u) {
+    u = String(u || "").trim();
+    let m;
+    if (m = /^https?:\/\/github\.com\/([^/]+)\/([^/]+)\/(?:blob|raw)\/(.+)$/i.exec(u)) return { url: "https://raw.githubusercontent.com/" + m[1] + "/" + m[2] + "/" + m[3].replace(/[?#].*$/, "") };
+    if (m = /^https?:\/\/gist\.github\.com\/([^/]+)\/([0-9a-f]+)\/?$/i.exec(u)) return { url: "https://gist.githubusercontent.com/" + m[1] + "/" + m[2] + "/raw" };
+    if (/^https?:\/\/github\.com\/[^/]+(\/[^/]+)?(\/tree\/.*)?\/?$/i.test(u)) return { erro: "Esse \xE9 o endere\xE7o da p\xE1gina do GitHub, n\xE3o de uma lista. Abra o arquivo .m3u no GitHub, toque em Raw (ou Download raw file) e copie esse endere\xE7o." };
+    return { url: u };
+  }
+  async function adicionaLista(u) {
+    const nz = normaliza(u);
+    if (nz.erro) return { ok: false, msg: nz.erro };
+    u = nz.url;
+    if (!/^https?:\/\/\S+$/i.test(u)) return { ok: false, msg: "Digite um endere\xE7o que comece com http:// ou https://" };
+    const id = hash(u), m = mapa();
+    if (m[id] && m[id].on) return { ok: false, msg: "Essa lista j\xE1 foi adicionada." };
+    let r;
+    try {
+      r = parseM3U(await get(u, { timeout: 15e3 }), "x");
+    } catch (e) {
+      return { ok: false, msg: "N\xE3o consegui abrir esse endere\xE7o (sem acesso, bloqueado ou fora do ar)." };
+    }
+    if (!r.length) return { ok: false, msg: "N\xE3o encontrei canais nesse endere\xE7o. Confira se \xE9 uma lista M3U." };
+    let nm = "";
+    try {
+      nm = u.split("/")[2] || "";
+    } catch (e) {
+    }
+    m[id] = { t: Date.now(), on: 1, url: u, nome: (nm || "Lista") + " (" + r.length + " canais)" };
+    grava(m);
+    recarregar();
+    aviso();
+    return { ok: true, n: r.length, msg: r.length + " canais adicionados em categorias com \u2605. Eles aparecem em TV ao vivo." };
+  }
+  var hash = (s) => {
+    let x = 5381;
+    for (let i = 0; i < s.length; i++) x = (x * 33 ^ s.charCodeAt(i)) >>> 0;
+    return x.toString(36);
+  };
+  function parseM3U(t, id) {
+    const out = [];
+    let nome = "", logo = "", grupo = "", ref = "", ua = "", n = 0;
+    for (let l of String(t).split(/\r?\n/)) {
+      l = l.trim();
+      if (!l) continue;
+      if (l.startsWith("#EXTINF")) {
+        const i = l.lastIndexOf(",");
+        nome = i >= 0 ? l.slice(i + 1).trim() : "";
+        const g = /group-title="([^"]*)"/.exec(l), lg = /tvg-logo="([^"]*)"/.exec(l);
+        grupo = g ? g[1] : "";
+        logo = lg ? lg[1] : "";
+        ref = "";
+        ua = "";
+      } else if (/^#EXTVLCOPT:http-referrer=/i.test(l)) ref = l.split("=").slice(1).join("=");
+      else if (/^#EXTVLCOPT:http-user-agent=/i.test(l)) ua = l.split("=").slice(1).join("=");
+      else if (l[0] !== "#" && /^https?:\/\//i.test(l) && nome) {
+        const v = { url: l };
+        if (ref) v.referer = ref;
+        if (ua) v.userAgent = ua;
+        out.push({ id: "ml_" + id + "_" + n++, name: nome, cat: "\u2605 Minhas listas", grupo: grupo || "", logo, variants: [v] });
+        nome = "";
+      }
+    }
+    return out;
+  }
+  async function carregaListas() {
+    const out = [];
+    for (const it of lista()) {
+      let r = null;
+      try {
+        const t = await get(it.url, { timeout: 15e3 });
+        r = parseM3U(t, it.id);
+        if (r.length) cache.set("ml_" + it.id, r);
+      } catch (e) {
+      }
+      if (!r || !r.length) r = cache.get("ml_" + it.id, []);
+      out.push(...r);
+    }
+    return out;
+  }
+  function telaListas(m) {
+    const st = h("div", { class: "vazio", style: "padding:6px 8px 14px" }, "");
+    const ls = h("div");
+    const inp = h("input", { class: "f cx-txt", type: "text", placeholder: "Endere\xE7o da lista (http://... .m3u)", autocomplete: "off", autocapitalize: "off", spellcheck: "false", "data-first": 1, style: "width:100%;max-width:900px;font-size:26px;padding:14px 20px;border-radius:14px;border:3px solid transparent;background:var(--card);color:var(--tx);margin:10px 0" });
+    const btn2 = (t, fn, x) => h("div", { class: "btn f" + (x ? " pri" : ""), onclick: fn }, t);
+    const desenha = () => {
+      ls.innerHTML = "";
+      lista().forEach((it) => ls.append(h(
+        "div",
+        { class: "row f", onclick: () => {
+          removeLista(it.id);
+          recarregar();
+          toast("Lista removida", 2500);
+          desenha();
+        } },
+        h("div", null, it.nome, h("small", null, it.url)),
+        h("b", null, "Remover")
+      )));
+      if (!lista().length) ls.append(h("div", { class: "vazio" }, "Nenhuma lista adicionada."));
+    };
+    const add = async () => {
+      st.textContent = "Conferindo a lista...";
+      const r = await adicionaLista(inp.value);
+      st.textContent = r.msg;
+      if (r.ok) {
+        inp.value = "";
+        desenha();
+      }
+    };
+    m.append(
+      h("h1", null, "Minhas listas (M3U)"),
+      h("div", { class: "vazio", style: "padding:0 8px 10px" }, "Adicione o endere\xE7o de uma lista M3U sua. Ela fica salva na sua conta Drekz (se estiver conectada) para aparecer nos seus outros aparelhos. O Drekz n\xE3o fornece nem hospeda esses canais: voc\xEA \xE9 respons\xE1vel pelo conte\xFAdo das listas que adicionar. Dica: no celular conectado d\xE1 para digitar o endere\xE7o pelo teclado."),
+      inp,
+      btn2("Adicionar lista", add, 1),
+      st,
+      ls,
+      btn2("Voltar", () => window.__drekz.go("ajustes"))
+    );
+    desenha();
+    focusFirst(m);
+  }
+  var CAT_URL = "https://raw.githubusercontent.com/JogadorUm/minha-lista/refs/heads/main/catalogo.txt";
+  var API_OK = (u) => /^https:\/\/(mgeb\.space\/|raw\.githubusercontent\.com\/JogadorUm\/)[^\s]+$/i.test(String(u || ""));
+  var PONTE_OK = (u) => /^https:\/\/jogadorum\.github\.io\/[^\s]+$/i.test(String(u || ""));
+  function parseCat(t) {
+    const out = [];
+    let ponte = "", tm = false, apiF = "", apiS = "";
+    for (let l of String(t).split(/\r?\n/)) {
+      l = l.trim();
+      if (!l || l[0] === "#") continue;
+      let m = /^ponte\s*[:=]\s*(https?:\/\/\S+)/i.exec(l);
+      if (m) {
+        if (PONTE_OK(m[1])) ponte = m[1];
+        continue;
+      }
+      m = /^(filmes|series|séries)\s*[:=]\s*(https?:\/\/\S+)/i.exec(l);
+      if (m) {
+        if (API_OK(m[2])) {
+          if (/^f/i.test(m[1])) apiF = m[2];
+          else apiS = m[2];
+        }
+        continue;
+      }
+      if (/^tmdb\s*[:=]\s*(sim|on|true|1)\s*$/i.test(l)) {
+        tm = true;
+        continue;
+      }
+      const o = (l.includes("	") ? l.split("	") : l.split("|")).map((x) => x.trim());
+      if (o.length < 3 || !/^[sf]$/i.test(o[0]) || !o[1]) continue;
+      const serie = o[0].toLowerCase() === "s", title = o[1], L = title[0].toUpperCase(), ex = o[5] || "", p = o[3] || "";
+      const it = {
+        id: (serie ? "s_" : "f_") + title,
+        title,
+        serie,
+        tmdb: parseInt(o[2]) || 0,
+        poster: !p ? "" : /^https?:/.test(p) ? p : "https://image.tmdb.org/t/p/w342" + (p[0] === "/" ? p : "/" + p),
+        genres: (o[4] || "").split(",").map((x) => x.trim()).filter(Boolean),
+        letra: /[A-Z]/.test(L) ? L : "#",
+        n: norm(title),
+        ext: 1
+      };
+      if (serie) it.eps = ex.split(/[,; ]+/).map((x) => parseInt(x)).filter((x) => x > 0);
+      else if (/^https?:\/\//i.test(ex)) it.src = ex;
+      out.push(it);
+    }
+    out.forEach((x) => x.ponte = ponte);
+    return { ponte, tmdb: tm, apiF, apiS, itens: out };
+  }
+  async function catalogoExterno() {
+    let t = "";
+    const c = cache.get("catx", null);
+    try {
+      t = await get(CAT_URL, { timeout: 2e4 });
+      if (/^\s*(#|ponte|tmdb|[sf]\s*[|\t])/im.test(t)) cache.set("catx", { u: CAT_URL, t });
+      else t = "";
+    } catch (e) {
+      t = "";
+    }
+    if (!t && c && c.u === CAT_URL) t = c.t;
+    return parseCat(t);
+  }

@@ -1,0 +1,552 @@
+  // src/conta.js
+  var conta = () => cache.get("conta", {});
+  var salva2 = (o) => {
+    const c = __spreadValues(__spreadValues({}, conta()), o);
+    if (o === null) return cache.set("conta", {});
+    cache.set("conta", c);
+  };
+  var contaEstado = () => {
+    const c = conta();
+    return c.token ? c.u : "Entrar";
+  };
+  var contaAtiva = () => !!conta().token || !!cache.get("conta_ativa", false);
+  var cfgJ = null;
+  var cfgT = 0;
+  async function cfg2() {
+    if (cfgJ && Date.now() - cfgT < 36e5) return cfgJ;
+    const d = window.__DREKZ;
+    try {
+      cfgJ = JSON.parse(await get((d ? d.base : baseSite()) + "v2/config.json?t=" + Date.now(), { timeout: 8e3, cache: "no-store" }));
+      cache.set("conta_obrig", !!(cfgJ && cfgJ.sync && cfgJ.conta_obrig));
+    } catch (e) {
+      cfgJ = cfgJ || {};
+    }
+    cfgT = Date.now();
+    cache.set("conta_ativa", !!(cfgJ && cfgJ.sync));
+    return cfgJ;
+  }
+  var baseSite = () => window.__DREKZ && window.__DREKZ.base || "https://jogadorum.github.io/drekz-updates/";
+  async function api(rota, corpo) {
+    const c = await cfg2();
+    if (!c.sync) throw new Error("O servi\xE7o de contas ainda n\xE3o foi ativado.");
+    const ctl = typeof AbortController !== "undefined" ? new AbortController() : null, tm = setTimeout(() => ctl && ctl.abort(), 15e3);
+    try {
+      const r = await fetch(c.sync.replace(/\/+$/, "") + rota, { method: "POST", headers: { "content-type": "text/plain" }, body: JSON.stringify(corpo || {}), signal: ctl && ctl.signal });
+      let j;
+      try {
+        j = await r.json();
+      } catch (e) {
+        throw new Error("Sem resposta do servidor (" + r.status + ").");
+      }
+      if (!j.ok) {
+        const e = new Error(j.erro || "Erro");
+        e.st = r.status;
+        e.cs = j.st;
+        throw e;
+      }
+      return j;
+    } catch (e) {
+      if (e.name === "AbortError") throw new Error("O servidor demorou demais. Tente de novo.");
+      if (/Failed to fetch|NetworkError|Load failed/i.test(e.message)) throw new Error("Sem conex\xE3o com o servidor.");
+      throw e;
+    } finally {
+      clearTimeout(tm);
+    }
+  }
+  var ocupado3 = false;
+  var apVisto = "";
+  function pedido(ap, manual) {
+    if (!ap || !ap.c) {
+      cache.set("ap", null);
+      return;
+    }
+    cache.set("ap", { c: ap.c, n: ap.n, t: Date.now() });
+    if (ap.c !== apVisto || manual) {
+      apVisto = ap.c;
+      toast("Um aparelho novo (" + (ap.n || "?") + ") quer entrar na sua conta. C\xF3digo: " + ap.c + ". Se n\xE3o foi voc\xEA, ignore.", 2e4);
+    }
+  }
+  async function sincroniza(manual) {
+    const c = conta();
+    if (!c.token || ocupado3) return false;
+    ocupado3 = true;
+    try {
+      const prog = {}, p = progress.all();
+      for (const k in p) if (/^[fs]_/.test(k) && p[k] && p[k].title) prog[k] = p[k];
+      const r = await api("/sync", { token: c.token, prog, fav: favs.mapa(), lst: listasMapa() });
+      const a = progress.mergeIn(r.prog), b = favs.mergeIn(r.fav), l = listasMerge(r.lst);
+      if (l) recarregar();
+      salva2({ ult: Date.now() });
+      pedido(r.ap, manual);
+      if (manual) toast(a || b || l ? "Sincronizado: dados de outros aparelhos chegaram." : "Tudo sincronizado.");
+      try {
+        dispatchEvent(new Event("drekz-conta"));
+      } catch (e) {
+      }
+      return true;
+    } catch (e) {
+      if (e.st === 401) {
+        salva2(null);
+        toast(e.cs ? e.message : "Sua sess\xE3o expirou. Entre na conta de novo.", 8e3);
+        setTimeout(() => exigeConta(), 400);
+      } else if (manual) toast(e.message, 4e3);
+      return false;
+    } finally {
+      ocupado3 = false;
+    }
+  }
+  function iniciaConta() {
+    setTimeout(() => cfg2(), 3e3);
+    setTimeout(() => sincroniza(false), 6e3);
+    setInterval(() => sincroniza(false), 6e5);
+    let t = 0;
+    addEventListener("drekz-prog", () => {
+      if (!conta().token) return;
+      clearTimeout(t);
+      t = setTimeout(() => sincroniza(false), 45e3);
+    });
+  }
+  var btn = (t, fn, x) => h("div", { class: "btn f" + (x ? " pri" : ""), onclick: fn }, t);
+  var aparelho2 = () => {
+    const u = navigator.userAgent || "";
+    return /Tizen/i.test(u) ? "TV Samsung" : /Android/i.test(u) ? "Android" : "Navegador";
+  };
+  var aleat = (n) => {
+    const A = "abcdefghjkmnpqrstuvwxyz23456789";
+    let s = "";
+    const b = new Uint8Array(n);
+    (window.crypto || window.msCrypto).getRandomValues(b);
+    for (let i = 0; i < n; i++) s += A[b[i] % A.length];
+    return s;
+  };
+  var agrupa = (c) => String(c).replace(/(.{3})(?=.)/g, "$1 ");
+  function telaConta(m, opt) {
+    opt = opt || {};
+    if (!window.DrekzMob && !conta().token && !opt.gate && !opt.ov) {
+      const raiz2 = document.getElementById("app") || document.body, el3 = h("div", { id: "gate", class: "lgn" });
+      if (document.getElementById("gate")) return;
+      raiz2.append(el3);
+      setScope(() => el3);
+      let off3 = null;
+      const fim = (ok) => {
+        off3 && off3();
+        off3 = null;
+        el3.remove();
+        setScope(() => document.getElementById("ui"));
+        ok ? go("conta", null, { push: false }) : voltar() || go("inicio", null, { push: false });
+      };
+      off3 = onBack(() => fim(false));
+      telaConta(el3, { ov: true, onOk: () => fim(true), onNao: () => fim(false) });
+      return;
+    }
+    m.innerHTML = "";
+    const LG = !window.DrekzMob && !!(opt.gate || opt.ov), MOB = !!window.DrekzMob;
+    const tit = h("h1", null, opt.gate ? "Entre para usar o Drekz TV" : "Conta");
+    const corpo = h("div"), msg2 = h("div", { class: "vazio", style: "padding:6px 8px 14px;min-height:34px" });
+    if (LG) {
+      m.classList.add("lgn");
+      m.append(
+        h(
+          "div",
+          { class: "lg-b" },
+          h("div", { class: "lg-logo" }, "DREKZ"),
+          h("div", { class: "lg-mid" }, h("div", { class: "lg-h lg-h1" }, "Sua TV,", h("br"), "sua conta,", h("br"), "tudo junto."), h("div", { class: "lg-h lg-h2" }, "Bem-vindo", h("br"), "de volta."), h("div", { class: "lg-ben" }, ["Favoritos em todos os aparelhos", "Continue de onde parou", "Controle a TV pelo celular"].map((t) => h("div", null, h("span", null, "\u2713"), t))), h("div", { class: "lg-alt" }, "Prefere o celular?", h("br"), "Volte e use o QR code.")),
+          h("div", { class: "lg-v" }, "Pr\xE9-Alpha " + VER)
+        ),
+        h("div", { class: "lg-r" }, corpo, msg2)
+      );
+    } else m.append(tit, msg2, corpo);
+    const aviso3 = (t) => {
+      msg2.textContent = t || "";
+    };
+    let parar = null;
+    const limpa2 = () => {
+      if (parar) {
+        parar();
+        parar = null;
+      }
+      corpo.innerHTML = "";
+    };
+    const foco = () => focus(corpo.querySelector("[data-first]") || corpo.querySelector(".f"));
+    async function inicio() {
+      limpa2();
+      aviso3("");
+      m.classList.remove("f2");
+      if (!LG && msg2.parentNode !== m) m.insertBefore(msg2, corpo);
+      tit.style.display = MOB && !conta().token ? "none" : "";
+      const c = await cfg2();
+      if (!c.sync) {
+        corpo.append(h("div", { class: "vazio" }, "O servi\xE7o de contas ainda n\xE3o foi ativado nesta vers\xE3o do Drekz."));
+        return;
+      }
+      const u = conta();
+      if (u.token) {
+        if (opt.gate || opt.ov) {
+          opt.onOk && opt.onOk();
+          return;
+        }
+        aviso3("Conectado como " + u.u + (u.ult ? " \xB7 \xFAltima sincroniza\xE7\xE3o " + new Date(u.ult).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : ""));
+        const ap = cache.get("ap", null);
+        if (ap && Date.now() - ap.t < 3e5) corpo.append(h("div", { style: "font-size:28px;max-width:900px;margin:0 0 16px;padding:14px 18px;border-radius:14px;background:var(--card)" }, "Um aparelho novo (" + (ap.n || "?") + ") quer entrar na sua conta. C\xF3digo: ", h("b", null, ap.c), ". Se n\xE3o foi voc\xEA, ignore."));
+        corpo.append(
+          h("div", { class: "vazio", style: "max-width:900px" }, 'Seus favoritos e o "Continuar assistindo" s\xE3o sincronizados com os outros aparelhos que entrarem nesta conta.'),
+          btn("Sincronizar agora", async () => {
+            aviso3("Sincronizando...");
+            await sincroniza(true);
+            inicio();
+          }, 1),
+          btn("Sair deste aparelho", () => {
+            salva2(null);
+            toast("Voc\xEA saiu da conta.");
+            inicio();
+            setTimeout(() => exigeConta(), 300);
+          }),
+          btn("Apagar minha conta", () => formulario("apagar"))
+        );
+      } else {
+        if (LG) return qr();
+        if (MOB) return formulario("entrar", { l3: 1 });
+        corpo.append(
+          h("div", { class: "vazio", style: "max-width:900px" }, opt.gate ? "Para usar o Drekz TV, entre ou crie uma conta gratuita. N\xE3o precisa de e-mail nem de pagamento. Ela guarda o que voc\xEA assiste, para continuar de onde parou em qualquer TV ou celular." : 'Entre para levar seus favoritos e o "Continuar assistindo" para a TV, o celular e outros aparelhos. \xC9 opcional.'),
+          btn("Entrar com o celular (QR code)", () => qr(), 1),
+          btn("Entrar com usu\xE1rio e senha", () => formulario("entrar")),
+          btn("Criar conta", () => formulario("criar")),
+          btn("Esqueci a senha", () => formulario("recuperar"))
+        );
+      }
+      foco();
+    }
+    async function qr() {
+      limpa2();
+      aviso3("Gerando c\xF3digo...");
+      const seg = aleat(24);
+      let r;
+      try {
+        r = await api("/vinc/novo", { s: seg });
+      } catch (e) {
+        aviso3(e.message);
+        corpo.append(btn("Tentar de novo", qr, 1));
+        if (LG && opt.ov) corpo.append(btn("Agora n\xE3o", () => opt.onNao && opt.onNao()));
+        foco();
+        return;
+      }
+      const url3 = baseSite() + "conta/?c=" + r.c;
+      let cv;
+      try {
+        cv = qrCanvas(url3, LG ? 300 : 420);
+      } catch (e) {
+        cv = h("div", { class: "vazio" }, "N\xE3o foi poss\xEDvel desenhar o QR code.");
+      }
+      cv.style.cssText = LG ? "border-radius:22px;flex:none;width:280px;height:280px" : "border-radius:14px;flex:none";
+      aviso3("");
+      if (LG) {
+        const pas = (n, ...t) => h("div", { class: "lg-p" }, h("span", null, n), h("div", null, ...t));
+        const bg = (t, fn, cls, first) => h("div", { class: "lgb f " + (cls || ""), onclick: fn, "data-first": first ? 1 : null }, t);
+        corpo.append(
+          h("div", { class: "lg-t" }, h("div", { class: "lg-t1" }, opt.gate ? "Entre para usar o Drekz TV" : "Entrar na conta"), h("div", { class: "lg-t2" }, "O jeito mais r\xE1pido \xE9 pelo celular: sem digitar nada na TV.")),
+          h("div", { class: "lg-qc" }, cv, h("div", { class: "lg-st" }, pas(1, "Aponte a c\xE2mera do celular para o c\xF3digo"), pas(2, "Entre ou crie a conta na p\xE1gina que abrir"), pas(3, "Toque em ", h("b", null, "Vincular TV")), h("div", { class: "lg-cd" }, "Sem c\xE2mera? Abra ", h("b", null, url3.replace(/^https?:\/\//, "").replace(/\?.*/, "")), " e digite ", h("b", null, agrupa(r.c))))),
+          h("div", { class: "lg-bt" }, bg("Entrar com usu\xE1rio e senha", () => formulario("entrar"), "pri", 1), h("div", { class: "lg-b2" }, bg("Criar conta", () => formulario("criar")), opt.ov ? bg("Agora n\xE3o", () => opt.onNao && opt.onNao()) : null)),
+          h("div", { class: "lg-ft" }, "Entrando, seus favoritos e o \u201CContinuar assistindo\u201D ficam iguais em todos os seus aparelhos.")
+        );
+      } else corpo.append(
+        h(
+          "div",
+          { style: "display:flex;gap:44px;align-items:center;margin-bottom:22px" },
+          cv,
+          h(
+            "div",
+            { style: "font-size:26px;line-height:1.45;max-width:760px" },
+            h("div", null, "1. Aponte a c\xE2mera do celular para o QR code."),
+            h("div", null, "2. Entre (ou crie a conta) e toque em ", h("b", null, "Vincular TV"), "."),
+            h("div", { style: "margin-top:16px;color:var(--mu);font-size:22px" }, "Sem c\xE2mera? Abra ", h("b", { style: "color:var(--tx)" }, url3.replace(/^https?:\/\//, "").replace(/\?.*/, "")), " e digite o c\xF3digo:"),
+            h("div", { style: "font-size:56px;font-weight:800;letter-spacing:6px;margin-top:6px" }, agrupa(r.c)),
+            h("div", { style: "color:var(--mu);font-size:20px;margin-top:6px" }, "O c\xF3digo vale 5 minutos.")
+          )
+        ),
+        btn("Gerar outro c\xF3digo", qr),
+        btn("Voltar", inicio)
+      );
+      foco();
+      let vivo = true;
+      parar = () => {
+        vivo = false;
+      };
+      const t0 = Date.now();
+      const volta = async () => {
+        if (!vivo || !cv.isConnected) return;
+        if (Date.now() - t0 > 3e5) {
+          if (LG) return qr();
+          aviso3("O c\xF3digo expirou.");
+          return;
+        }
+        try {
+          const v = await api("/vinc/ver", { c: r.c, s: seg });
+          if (v.st === "ok") {
+            try {
+              salva2({ u: v.u, token: v.token, ult: 0 });
+              toast("Conectado como " + v.u, 3500);
+              try {
+                const ev2 = new Event("drekz-conta-vinc");
+                ev2.ip = v.ip || "";
+                dispatchEvent(ev2);
+              } catch (e) {
+              }
+              await sincroniza(true);
+            } catch (e) {
+              aviso3("Conta vinculada, mas deu um erro ao sincronizar: " + (e && e.message || e));
+            }
+            if (vivo) inicio();
+            return;
+          }
+          if (v.st === "expirou") {
+            if (LG) return qr();
+            aviso3("O c\xF3digo expirou. Toque em Gerar outro c\xF3digo.");
+            return;
+          }
+          aviso3("Aguardando o celular confirmar...");
+        } catch (e) {
+          aviso3("N\xE3o consegui conferir com o servidor (" + (e && e.message || e) + "). Vou tentar de novo...");
+        }
+        setTimeout(volta, 2500);
+      };
+      setTimeout(volta, 2500);
+    }
+    function formulario(modo, ctx) {
+      limpa2();
+      aviso3("");
+      ctx = ctx || {};
+      const L3 = MOB && !conta().token;
+      if (L3) m.insertBefore(msg2, corpo);
+      m.classList.toggle("f2", LG);
+      tit.style.display = L3 ? "none" : "";
+      const campos = {
+        entrar: [["u", "Usu\xE1rio", 0], ["p", "Senha", 1]],
+        criar: [["u", "Usu\xE1rio (3 a 20: letras min\xFAsculas, n\xFAmeros . _ -)", 0], ["p", "Senha (m\xEDnimo 6)", 1], ["e", "E-mail de recupera\xE7\xE3o (opcional)", 0]],
+        recuperar: [["u", "Usu\xE1rio", 0], ["r", "C\xF3digo de recupera\xE7\xE3o (12 caracteres)", 0], ["n", "Nova senha (m\xEDnimo 6)", 1]],
+        apagar: [["p", "Digite sua senha para apagar a conta", 1]],
+        aprovar: [["c", "C\xF3digo de 6 n\xFAmeros", 0]]
+      }[modo];
+      const titulo = { entrar: "Entrar", criar: "Criar conta", recuperar: "Recuperar senha", apagar: "Apagar conta", aprovar: "Confirmar aparelho" }[modo];
+      const ins = {};
+      let alvo = null;
+      const linhas = campos.map(([k, ph, sn], i) => {
+        const inp = h("input", { class: "f", type: sn ? "password" : "text", placeholder: ph, autocomplete: "off", autocapitalize: "off", spellcheck: "false", style: LG || L3 ? null : "width:100%;max-width:720px;font-size:26px;padding:12px 18px;border-radius:14px;border:3px solid transparent;background:var(--card);color:var(--tx);margin-bottom:12px;display:block" });
+        if (LG || L3) inp.classList.add("lgi");
+        if (i === 0) inp.setAttribute("data-first", "1");
+        ins[k] = inp;
+        inp.addEventListener("drekzfoco", () => {
+          alvo = inp;
+        });
+        inp.addEventListener("click", () => {
+          alvo = inp;
+        });
+        return inp;
+      });
+      alvo = linhas[0];
+      let up = false;
+      const kb = h("div", { class: "kb" + (LG ? " lgk" : "") }), teclas = LG ? "1234567890qwertyuiopasdfghjkl.zxcvbnm_-@".split("").concat(["Aa", "!", "#", "$", "%", "&", "*", "+", "?", "\u232B"]) : "abcdefghijklmnopqrstuvwxyz0123456789._-@!#$%&*".split("").concat(["Aa", "\u232B"]);
+      const desenhaKb = () => {
+        kb.innerHTML = "";
+        teclas.forEach((t) => kb.append(h("div", { class: "k f", onclick: () => {
+          if (!alvo) return;
+          if (t === "\u232B") alvo.value = alvo.value.slice(0, -1);
+          else if (t === "Aa") {
+            up = !up;
+            desenhaKb();
+            return;
+          } else alvo.value += up ? t.toUpperCase() : t;
+        } }, t === "Aa" || t === "\u232B" ? t : up ? t.toUpperCase() : t)));
+      };
+      desenhaKb();
+      const enviar = async () => {
+        const v = (k) => ins[k] ? ins[k].value : "";
+        aviso3("Aguarde...");
+        try {
+          if (modo === "entrar") {
+            const base2 = { u: v("u").trim(), p: v("p"), dev: aparelho2() };
+            let r;
+            try {
+              r = await api("/entrar", base2);
+            } catch (e) {
+              if (e.cs === "pausada") {
+                pausada(base2);
+                return;
+              }
+              throw e;
+            }
+            if (r.st === "aprovar") {
+              aprovar(base2);
+              return;
+            }
+            await entrou(r);
+          } else if (modo === "aprovar") {
+            const r = await api("/entrar", __spreadProps(__spreadValues({}, ctx.base), { ap: v("c").trim() }));
+            await entrou(r);
+          } else if (modo === "criar") {
+            const r = await api("/registrar", { u: v("u").trim().toLowerCase(), p: v("p"), e: v("e").trim() });
+            salva2({ u: r.u, token: r.token, ult: 0 });
+            codigoRec(r.recuperacao);
+          } else if (modo === "recuperar") {
+            const r = await api("/recuperar", { u: v("u").trim(), p: v("r"), n: v("n") });
+            salva2({ u: r.u, token: r.token, ult: 0 });
+            toast("Senha alterada. Conectado como " + r.u, 4e3);
+            await sincroniza(true);
+            inicio();
+          } else if (modo === "apagar") {
+            await api("/apagar", { token: conta().token, p: v("p") });
+            salva2(null);
+            toast("Conta apagada.");
+            inicio();
+            setTimeout(() => exigeConta(), 300);
+          }
+        } catch (e) {
+          aviso3(e.message);
+        }
+      };
+      const col = h("div", { style: "flex:none" });
+      col.append(kb);
+      const rotulo = (inp, ph) => h("label", { class: "lg-f" }, h("span", null, ph.split(" (")[0]), inp);
+      if (LG) {
+        const tt = { entrar: "Entrar com usu\xE1rio e senha", criar: "Criar conta", recuperar: "Recuperar senha", apagar: "Apagar conta", aprovar: "Confirmar aparelho" }[modo];
+        const dica = { criar: "Usu\xE1rio: 3 a 20 letras min\xFAsculas, n\xFAmeros . _ -  \xB7  Senha: m\xEDnimo 6", recuperar: "Perdeu o c\xF3digo tamb\xE9m? Fale com o suporte do Drekz pelo e-mail que voc\xEA cadastrou." }[modo];
+        corpo.append(...[
+          h("div", { class: "lg-t1 f2t" }, tt),
+          dica ? h("div", { class: "lg-dica" }, dica) : null,
+          h("div", { class: "lg-fs" }, linhas.map((inp, i) => rotulo(inp, campos[i][1]))),
+          kb,
+          h("div", { class: "lg-ac" }, h("div", { class: "lgb pri f", onclick: enviar }, titulo), h("div", { class: "lgb f", onclick: inicio }, "Voltar"), modo === "entrar" ? h("div", { class: "lg-esq f", onclick: () => formulario("recuperar") }, "Esqueci a senha") : null)
+        ].filter(Boolean));
+        foco();
+        return;
+      }
+      if (L3) {
+        const tt = { entrar: ["Entre e leve", "tudo com voc\xEA."], criar: ["Crie sua conta", "em segundos."], recuperar: ["Recupere", "sua conta."], apagar: ["Apagar", "conta."], aprovar: ["Confirme", "este aparelho."] }[modo];
+        corpo.append(
+          h("div", { class: "l3h" }, h("div", { class: "l3b" }, "DREKZ"), h("div", { class: "l3t" }, tt[0], h("br"), tt[1]), h("div", { class: "l3s" }, "Favoritos e hist\xF3rico em todos os aparelhos.")),
+          h(
+            "div",
+            { class: "l3c" },
+            linhas.map((inp, i) => rotulo(inp, campos[i][1])),
+            modo === "entrar" ? h("div", { class: "l3e", onclick: () => formulario("recuperar", { l3: 1 }) }, "Esqueci a senha") : null,
+            h("div", { class: "l3btn pri", onclick: enviar }, titulo),
+            modo === "entrar" ? h("div", { class: "l3ou" }, h("i"), "ou", h("i")) : null,
+            modo === "entrar" ? h("div", { class: "l3btn", onclick: () => formulario("criar", { l3: 1 }) }, "Criar conta") : h("div", { class: "l3btn", onclick: inicio }, "Voltar"),
+            msg2,
+            modo === "entrar" ? h("div", { class: "l3dica" }, "J\xE1 est\xE1 na TV? Aponte a c\xE2mera do celular para o QR code da tela de login dela.") : null
+          )
+        );
+        return;
+      }
+      corpo.append(h("h2", { style: "margin:0 0 12px" }, titulo), h("div", { style: "display:flex;gap:30px;align-items:flex-start" }, col, h(
+        "div",
+        { style: "flex:1;min-width:0" },
+        ...linhas,
+        btn(titulo, enviar, 1),
+        btn("Cancelar", inicio),
+        modo === "recuperar" ? h("div", { class: "vazio", style: "font-size:20px" }, "Perdeu o c\xF3digo tamb\xE9m? Fale com o suporte do Drekz pelo e-mail que voc\xEA cadastrou.") : null
+      )));
+      foco();
+    }
+    async function entrou(r) {
+      salva2({ u: r.u, token: r.token, ult: 0 });
+      toast("Conectado como " + r.u, 3500);
+      await sincroniza(true);
+      inicio();
+    }
+    function pausada(base2) {
+      limpa2();
+      aviso3("");
+      corpo.append(
+        h("div", { style: "font-size:26px;max-width:900px;line-height:1.5;margin-bottom:18px" }, "Sua conta est\xE1 pausada. Quer reativar e entrar agora?"),
+        btn("Reativar e entrar", async () => {
+          aviso3("Aguarde...");
+          try {
+            const r = await api("/entrar", __spreadProps(__spreadValues({}, base2), { reativar: 1 }));
+            if (r.st === "aprovar") {
+              aprovar(__spreadProps(__spreadValues({}, base2), { reativar: 1 }));
+              return;
+            }
+            await entrou(r);
+          } catch (e) {
+            aviso3(e.message);
+          }
+        }, 1),
+        btn("Cancelar", inicio)
+      );
+      foco();
+    }
+    function aprovar(base2) {
+      formulario("aprovar", { base: base2 });
+      corpo.prepend(h("div", { class: "vazio", style: "max-width:1000px;margin-bottom:14px" }, "Para proteger sua conta, este aparelho precisa ser aprovado. Abra o Drekz em um aparelho onde voc\xEA j\xE1 est\xE1 logado: um c\xF3digo de 6 n\xFAmeros aparece l\xE1 (se n\xE3o aparecer, v\xE1 em Ajustes > Conta e toque em Sincronizar agora). Digite o c\xF3digo aqui. Ele vale 5 minutos. Sem acesso a nenhum aparelho? Use Recuperar senha com o c\xF3digo de recupera\xE7\xE3o."));
+      foco();
+    }
+    function codigoRec(rec) {
+      limpa2();
+      aviso3("");
+      const g = String(rec).replace(/(.{4})(?=.)/g, "$1-");
+      corpo.append(
+        h("div", { style: "font-size:26px;max-width:900px;line-height:1.5" }, "Conta criada! Anote seu ", h("b", null, "c\xF3digo de recupera\xE7\xE3o"), ". Ele aparece s\xF3 desta vez e serve para criar uma senha nova se voc\xEA esquecer a atual."),
+        h("div", { style: "font-size:58px;font-weight:800;letter-spacing:5px;margin:22px 0" }, g),
+        btn("J\xE1 anotei", () => {
+          toast("Conectado como " + conta().u, 3e3);
+          sincroniza(true);
+          inicio();
+        }, 1)
+      );
+      foco();
+    }
+    inicio();
+  }
+  async function exigeConta() {
+    if (document.getElementById("gate")) return;
+    let obrig = cache.get("conta_obrig", false);
+    try {
+      await cfg2();
+      obrig = cache.get("conta_obrig", false);
+    } catch (e) {
+    }
+    if (!obrig) return;
+    const raiz2 = document.getElementById("app") || document.body;
+    const el2 = h("div", { id: "gate" });
+    raiz2.append(el2);
+    setScope(() => el2);
+    const off2 = onBack(() => {
+    });
+    const fecha = () => {
+      off2();
+      el2.remove();
+      setScope(() => document.getElementById("ui"));
+      try {
+        window.__drekz && window.__drekz.go("inicio", null, { push: false });
+      } catch (e) {
+      }
+    };
+    const msg2 = (t, tent) => {
+      el2.innerHTML = "";
+      el2.append(h("h1", null, "Drekz TV"), h("div", { class: "vazio", style: "max-width:900px" }, t));
+      if (tent) {
+        const b = btn("Tentar de novo", () => valida(), 1);
+        el2.append(b);
+        focus(b);
+      }
+    };
+    const login = () => telaConta(el2, { gate: true, onOk: fecha });
+    async function valida() {
+      if (!conta().token) {
+        login();
+        return;
+      }
+      msg2("Verificando sua conta...");
+      const ok = await sincroniza(false);
+      if (ok) {
+        fecha();
+        return;
+      }
+      if (!conta().token) {
+        login();
+        return;
+      }
+      msg2("N\xE3o consegui falar com o servidor de contas. Verifique a internet e tente de novo.", true);
+    }
+    valida();
+  }

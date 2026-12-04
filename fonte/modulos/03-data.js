@@ -1,0 +1,30 @@
+  // src/data.js
+  var data_exports = {};
+  __export(data_exports, {
+    PROV: () => PROV,
+    TMGEN: () => TMGEN,
+    canais: () => canais,
+    canaisSync: () => canaisSync,
+    categorias: () => categorias,
+    catx: () => catx,
+    destaques: () => destaques,
+    destaquesSync: () => destaquesSync,
+    detalhes: () => detalhes,
+    disponiveis: () => disponiveis,
+    epgFor: () => epgFor,
+    fichas: () => fichas,
+    fontesFilme: () => fontesFilme,
+    origem: () => origem,
+    parseCanais: () => parseCanais,
+    porProvedor: () => porProvedor,
+    porTipo: () => porTipo,
+    recarregar: () => recarregar,
+    temporadaInfo: () => temporadaInfo,
+    temporadas: () => temporadas,
+    tipoTM: () => tipoTM,
+    tmdbAtivo: () => tmdbAtivo,
+    tmdbBusca: () => tmdbBusca,
+    tmdbBuscaItens: () => tmdbBuscaItens,
+    tmdbLista: () => tmdbLista,
+    tmdbProv: () => tmdbProv
+  });
