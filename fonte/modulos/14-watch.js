@@ -137,9 +137,11 @@
     } else {
       const f = current();
       f && f.classList.remove("on");
+      pe.querySelectorAll(".spd").forEach((e) => e.remove());
     }
   }
   var TC = () => !!window.DrekzMob;
+  var NM = () => TC() || !!S && S.kind === "vod";
   var SVGI = {
     pause: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4.5" width="4" height="15" rx="1"/><rect x="14" y="4.5" width="4" height="15" rx="1"/></svg>',
     play: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 4.5l12 7.5-12 7.5z"/></svg>',
@@ -216,7 +218,7 @@
       const th = $("#pl .th");
       if (th) th.style.left = pc + "%";
       $("#pl .t1").textContent = fmt(S.t);
-      $("#pl .t2").textContent = TC() ? "-" + fr(S.d - S.t) : fmt(S.d);
+      $("#pl .t2").textContent = NM() ? "-" + fr(S.d - S.t) : fmt(S.d);
       const bf = $("#pl .bf");
       if (bf && S.d) bf.style.width = Math.min(100, Math.max(pc, (S.bf || 0) / S.d * 100)) + "%";
     }
@@ -226,7 +228,9 @@
   function monta() {
     const pe = $("#pl");
     pe.innerHTML = "";
-    pe.classList.toggle("tc", TC());
+    pe.classList.remove("pn");
+    pe.classList.toggle("tc", NM());
+    pe.classList.toggle("nm", !TC() && NM());
     if (S.kind === "live" && !TC()) {
       pe.classList.add("lv");
       pe.append(h("span", { class: "tt", style: "display:none" }), h("div", { class: "lvi" }), h("div", { class: "sp" }), h("div", { id: "gv" }), h("div", { id: "lvo" }));
@@ -251,7 +255,7 @@
           monta2();
         }, { keep: 1 })
       );
-    } else if (TC()) {
+    } else if (NM()) {
       if (S.serie) {
         const sk = B("Pular abertura \u23ED", () => {
           aprendeAb();
@@ -278,7 +282,7 @@
       }
       ctl.append(B("\u2699 Fontes", fontes, { keep: 1 }));
     }
-    if (TC() && !live) {
+    if (NM() && !live) {
       montaTC();
       return;
     }
@@ -527,6 +531,14 @@
     clearTimeout(osdT);
     pe.classList.add("pn");
     pe.append(h("div", { class: "dim" + (leve ? "" : " a"), onclick: fechaPn }), el2);
+    if (!TC()) {
+      setScope(() => el2);
+      setTimeout(() => focaPn(el2), 30);
+    }
+  }
+  function focaPn(el2) {
+    const f = el2.querySelector(".er.c,.op.sl,.sb,.op,.tam u,.f");
+    f && focus(f);
   }
   var subCfg = () => {
     try {
@@ -549,6 +561,13 @@
     const w = h("div", { class: "pbw" }, h("div", { class: "pb" }, h("div", { class: "bf" }), h("i")), h("div", { class: "th" }), h("div", { class: "bub" }));
     const left = h("div", { class: "g" }, bt(ICO.clock, "Velocidade (" + spd + "x)", speedMenu, "bsp"), bt(ICO.cc, "\xC1udio e legendas", audPanel)), right = h("div", { class: "g" });
     if (S.serie) {
+      if (!TC()) {
+        const sk2 = bt(ICO.next, "Pular abertura", () => {
+          aprendeAb();
+          pl.seek(S.t + 85);
+        }, "skip");
+        right.append(sk2);
+      }
       right.append(bt(ICO.list, "Epis\xF3dios", epsPanel), bt(ICO.next, "Pr\xF3ximo ep.", () => {
         aprendeCred();
         vaiEp(1);
@@ -579,16 +598,21 @@
     }
     clearTimeout(osdT);
     const m = h("div", { class: "spd" });
-    [0.5, 0.75, 1, 1.25, 1.5, 2].forEach((v) => m.append(h("div", { class: v === spd ? "sl" : "", onclick: (e) => {
+    [0.5, 0.75, 1, 1.25, 1.5, 2].forEach((v) => m.append(h("div", { class: "f " + (v === spd ? "sl" : ""), onclick: (e) => {
       e.stopPropagation();
       spd = v;
       pl.speed(v);
       m.remove();
+      setScope(() => $("#pl"));
       const b = pe.querySelector(".bsp span");
       if (b) b.textContent = "Velocidade (" + v + "x)";
       osd(true);
     } }, v + "x")));
     pe.append(m);
+    if (!TC()) {
+      setScope(() => m);
+      setTimeout(() => focus(m.querySelector(".sl") || m.querySelector(".f")), 30);
+    }
   }
   function epsPanel() {
     if (!S.seasons) return;
@@ -610,7 +634,7 @@
       const hd = h("div", { class: "hd" }, sb, h("div", { class: "xb f", onclick: fechaPn, html: ICO.x }));
       if (menu && S.seasons.length > 1) {
         const m = h("div", { class: "sm" });
-        S.seasons.forEach((x) => m.append(h("div", { class: x.n === sel ? "sl" : "", onclick: () => {
+        S.seasons.forEach((x) => m.append(h("div", { class: "f " + (x.n === sel ? "sl" : ""), onclick: () => {
           sel = x.n;
           menu = false;
           draw();
@@ -636,6 +660,7 @@
         ls.append(row);
       });
       p.append(hd, ls);
+      if (!TC()) setTimeout(() => focaPn(p), 40);
       if (cur2) setTimeout(() => {
         try {
           cur2.scrollIntoView({ block: "center" });
@@ -694,6 +719,7 @@
         cl.append(mk(sz, "sz"), mk(bg, "bg"));
       }
       p.innerHTML = "";
+      if (!TC()) setTimeout(() => focaPn(p), 280);
       p.append(h("div", { class: "hd" }, h("span", null, "\xC1udio e legendas"), h("div", { class: "xb f", onclick: fechaPn, html: ICO.x })), h("div", { class: "cols" }, ca, h("div", { class: "vl" }), cl));
     };
     draw();
@@ -1078,11 +1104,11 @@
     monta();
     setScope(() => $("#pl"));
     S.off = onBack(() => {
-      if (TC() && $("#pl .pnl")) fechaPn();
+      if (NM() && $("#pl .pnl")) fechaPn();
       else sair();
     });
     saveT = Date.now();
-    if (!TC()) $("#pl .tt").textContent = S.titulo;
+    if (!NM()) $("#pl .tt").textContent = S.titulo;
     await abreVod(0, S.t, false);
   }
   async function abreVod(i, start, manual) {
@@ -1285,6 +1311,13 @@
       }
     }
     if (document.getElementById("modal").style.display === "flex" || g) return false;
+    if (pe.classList.contains("pn") || pe.querySelector(".spd")) {
+      if (is(e, "BACK")) {
+        pe.querySelector(".spd") && !pe.classList.contains("pn") ? (pe.querySelector(".spd").remove(), setScope(() => $("#pl")), osd(true)) : fechaPn();
+        return true;
+      }
+      return false;
+    }
     if (!vis) {
       if (is(e, "ENTER")) {
         osd(true);
