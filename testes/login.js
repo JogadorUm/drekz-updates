@@ -1,0 +1,12 @@
+const {abrir}=require('./harness');
+(async()=>{const t=await abrir({espera:5200,init:`localStorage.setItem('drekz2_trk_on','false')`});
+ const p=t.page;
+ await p.evaluate(()=>window.__drekz.go('conta'));await p.waitForTimeout(2500);
+ await p.screenshot({path:'g1.png'});
+ await p.keyboard.press('Enter');await p.waitForTimeout(800);
+ await p.keyboard.press('ArrowDown');await p.waitForTimeout(200);
+ await p.screenshot({path:'g2.png'});
+ await p.keyboard.press('Escape');await p.waitForTimeout(500);
+ await p.keyboard.press('Escape');await p.waitForTimeout(500);
+ console.log('gate presente apos voltar:',await p.evaluate(()=>!!document.getElementById('gate')));
+ console.log(t.erros);await t.fim()})();

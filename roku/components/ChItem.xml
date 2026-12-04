@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<component name="ChItem" extends="Group">
+  <interface>
+    <field id="itemContent" type="node" onChange="mostra" />
+    <field id="itemHasFocus" type="boolean" onChange="foco" />
+    <field id="width" type="float" />
+    <field id="height" type="float" />
+  </interface>
+  <children>
+    <Rectangle id="fundo" width="1000" height="92" color="0x141a29FF" />
+    <Label id="num" translation="[10,0]" width="80" height="92" horizAlign="center" vertAlign="center" color="0x7c869cFF" />
+    <Rectangle id="sig" translation="[100,16]" width="60" height="60" color="0x2a3350FF">
+      <Label id="sigla" width="60" height="60" horizAlign="center" vertAlign="center" color="0xFFFFFFFF" />
+    </Rectangle>
+    <Label id="nome" translation="[184,0]" width="780" height="92" vertAlign="center" color="0xeef1f6FF" />
+  </children>
+  <script type="text/brightscript" uri="pkg:/components/ChItem.brs" />
+</component>

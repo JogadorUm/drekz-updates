@@ -1,0 +1,10 @@
+Drekz TV para Roku (teste, 2.2.45)
+
+1) No controle do Roku: Home x3, Cima x2, Direita, Esquerda, Direita, Esquerda, Direita.
+   Ative o modo desenvolvedor, anote o IP do Roku e crie uma senha.
+2) No computador (mesma rede), abra no navegador: http://IP-DO-ROKU
+   Usuario: rokudev  | Senha: a que voce criou.
+3) Em "Upload", escolha DrekzTV-Roku-2.2.45.zip e clique em Install.
+4) O canal "Drekz TV" abre na hora.
+
+Uso: OK assiste | Esquerda/Direita muda categoria | Cima/Baixo troca de canal na tela cheia | OK mostra/esconde a faixa | Voltar sai do canal.

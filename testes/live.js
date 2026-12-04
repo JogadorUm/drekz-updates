@@ -1,0 +1,16 @@
+const {abrir}=require('./harness');
+(async()=>{const t=await abrir({espera:5200,init:`localStorage.setItem('drekz2_trk_on','false')`});
+ const p=t.page;
+ await p.evaluate(()=>window.__drekz.go('tv'));await p.waitForTimeout(1500);
+ await p.keyboard.press('ArrowDown');await p.keyboard.press('Enter');await p.waitForTimeout(1500);
+ await p.screenshot({path:'l1.png'});
+ await p.waitForTimeout(5500);
+ await p.keyboard.press('ArrowLeft');await p.waitForTimeout(800);await p.screenshot({path:'l2.png'});
+ await p.keyboard.press('Escape');await p.waitForTimeout(500);
+ console.log('assistindo apos back da lista:',await p.evaluate(()=>document.documentElement.classList.contains('assistindo')));
+ await p.keyboard.press('Enter');await p.waitForTimeout(800);await p.screenshot({path:'l3.png'});
+ await p.keyboard.press('ArrowDown');await p.keyboard.press('ArrowDown');await p.keyboard.press('ArrowDown');await p.keyboard.press('Enter');await p.waitForTimeout(500);
+ console.log('fav:',await p.evaluate(()=>document.querySelector('#lvo').innerText.slice(0,300)));
+ await p.keyboard.press('Escape');await p.waitForTimeout(300);
+ console.log('painel aberto?',await p.evaluate(()=>document.querySelector('#lvo').classList.contains('on2')),'assistindo',await p.evaluate(()=>document.documentElement.classList.contains('assistindo')));
+ console.log(t.erros);await t.fim()})();
