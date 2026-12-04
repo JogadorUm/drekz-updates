@@ -24,4 +24,4 @@ jobs:
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
           gh release delete pc-pre-alpha -y --cleanup-tag || true
-          gh release create pc-pre-alpha pc/dist/DrekzTV-PC-*.exe --prerelease --title "Pre-Alpha (ultima versao)" --notes "Drekz TV para Windows (portatil, sem instalar)."
+          gh release create pc-pre-alpha dist/DrekzTV-PC-*.exe --prerelease --title "Pre-Alpha (ultima versao)" --notes "Drekz TV para Windows (portatil, sem instalar)."
