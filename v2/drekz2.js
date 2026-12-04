@@ -1703,7 +1703,12 @@
       const v = this.v;
       this.stop();
       const tk = ++this.tk;
-      if (location.protocol === "https:" && /^http:/i.test(s.url)) throw new Error("Fonte http bloqueada pelo navegador");
+      if (location.protocol === "https:" && /^http:/i.test(s.url)) s = __spreadProps(__spreadValues({}, s), { url: s.url.replace(/^http:/i, "https:") });
+      try {
+        v.muted = false;
+        if (!(v.volume > 0)) v.volume = 1;
+      } catch (e) {
+      }
       const m3u = /\.m3u8|\.txt(\?|$)/i.test(s.url) || s.hls;
       if (m3u && !v.canPlayType("application/vnd.apple.mpegurl")) {
         await carregaHls();
@@ -1913,7 +1918,7 @@
   };
 
   // src/upd.js
-  var VER = "2.2.45";
+  var VER = "2.2.46";
   var D = () => window.__DREKZ || null;
   var nova = null;
   var mostrando = false;
