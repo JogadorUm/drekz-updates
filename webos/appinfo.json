@@ -1,0 +1,14 @@
+{
+  "id": "br.drekz.tv",
+  "version": "2.2.50",
+  "vendor": "JogadorUm",
+  "type": "web",
+  "main": "index.html",
+  "title": "Drekz TV",
+  "icon": "icon.png",
+  "largeIcon": "largeIcon.png",
+  "bgColor": "#0b0d12",
+  "resolution": "1920x1080",
+  "disableBackHistoryAPI": true,
+  "requiredPermissions": []
+}

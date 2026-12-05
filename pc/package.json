@@ -4,13 +4,43 @@
   "description": "Drekz TV para Windows",
   "main": "main.js",
   "author": "JogadorUm",
-  "scripts": { "start": "electron .", "dist": "electron-builder --win portable --x64" },
-  "devDependencies": { "electron": "31.7.7", "electron-builder": "24.13.3" },
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win portable --x64"
+  },
+  "devDependencies": {
+    "electron": "31.7.7",
+    "electron-builder": "24.13.3"
+  },
   "build": {
     "appId": "br.drekz.tv.pc",
     "productName": "Drekz TV",
-    "files": ["main.js", "app/**/*", "package.json"],
-    "win": { "target": "portable", "icon": "icon.png" },
-    "portable": { "artifactName": "DrekzTV-PC-${version}.exe" }
+    "files": [
+      "main.js",
+      "app/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": "portable",
+      "icon": "icon.png"
+    },
+    "portable": {
+      "artifactName": "DrekzTV-PC-${version}.exe"
+    },
+    "mac": {
+      "target": [
+        "zip"
+      ],
+      "category": "public.app-category.entertainment",
+      "identity": null,
+      "artifactName": "DrekzTV-Mac-${version}-${arch}.${ext}"
+    },
+    "linux": {
+      "target": [
+        "AppImage"
+      ],
+      "category": "AudioVideo",
+      "artifactName": "DrekzTV-Linux-${version}.${ext}"
+    }
   }
 }

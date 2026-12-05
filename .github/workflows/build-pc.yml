@@ -25,3 +25,37 @@ jobs:
         run: |
           gh release delete pc-pre-alpha -y --cleanup-tag || true
           gh release create pc-pre-alpha dist/DrekzTV-PC-*.exe --prerelease --title "Pre-Alpha (ultima versao)" --notes "Drekz TV para Windows (portatil, sem instalar)."
+  mac:
+    runs-on: macos-latest
+    defaults:
+      run:
+        working-directory: pc
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm install
+      - run: npx electron-builder --mac zip --x64 --arm64
+        env: { CSC_IDENTITY_AUTO_DISCOVERY: "false" }
+      - name: Publicar na aba Releases
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          gh release create desktop-pre-alpha --prerelease --title "Pre-Alpha Mac e Linux" --notes "Drekz TV para Mac e Linux (sem instalar)." || true
+          gh release upload desktop-pre-alpha dist/DrekzTV-Mac-*.zip --clobber
+  linux:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: pc
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm install
+      - run: npx electron-builder --linux AppImage --x64
+      - name: Publicar na aba Releases
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          sleep 20
+          gh release create desktop-pre-alpha --prerelease --title "Pre-Alpha Mac e Linux" --notes "Drekz TV para Mac e Linux (sem instalar)." || true
+          gh release upload desktop-pre-alpha dist/DrekzTV-Linux-*.AppImage --clobber
