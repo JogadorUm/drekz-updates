@@ -309,7 +309,42 @@
         t === "\u232B" ? inp.value = inp.value.slice(0, -1) : t === "\u2423" ? inp.value += " " : inp.value += t.toLowerCase();
         rodar();
       } }, t);
-      m.append(h("h1", null, "Busca"), h("div", { class: "sb" }, h("div", null, h("div", { class: "kb" }, [...letras, "\u2423", "\u232B"].map(k))), h("div", { style: "flex:1;min-width:0" }, inp, res)));
+      const vzst = h("div", { class: "vzst", style: "min-height:34px;margin:10px 0 0;opacity:.85;font-size:26px" });
+      const WS = !/Electron/i.test(navigator.userAgent) && (window.SpeechRecognition || window.webkitSpeechRecognition);
+      const vozOk = !!(window.DrekzVoz || WS);
+      const MSG = { ouvindo: "\u{1F3A4} Ouvindo\u2026 fale o nome", processando: "Entendendo\u2026", nada: "N\xE3o entendi. Toque em Falar e tente de novo.", negado: "Permita o microfone para usar a voz.", indisponivel: "Voz n\xE3o dispon\xEDvel neste aparelho. Use o teclado ou o celular." };
+      let rec = null;
+      window.__voz = (t, e) => {
+        if (!inp.isConnected) return;
+        if (t) {
+          inp.value = t;
+          rodar();
+        }
+        vzst.textContent = e === "ok" ? 'Voc\xEA disse: "' + t + '" \u2014 pode corrigir abaixo' : e === "parcial" ? t : MSG[e] || "Erro no microfone (" + e + ")";
+      };
+      const falar = () => {
+        if (window.DrekzVoz) {
+          try { window.DrekzVoz.ouvir(); } catch (x) { window.__voz("", "indisponivel"); }
+          return;
+        }
+        try {
+          rec && rec.abort();
+          rec = new WS();
+          rec.lang = "pt-BR";
+          rec.interimResults = true;
+          rec.maxAlternatives = 1;
+          rec.onstart = () => window.__voz("", "ouvindo");
+          rec.onresult = (ev) => {
+            let tx = "", fin = false;
+            for (let i = 0; i < ev.results.length; i++) { tx += ev.results[i][0].transcript; fin = ev.results[i].isFinal; }
+            window.__voz(tx, fin ? "ok" : "parcial");
+          };
+          rec.onerror = (ev) => window.__voz("", ev.error === "not-allowed" || ev.error === "service-not-allowed" ? "negado" : ev.error === "no-speech" ? "nada" : "indisponivel");
+          rec.start();
+        } catch (x) { window.__voz("", "indisponivel"); }
+      };
+      const vozBtn = vozOk ? h("div", { class: "k f vz", style: "width:518px;height:76px;margin-bottom:14px;gap:12px;background:#141a29;border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:600;border:3px solid transparent;cursor:pointer", onclick: falar }, "\u{1F3A4} Falar") : null;
+      m.append(h("h1", null, "Busca"), h("div", { class: "sb" }, h("div", null, vozBtn, h("div", { class: "kb" }, [...letras, "\u2423", "\u232B"].map(k))), h("div", { style: "flex:1;min-width:0" }, inp, vzst, res)));
       focus(m.querySelector(".k"));
     },
     ajustes(m) {
