@@ -28,7 +28,9 @@ for repo, dest in (("drekz-connect", "app/src/main/assets/tv/drekz-tv.js"), ("dr
     g = os.path.join(R, 'app', 'build.gradle'); t = open(g).read()
     open(g, 'w').write(re.sub(r'versionName "[^"]+"', 'versionName "%s-pre-alpha"' % ver, t))
     mh = os.path.join(R, 'app/src/main/assets/mobile.html')
-    if os.path.exists(mh): open(mh, 'w', encoding='utf-8').write(re.sub(r'Pre-Alpha \d+\.\d+\.\d+', 'Pre-Alpha ' + ver, open(mh, encoding='utf-8').read()))
+    if os.path.exists(mh):
+        _m = open(mh, encoding='utf-8').read()
+        if _m: open(mh, 'w', encoding='utf-8').write(re.sub(r'Pre-Alpha \d+\.\d+\.\d+', 'Pre-Alpha ' + ver, _m))
     sh('git add -A && git commit -qm "Versao %s (core build %d): %s%s"' % (ver, build, notas.replace('"', "'"), TR), R)
     sh("git push -q", R)
     runs[repo] = None

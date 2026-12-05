@@ -1,1 +1,1 @@
-{"build": 167, "versao": "2.2.51", "notas": "Pesquisa por voz: botão Falar na busca (microfone da TV/controle no Android TV e Fire TV, celular e Chrome); Digitar no celular com microfone.", "arquivo": "drekz2.js", "tamanho": 301781}
+{"build": 168, "versao": "2.2.52", "notas": "Corrige tela Controle antiga do celular (arquivo estava vazio) e inclui microfone no Digitar. Inclui pesquisa por voz da 2.2.51.", "arquivo": "drekz2.js", "tamanho": 301781}
