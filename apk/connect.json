@@ -1,1 +1,1 @@
-{"codigo": 181, "versao": "2.2.52", "notas": "Corrige tela Controle antiga do celular (arquivo estava vazio) e inclui microfone no Digitar. Inclui pesquisa por voz da 2.2.51.", "arquivo": "apk/DrekzConnect.apk", "tamanho": 7604747}
+{"codigo": 182, "versao": "2.2.53", "notas": "Contas: ao sair/trocar de conta o aparelho apaga histórico, favoritos e listas da conta anterior (não vazam mais para a conta nova).", "arquivo": "apk/DrekzConnect.apk", "tamanho": 7604984}

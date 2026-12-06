@@ -53,6 +53,31 @@
       clearTimeout(tm);
     }
   }
+  function limpaLocal() {
+    try {
+      ["prog", "favs", "favt", "marc", "ap", "listas", "listas2"].forEach((k) => localStorage.removeItem("drekz2_" + k));
+    } catch (e) {
+    }
+    try {
+      espelha({});
+    } catch (e) {
+    }
+  }
+  function saiConta() {
+    salva2(null);
+    limpaLocal();
+    cache.set("dono", "");
+    try {
+      recarregar();
+    } catch (e) {
+    }
+  }
+  function trocaDono(u) {
+    u = String(u || "").toLowerCase();
+    const d = cache.get("dono", "");
+    if (d !== u) limpaLocal();
+    cache.set("dono", u);
+  }
   var ocupado3 = false;
   var apVisto = "";
   function pedido(ap, manual) {
@@ -96,6 +121,10 @@
     }
   }
   function iniciaConta() {
+    if (conta().token && !cache.get("dono", "")) {
+      limpaLocal();
+      cache.set("dono", String(conta().u || "").toLowerCase());
+    }
     setTimeout(() => cfg2(), 3e3);
     setTimeout(() => sincroniza(false), 6e3);
     setInterval(() => sincroniza(false), 6e5);
@@ -196,7 +225,7 @@
             inicio();
           }, 1),
           btn("Sair deste aparelho", () => {
-            salva2(null);
+            saiConta();
             toast("Voc\xEA saiu da conta.");
             inicio();
             setTimeout(() => exigeConta(), 300);
@@ -384,17 +413,19 @@
             await entrou(r);
           } else if (modo === "criar") {
             const r = await api("/registrar", { u: v("u").trim().toLowerCase(), p: v("p"), e: v("e").trim() });
+            trocaDono(r.u);
             salva2({ u: r.u, token: r.token, ult: 0 });
             codigoRec(r.recuperacao);
           } else if (modo === "recuperar") {
             const r = await api("/recuperar", { u: v("u").trim(), p: v("r"), n: v("n") });
+            trocaDono(r.u);
             salva2({ u: r.u, token: r.token, ult: 0 });
             toast("Senha alterada. Conectado como " + r.u, 4e3);
             await sincroniza(true);
             inicio();
           } else if (modo === "apagar") {
             await api("/apagar", { token: conta().token, p: v("p") });
-            salva2(null);
+            saiConta();
             toast("Conta apagada.");
             inicio();
             setTimeout(() => exigeConta(), 300);
@@ -448,6 +479,7 @@
       foco();
     }
     async function entrou(r) {
+      trocaDono(r.u);
       salva2({ u: r.u, token: r.token, ult: 0 });
       toast("Conectado como " + r.u, 3500);
       await sincroniza(true);
