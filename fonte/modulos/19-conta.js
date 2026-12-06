@@ -102,6 +102,11 @@
       const a = progress.mergeIn(r.prog), b = favs.mergeIn(r.fav), l = listasMerge(r.lst);
       if (l) recarregar();
       salva2({ ult: Date.now() });
+      if (r.u && r.u !== c.u) {
+        salva2({ u: r.u });
+        cache.set("dono", String(r.u).toLowerCase());
+      }
+      if (typeof r.email === "string" && r.email !== (c.e || "")) salva2({ e: r.email });
       pedido(r.ap, manual);
       if (manual) toast(a || b || l ? "Sincronizado: dados de outros aparelhos chegaram." : "Tudo sincronizado.");
       try {
@@ -224,6 +229,8 @@
             await sincroniza(true);
             inicio();
           }, 1),
+          btn("Trocar nome de usu\xE1rio", () => formulario("usuario")),
+          btn(u.e ? "E-mail: " + u.e + " (trocar)" : "Salvar conta com e-mail (recuperar senha)", () => formulario("email")),
           btn("Sair deste aparelho", () => {
             saiConta();
             toast("Voc\xEA saiu da conta.");
@@ -240,7 +247,7 @@
           btn("Entrar com o celular (QR code)", () => qr(), 1),
           btn("Entrar com usu\xE1rio e senha", () => formulario("entrar")),
           btn("Criar conta", () => formulario("criar")),
-          btn("Esqueci a senha", () => formulario("recuperar"))
+          btn("Esqueci a senha", () => formulario("esqueci"))
         );
       }
       foco();
@@ -353,9 +360,14 @@
         criar: [["u", "Usu\xE1rio (3 a 20: letras min\xFAsculas, n\xFAmeros . _ -)", 0], ["p", "Senha (m\xEDnimo 6)", 1], ["e", "E-mail de recupera\xE7\xE3o (opcional)", 0]],
         recuperar: [["u", "Usu\xE1rio", 0], ["r", "C\xF3digo de recupera\xE7\xE3o (12 caracteres)", 0], ["n", "Nova senha (m\xEDnimo 6)", 1]],
         apagar: [["p", "Digite sua senha para apagar a conta", 1]],
-        aprovar: [["c", "C\xF3digo de 6 n\xFAmeros", 0]]
+        aprovar: [["c", "C\xF3digo de 6 n\xFAmeros", 0]],
+        usuario: [["n", "Novo usu\xE1rio (3 a 20: letras min\xFAsculas, n\xFAmeros . _ -)", 0], ["p", "Sua senha", 1]],
+        email: [["e", "Seu e-mail", 0], ["p", "Sua senha", 1]],
+        emailcod: [["c", "C\xF3digo de 6 n\xFAmeros enviado ao e-mail", 0]],
+        esqueci: [["u", "Usu\xE1rio ou e-mail", 0]],
+        redefinir: [["c", "C\xF3digo de 6 n\xFAmeros enviado ao e-mail", 0], ["n", "Nova senha (m\xEDnimo 6)", 1]]
       }[modo];
-      const titulo = { entrar: "Entrar", criar: "Criar conta", recuperar: "Recuperar senha", apagar: "Apagar conta", aprovar: "Confirmar aparelho" }[modo];
+      const titulo = { entrar: "Entrar", criar: "Criar conta", recuperar: "Recuperar senha", apagar: "Apagar conta", aprovar: "Confirmar aparelho", usuario: "Trocar usu\xE1rio", email: "Salvar e-mail", emailcod: "Confirmar e-mail", esqueci: "Enviar c\xF3digo", redefinir: "Criar nova senha" }[modo];
       const ins = {};
       let alvo = null;
       const linhas = campos.map(([k, ph, sn], i) => {
@@ -423,6 +435,34 @@
             toast("Senha alterada. Conectado como " + r.u, 4e3);
             await sincroniza(true);
             inicio();
+          } else if (modo === "usuario") {
+            const r = await api("/usuario", { token: conta().token, n: v("n").trim().toLowerCase(), p: v("p") });
+            salva2({ u: r.u });
+            cache.set("dono", String(r.u).toLowerCase());
+            toast("Usu\xE1rio alterado para " + r.u, 4e3);
+            inicio();
+          } else if (modo === "email") {
+            const v0 = v("e").trim();
+            const r = await api("/email", { token: conta().token, e: v0, p: v("p") });
+            formulario("emailcod", {});
+            aviso3("Enviamos um c\xF3digo para " + v0 + ". Veja tamb\xE9m o spam.");
+          } else if (modo === "emailcod") {
+            const r = await api("/email/ok", { token: conta().token, c: v("c").trim() });
+            salva2({ e: r.email });
+            toast("E-mail salvo: " + r.email, 4e3);
+            inicio();
+          } else if (modo === "esqueci") {
+            await api("/senha/pedir", { u: v("u").trim() });
+            const id = v("u").trim();
+            formulario("redefinir", { id });
+            aviso3("Se existir uma conta com e-mail salvo, enviamos um c\xF3digo. Veja tamb\xE9m o spam.");
+          } else if (modo === "redefinir") {
+            const r = await api("/senha/redefinir", { u: ctx.id, c: v("c").trim(), n: v("n") });
+            trocaDono(r.u);
+            salva2({ u: r.u, token: r.token, ult: 0 });
+            toast("Senha alterada. Conectado como " + r.u, 4e3);
+            await sincroniza(true);
+            inicio();
           } else if (modo === "apagar") {
             await api("/apagar", { token: conta().token, p: v("p") });
             saiConta();
@@ -438,27 +478,27 @@
       col.append(kb);
       const rotulo = (inp, ph) => h("label", { class: "lg-f" }, h("span", null, ph.split(" (")[0]), inp);
       if (LG) {
-        const tt = { entrar: "Entrar com usu\xE1rio e senha", criar: "Criar conta", recuperar: "Recuperar senha", apagar: "Apagar conta", aprovar: "Confirmar aparelho" }[modo];
+        const tt = { entrar: "Entrar com usu\xE1rio e senha", criar: "Criar conta", recuperar: "Recuperar senha", apagar: "Apagar conta", aprovar: "Confirmar aparelho", usuario: "Trocar nome de usu\xE1rio", email: "Salvar conta com e-mail", emailcod: "Confirmar e-mail", esqueci: "Esqueci a senha", redefinir: "Nova senha" }[modo];
         const dica = { criar: "Usu\xE1rio: 3 a 20 letras min\xFAsculas, n\xFAmeros . _ -  \xB7  Senha: m\xEDnimo 6", recuperar: "Perdeu o c\xF3digo tamb\xE9m? Fale com o suporte do Drekz pelo e-mail que voc\xEA cadastrou." }[modo];
         corpo.append(...[
           h("div", { class: "lg-t1 f2t" }, tt),
           dica ? h("div", { class: "lg-dica" }, dica) : null,
           h("div", { class: "lg-fs" }, linhas.map((inp, i) => rotulo(inp, campos[i][1]))),
           kb,
-          h("div", { class: "lg-ac" }, h("div", { class: "lgb pri f", onclick: enviar }, titulo), h("div", { class: "lgb f", onclick: inicio }, "Voltar"), modo === "entrar" ? h("div", { class: "lg-esq f", onclick: () => formulario("recuperar") }, "Esqueci a senha") : null)
+          h("div", { class: "lg-ac" }, h("div", { class: "lgb pri f", onclick: enviar }, titulo), h("div", { class: "lgb f", onclick: inicio }, "Voltar"), modo === "entrar" ? h("div", { class: "lg-esq f", onclick: () => formulario("esqueci") }, "Esqueci a senha") : modo === "esqueci" ? h("div", { class: "lg-esq f", onclick: () => formulario("recuperar") }, "Tenho o c\xF3digo de recupera\xE7\xE3o") : null)
         ].filter(Boolean));
         foco();
         return;
       }
       if (L3) {
-        const tt = { entrar: ["Entre e leve", "tudo com voc\xEA."], criar: ["Crie sua conta", "em segundos."], recuperar: ["Recupere", "sua conta."], apagar: ["Apagar", "conta."], aprovar: ["Confirme", "este aparelho."] }[modo];
+        const tt = { entrar: ["Entre e leve", "tudo com voc\xEA."], criar: ["Crie sua conta", "em segundos."], recuperar: ["Recupere", "sua conta."], apagar: ["Apagar", "conta."], aprovar: ["Confirme", "este aparelho."], usuario: ["Novo", "usu\xE1rio."], email: ["Salve", "sua conta."], emailcod: ["Confirme", "o e-mail."], esqueci: ["Esqueci", "a senha."], redefinir: ["Crie uma", "senha nova."] }[modo];
         corpo.append(
           h("div", { class: "l3h" }, h("div", { class: "l3b" }, "DREKZ"), h("div", { class: "l3t" }, tt[0], h("br"), tt[1]), h("div", { class: "l3s" }, "Favoritos e hist\xF3rico em todos os aparelhos.")),
           h(
             "div",
             { class: "l3c" },
             linhas.map((inp, i) => rotulo(inp, campos[i][1])),
-            modo === "entrar" ? h("div", { class: "l3e", onclick: () => formulario("recuperar", { l3: 1 }) }, "Esqueci a senha") : null,
+            modo === "entrar" ? h("div", { class: "l3e", onclick: () => formulario("esqueci", { l3: 1 }) }, "Esqueci a senha") : modo === "esqueci" ? h("div", { class: "l3e", onclick: () => formulario("recuperar", { l3: 1 }) }, "Tenho o c\xF3digo de recupera\xE7\xE3o") : null,
             h("div", { class: "l3btn pri", onclick: enviar }, titulo),
             modo === "entrar" ? h("div", { class: "l3ou" }, h("i"), "ou", h("i")) : null,
             modo === "entrar" ? h("div", { class: "l3btn", onclick: () => formulario("criar", { l3: 1 }) }, "Criar conta") : h("div", { class: "l3btn", onclick: inicio }, "Voltar"),
@@ -474,6 +514,7 @@
         ...linhas,
         btn(titulo, enviar, 1),
         btn("Cancelar", inicio),
+        modo === "esqueci" ? btn("Tenho o c\xF3digo de recupera\xE7\xE3o", () => formulario("recuperar")) : null,
         modo === "recuperar" ? h("div", { class: "vazio", style: "font-size:20px" }, "Perdeu o c\xF3digo tamb\xE9m? Fale com o suporte do Drekz pelo e-mail que voc\xEA cadastrou.") : null
       )));
       foco();

@@ -1,0 +1,14 @@
+SERVIDOR DE CONTAS (Cloudflare Worker "drekz-conta") - versão nova: conta/worker.js
+Novidades: trocar nome de usuário (1x por dia, mantém senha e dados), salvar e-mail com confirmação por código,
+redefinir senha por código enviado ao e-mail.
+
+1) Cloudflare > Workers & Pages > drekz-conta > Edit code > apague tudo, cole o conteúdo de worker.js > Deploy.
+   (o KV DREKZ_SYNC continua ligado; as contas atuais não mudam)
+2) E-mail (Brevo, grátis, 300/dia, não precisa de domínio):
+   - crie conta em brevo.com > Senders > adicione e VERIFIQUE o e-mail que será o remetente (clique no link que chega nele)
+   - SMTP & API > API Keys > crie uma chave (começa com xkeysib-)
+   - Cloudflare > drekz-conta > Settings > Variables and Secrets > Add:
+       BREVO_KEY = (a chave)   [tipo Secret]
+       MAIL_FROM = (o e-mail remetente verificado)   [tipo Text]
+   - Deploy de novo.
+Sem o passo 2 tudo funciona, menos o envio de e-mails.
