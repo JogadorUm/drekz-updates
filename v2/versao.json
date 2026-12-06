@@ -1,1 +1,1 @@
-{"build": 169, "versao": "2.2.53", "notas": "Contas: ao sair/trocar de conta o aparelho apaga histórico, favoritos e listas da conta anterior (não vazam mais para a conta nova).", "arquivo": "drekz2.js", "tamanho": 302543}
+{"build": 170, "versao": "2.2.54", "notas": "App de PC: a interface agora preenche a janela inteira (sem bordas pretas) em qualquer tamanho/proporção.", "arquivo": "drekz2.js", "tamanho": 302586}

@@ -1,1 +1,1 @@
-{"codigo": 182, "versao": "2.2.53", "notas": "Contas: ao sair/trocar de conta o aparelho apaga histórico, favoritos e listas da conta anterior (não vazam mais para a conta nova).", "arquivo": "apk/DrekzConnect.apk", "tamanho": 7604984}
+{"codigo": 183, "versao": "2.2.54", "notas": "App de PC: a interface agora preenche a janela inteira (sem bordas pretas) em qualquer tamanho/proporção.", "arquivo": "apk/DrekzConnect.apk", "tamanho": 7604998}

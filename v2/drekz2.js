@@ -1918,7 +1918,7 @@
   };
 
   // src/upd.js
-  var VER = "2.2.53";
+  var VER = "2.2.54";
   var D = () => window.__DREKZ || null;
   var nova = null;
   var mostrando = false;
@@ -6129,7 +6129,7 @@
       document.body.style.height = "1080px";
       return;
     }
-    const w = innerWidth, hh = innerHeight, fill = /[?&]fill=1/.test(location.search);
+    const w = innerWidth, hh = innerHeight, fill = /[?&]fill=1/.test(location.search) || !!(window.__DREKZ && window.__DREKZ.pc);
     const s = Math.min(w / 1920, hh / 1080), W = fill ? w / s : 1920, H = fill ? hh / s : 1080;
     app.style.width = W + "px";
     app.style.height = H + "px";
