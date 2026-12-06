@@ -12,3 +12,9 @@ redefinir senha por código enviado ao e-mail.
        MAIL_FROM = (o e-mail remetente verificado)   [tipo Text]
    - Deploy de novo.
 Sem o passo 2 tudo funciona, menos o envio de e-mails.
+
+ALTERNATIVA SE O BREVO RECUSAR O SITE: Mailjet (grátis, 200 e-mails/dia)
+   - mailjet.com > criar conta > Account > Sender domains & addresses > adicione e VERIFIQUE o e-mail remetente
+   - Account > REST API > API Key Management (Master) > copie API Key e Secret Key
+   - Cloudflare > drekz-conta > Settings > Variables and Secrets:  MJ_KEY (Secret), MJ_SECRET (Secret), MAIL_FROM (Text)
+   - Deploy

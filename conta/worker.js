@@ -1,6 +1,6 @@
 // Drekz Conta — Cloudflare Worker (contas + sincronização de favoritos e "continuar assistindo")
 // Precisa de UM KV namespace ligado a este Worker com o nome de variável:  DREKZ_SYNC
-// Para e-mail (código de redefinição de senha / confirmar e-mail): segredos BREVO_KEY (chave da API do Brevo) e MAIL_FROM (e-mail remetente verificado no Brevo). Sem eles, as rotas de e-mail respondem "e-mail não configurado".
+// Para e-mail (código de redefinição de senha / confirmar e-mail): MAIL_FROM (remetente verificado) + ou BREVO_KEY (Brevo) ou MJ_KEY e MJ_SECRET (Mailjet). Sem eles, as rotas de e-mail respondem "e-mail não configurado".
 // Guarda só: usuário, e-mail de recuperação (opcional), nome de usuário, hash da senha, favoritos, progresso, horas assistidas e os endereços das listas M3U que o próprio usuário adicionou.
 const ITER = 100000;               // PBKDF2 (máximo permitido no Workers)
 const TOKEN_DIAS = 90;
@@ -32,11 +32,18 @@ async function confere(senha, rec) { return igual(await pbkdf2(senha, unb64(rec.
 
 const nomeOk = (u) => typeof u === "string" && /^[a-z0-9._-]{3,20}$/.test(u);
 const senhaOk = (p) => typeof p === "string" && p.length >= 6 && p.length <= 100;
+const mailOk = (env) => !!(env.MAIL_FROM && (env.BREVO_KEY || (env.MJ_KEY && env.MJ_SECRET)));
 async function enviaEmail(env, para, assunto, texto) {
-  if (!env.BREVO_KEY || !env.MAIL_FROM) return false;
+  if (!mailOk(env)) return false;
   try {
-    const r = await fetch("https://api.brevo.com/v3/smtp/email", { method: "POST", headers: { "api-key": env.BREVO_KEY, "content-type": "application/json", accept: "application/json" },
-      body: JSON.stringify({ sender: { name: "Drekz TV", email: env.MAIL_FROM }, to: [{ email: para }], subject: assunto, textContent: texto }) });
+    let r;
+    if (env.MJ_KEY && env.MJ_SECRET) { // Mailjet
+      r = await fetch("https://api.mailjet.com/v3.1/send", { method: "POST", headers: { authorization: "Basic " + btoa(env.MJ_KEY + ":" + env.MJ_SECRET), "content-type": "application/json" },
+        body: JSON.stringify({ Messages: [{ From: { Email: env.MAIL_FROM, Name: "Drekz TV" }, To: [{ Email: para }], Subject: assunto, TextPart: texto }] }) });
+    } else { // Brevo
+      r = await fetch("https://api.brevo.com/v3/smtp/email", { method: "POST", headers: { "api-key": env.BREVO_KEY, "content-type": "application/json", accept: "application/json" },
+        body: JSON.stringify({ sender: { name: "Drekz TV", email: env.MAIL_FROM }, to: [{ email: para }], subject: assunto, textContent: texto }) });
+    }
     return r.ok;
   } catch (e) { return false; }
 }
@@ -182,7 +189,7 @@ export async function trata(req, env) {
         const cod = cod6();
         await env.DREKZ_SYNC.put("rc:" + u, JSON.stringify({ h: await sha(cod + u), x: 0 }), { expirationTtl: 900 });
         const ok = await enviaEmail(env, c.e, "Seu código do Drekz TV", "Seu código para criar uma senha nova no Drekz TV: " + cod + "\n\nEle vale por 15 minutos. Se não foi você, ignore este e-mail.");
-        if (!ok && !env.BREVO_KEY) return ERR("E-mail ainda não configurado no servidor.", 503);
+        if (!ok && !mailOk(env)) return ERR("E-mail ainda não configurado no servidor.", 503);
       }
     }
     return R({ ok: true }); // resposta igual exista a conta ou não (não revela quem tem conta)
@@ -237,7 +244,7 @@ export async function trata(req, env) {
     if (!(await limite(env, "ev:" + q.u, 5, 3600))) return ERR("Muitos pedidos. Tente mais tarde.", 429);
     const cod = cod6();
     await env.DREKZ_SYNC.put("ev:" + q.u, JSON.stringify({ e: em, h: await sha(cod + q.u), x: 0 }), { expirationTtl: 900 });
-    if (!(await enviaEmail(env, em, "Confirme seu e-mail no Drekz TV", "Seu código para confirmar este e-mail no Drekz TV: " + cod + "\n\nEle vale por 15 minutos."))) return ERR(env.BREVO_KEY ? "Não consegui enviar o e-mail. Confira o endereço." : "E-mail ainda não configurado no servidor.", env.BREVO_KEY ? 502 : 503);
+    if (!(await enviaEmail(env, em, "Confirme seu e-mail no Drekz TV", "Seu código para confirmar este e-mail no Drekz TV: " + cod + "\n\nEle vale por 15 minutos."))) return ERR(mailOk(env) ? "Não consegui enviar o e-mail. Confira o endereço." : "E-mail ainda não configurado no servidor.", mailOk(env) ? 502 : 503);
     return R({ ok: true, pend: true });
   }
   if (rota === "/email/ok") {
