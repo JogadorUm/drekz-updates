@@ -621,7 +621,7 @@
     if (!todos.length && !tmOn) return m.append(h("div", { class: "vazio" }, "Cat\xE1logo n\xE3o carregou. Confira a internet."));
     const cat = arg && arg.cat || "Tudo", gn = arg && arg.gen || "Todos", lt = arg && arg.letra || "";
     const re = (a) => go(serie ? "series" : "filmes", __spreadValues({ cat, gen: gn, letra: lt }, a), { push: false });
-    const cats = [{ n: "Tudo" }, ...tmOn ? [{ n: "Populares", tm: "popular" }, { n: "Mais bem avaliados", tm: "top" }, { n: serie ? "No ar" : "Em cartaz", tm: "now" }] : [], { n: "Animes", k: "anime", c: "#FFB454" }, { n: "Doramas", k: "dorama", c: "#FF7EB6" }, ...PROV.filter((p) => !(tmOn && p.n === "Crunchyroll"))];
+    const cats = [{ n: "Tudo" }, ...tmOn ? [{ n: "Populares", tm: "popular" }, { n: "Mais bem avaliados", tm: "top" }, { n: serie ? "No ar" : "Em cartaz", tm: "now" }, { n: "Infantil", tm: "kids", c: "#4DD0E1" }] : [], { n: "Animes", k: "anime", c: "#FFB454" }, { n: "Doramas", k: "dorama", c: "#FF7EB6" }, ...PROV.filter((p) => !(tmOn && p.n === "Crunchyroll"))];
     const P = TVL ? h("div", { class: "gl-body" }) : m, cnt = h("small", null, "");
     if (TVL) {
       const dot = { Tudo: "#8b94a8", Populares: "#8d73ff", "Mais bem avaliados": "#ffcf5c", "Em cartaz": "#ff6b79", "No ar": "#ff6b79" };

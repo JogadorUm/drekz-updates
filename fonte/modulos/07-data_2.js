@@ -568,6 +568,10 @@
         ]);
         return [...a, ...b];
       }
+      if (tm === "kids") {
+        const q = serie ? "with_genres=" + (gid || "10762|10751") : "with_genres=" + (gid || "16|10751") + "&certification_country=BR&certification.lte=12";
+        return tmPaginas("discover/".concat(ty, "?").concat(q, "&without_genres=").concat(gid === 27 ? "0" : "27,53,80", "&sort_by=popularity.desc"), serie, NP);
+      }
       if (tm === "dorama") return tmPaginas("discover/".concat(ty, "?with_origin_country=").concat(encodeURIComponent("KR|JP|CN|TW|TH"), "&with_genres=").concat(gid || 18, "&without_genres=16&sort_by=popularity.desc"), serie, NP);
       const ep = gid ? "discover/".concat(ty, "?with_genres=").concat(gid, "&sort_by=").concat(tm === "top" ? "vote_average.desc&vote_count.gte=500" : "popularity.desc") : { popular: ty + "/popular", top: ty + "/top_rated", now: serie ? "tv/on_the_air" : "movie/now_playing" }[tm];
       return tmPaginas(ep, serie, NP);

@@ -1276,6 +1276,10 @@
         ]);
         return [...a, ...b];
       }
+      if (tm === "kids") {
+        const q = serie ? "with_genres=" + (gid || "10762|10751") : "with_genres=" + (gid || "16|10751") + "&certification_country=BR&certification.lte=12";
+        return tmPaginas("discover/".concat(ty, "?").concat(q, "&without_genres=").concat(gid === 27 ? "0" : "27,53,80", "&sort_by=popularity.desc"), serie, NP);
+      }
       if (tm === "dorama") return tmPaginas("discover/".concat(ty, "?with_origin_country=").concat(encodeURIComponent("KR|JP|CN|TW|TH"), "&with_genres=").concat(gid || 18, "&without_genres=16&sort_by=popularity.desc"), serie, NP);
       const ep = gid ? "discover/".concat(ty, "?with_genres=").concat(gid, "&sort_by=").concat(tm === "top" ? "vote_average.desc&vote_count.gte=500" : "popularity.desc") : { popular: ty + "/popular", top: ty + "/top_rated", now: serie ? "tv/on_the_air" : "movie/now_playing" }[tm];
       return tmPaginas(ep, serie, NP);
@@ -1918,7 +1922,7 @@
   };
 
   // src/upd.js
-  var VER = "2.2.54";
+  var VER = "2.2.55";
   var D = () => window.__DREKZ || null;
   var nova = null;
   var mostrando = false;
@@ -5987,7 +5991,7 @@
     if (!todos.length && !tmOn) return m.append(h("div", { class: "vazio" }, "Cat\xE1logo n\xE3o carregou. Confira a internet."));
     const cat = arg && arg.cat || "Tudo", gn = arg && arg.gen || "Todos", lt = arg && arg.letra || "";
     const re = (a) => go(serie ? "series" : "filmes", __spreadValues({ cat, gen: gn, letra: lt }, a), { push: false });
-    const cats = [{ n: "Tudo" }, ...tmOn ? [{ n: "Populares", tm: "popular" }, { n: "Mais bem avaliados", tm: "top" }, { n: serie ? "No ar" : "Em cartaz", tm: "now" }] : [], { n: "Animes", k: "anime", c: "#FFB454" }, { n: "Doramas", k: "dorama", c: "#FF7EB6" }, ...PROV.filter((p) => !(tmOn && p.n === "Crunchyroll"))];
+    const cats = [{ n: "Tudo" }, ...tmOn ? [{ n: "Populares", tm: "popular" }, { n: "Mais bem avaliados", tm: "top" }, { n: serie ? "No ar" : "Em cartaz", tm: "now" }, { n: "Infantil", tm: "kids", c: "#4DD0E1" }] : [], { n: "Animes", k: "anime", c: "#FFB454" }, { n: "Doramas", k: "dorama", c: "#FF7EB6" }, ...PROV.filter((p) => !(tmOn && p.n === "Crunchyroll"))];
     const P = TVL ? h("div", { class: "gl-body" }) : m, cnt = h("small", null, "");
     if (TVL) {
       const dot = { Tudo: "#8b94a8", Populares: "#8d73ff", "Mais bem avaliados": "#ffcf5c", "Em cartaz": "#ff6b79", "No ar": "#ff6b79" };
