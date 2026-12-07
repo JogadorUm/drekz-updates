@@ -272,7 +272,7 @@ export async function trata(req, env) {
   }
   if (rota === "/avatar") {
     const v = String(b.a || "");
-    if (v && !/^p([1-9]|1[0-6])$/.test(v) && !/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(v)) return ERR("Imagem inválida.");
+    if (v && !/^p([1-9]|[1-3][0-9]|40)$/.test(v) && !/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(v)) return ERR("Imagem inválida.");
     if (v.length > 42000) return ERR("Imagem muito grande.", 413);
     await env.DREKZ_SYNC.put("u:" + q.u, JSON.stringify({ ...q.conta, av: v }));
     return R({ ok: true });
