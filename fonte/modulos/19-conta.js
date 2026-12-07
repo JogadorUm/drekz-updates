@@ -359,7 +359,7 @@
       limpa2();
       aviso3("");
       ctx = ctx || {};
-      const L3 = MOB && !conta().token;
+      const L3 = MOB;
       if (L3) m.insertBefore(msg2, corpo);
       m.classList.toggle("f2", LG);
       tit.style.display = L3 ? "none" : "";

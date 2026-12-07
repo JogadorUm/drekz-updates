@@ -13,7 +13,7 @@ let win;
 function abre() {
   Menu.setApplicationMenu(null);
   win = new BrowserWindow({
-    width: 1280, height: 720, backgroundColor: "#0b0d12", title: "Drekz TV",
+    width: 1280, height: 720, backgroundColor: "#0b0e16", title: "Drekz TV",
     autoHideMenuBar: true, icon: path.join(__dirname, "icon.png"),
     webPreferences: {
       contextIsolation: true, nodeIntegration: false,

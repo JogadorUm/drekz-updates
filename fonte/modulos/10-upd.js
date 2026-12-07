@@ -1,5 +1,5 @@
   // src/upd.js
-  var VER = "2.2.58";
+  var VER = "2.2.59";
   var D = () => window.__DREKZ || null;
   var nova = null;
   var mostrando = false;

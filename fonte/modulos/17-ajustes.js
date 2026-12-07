@@ -18,7 +18,7 @@
     info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>'
   };
   var TV = () => !window.DrekzMob;
-  var chev = () => sv2(I.chev, 16, 2, "#a8aebd");
+  var chev = () => sv2(I.chev, 16, 2, "#9aa3b8");
   function swEl(on, label) {
     const b = h("button", { class: "as-sw" + (on ? " on" : ""), role: "switch", "aria-checked": on ? "true" : "false", "aria-label": label });
     return b;
@@ -135,7 +135,7 @@
         { class: "as-prof tap" + (TV() ? " f" : ""), onclick: () => X.go("conta") },
         h("span", { class: "as-av" }, (nome[0] || "?").toUpperCase()),
         h("div", { class: "as-tx" }, h("b", null, logada ? nome : "Entrar na conta"), h("small", null, h("i", { class: "as-dot" }), logada ? "Favoritos e hist\xF3rico sincronizados" : "Entre para sincronizar entre aparelhos")),
-        h("span", { html: sv2(I.chev, 18, 2, "#d3d8e4") })
+        h("span", { html: sv2(I.chev, 18, 2, "#cdd3ea") })
       ));
     }
     grupos.forEach((g) => w.append(...g.el));
