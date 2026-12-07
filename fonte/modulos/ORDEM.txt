@@ -17,6 +17,7 @@
 16-connect.js
 17-ajustes.js
 18-qr.js
+18b-avatar.js
 19-conta.js
 20-screens.js
 21-splash.js

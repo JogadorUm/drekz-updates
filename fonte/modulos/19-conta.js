@@ -53,9 +53,80 @@
       clearTimeout(tm);
     }
   }
+
+  function telaAvatar(m) {
+    const u = conta();
+    const prev = h("div", { class: "ct-av ct-big" });
+    const st = h("div", { class: "ct-tx", style: "min-height:30px" });
+    const mostra = () => avatarFill(prev, avatarAtual(), u.u);
+    async function escolher(av) {
+      st.textContent = "Salvando...";
+      try {
+        await api("/avatar", { token: conta().token, a: av });
+        try {
+          localStorage.setItem("drekz2_av", av);
+          localStorage.setItem("drekz2_avh", "");
+        } catch (e) {
+        }
+        mostra();
+        st.textContent = "Foto atualizada.";
+        sincroniza(false);
+        grade();
+      } catch (e) {
+        st.textContent = String(e && e.message || "N\xE3o foi poss\xEDvel salvar. Tente de novo.");
+      }
+    }
+    const gr = h("div", { class: "av-g" });
+    function grade() {
+      gr.textContent = "";
+      const cur = avatarAtual();
+      AVATARES.forEach((a, i) => {
+        const id = "p" + (i + 1);
+        const e = h("div", { class: "av-o f" + (cur === id ? " cur" : ""), title: a[0], onclick: () => escolher(id) });
+        e.innerHTML = a[1];
+        gr.append(e);
+      });
+    }
+    function enviarFoto(file) {
+      if (!file) return;
+      const rd = new FileReader();
+      rd.onload = () => {
+        const im = new Image();
+        im.onload = async () => {
+          const c = document.createElement("canvas");
+          c.width = c.height = 192;
+          const x = c.getContext("2d"), lado = Math.min(im.width, im.height);
+          x.drawImage(im, (im.width - lado) / 2, (im.height - lado) / 2, lado, lado, 0, 0, 192, 192);
+          let q = 0.85, d = c.toDataURL("image/jpeg", q);
+          while (d.length > 38000 && q > 0.3) {
+            q -= 0.1;
+            d = c.toDataURL("image/jpeg", q);
+          }
+          escolher(d);
+        };
+        im.onerror = () => st.textContent = "N\xE3o consegui abrir essa imagem.";
+        im.src = rd.result;
+      };
+      rd.readAsDataURL(file);
+    }
+    const podeFoto = !(window.__DREKZ && !window.DrekzMob) && !window.webapis;
+    const inp = h("input", { type: "file", accept: "image/*", style: "display:none", onchange: (e) => enviarFoto(e.target.files[0]) });
+    mostra();
+    grade();
+    m.append(h(
+      "div",
+      { class: "ct" },
+      h("div", { class: "ct-h" }, prev, h("div", { class: "ct-hi" }, h("div", { class: "ct-n" }, "Foto de perfil"), h("div", { class: "ct-s" }, "Escolha um personagem ou envie a sua foto"))),
+      h("div", { class: "ct-c" }, h("div", { class: "ct-ct" }, "Personagens"), gr, st),
+      podeFoto ? h("div", { class: "ct-r f", onclick: () => inp.click() }, h("div", { class: "ct-rt" }, "Enviar minha foto"), h("div", { class: "ct-ch" }, "\u203A"), inp) : null,
+      h("div", { class: "ct-r f", onclick: () => escolher("") }, h("div", { class: "ct-rt" }, "Usar a inicial do meu nome"), h("div", { class: "ct-ch" }, "\u203A")),
+      h("div", { class: "ct-r f", onclick: () => window.__drekz.go("conta") }, h("div", { class: "ct-rt" }, "Voltar"), h("div", { class: "ct-ch" }, "\u2039"))
+    ));
+    focusFirst(m);
+  }
   function limpaLocal() {
     try {
-      ["prog", "favs", "favt", "marc", "ap", "listas", "listas2"].forEach((k) => localStorage.removeItem("drekz2_" + k));
+      ["prog", "favs", "favt", "marc", "ap", "listas", "listas2", "av", "avh"].forEach((k) => localStorage.removeItem("drekz2_" + k));
     } catch (e) {
     }
     try {
@@ -98,7 +169,7 @@
     try {
       const prog = {}, p = progress.all();
       for (const k in p) if (/^[fs]_/.test(k) && p[k] && p[k].title) prog[k] = p[k];
-      const r = await api("/sync", { token: c.token, prog, fav: favs.mapa(), lst: listasMapa() });
+      const r = await api("/sync", { token: c.token, prog, fav: favs.mapa(), lst: listasMapa(), avh: (() => { try { return localStorage.getItem("drekz2_avh") || ""; } catch (e) { return ""; } })() });
       const a = progress.mergeIn(r.prog), b = favs.mergeIn(r.fav), l = listasMerge(r.lst);
       if (l) recarregar();
       salva2({ ult: Date.now() });
@@ -107,6 +178,13 @@
         cache.set("dono", String(r.u).toLowerCase());
       }
       if (typeof r.email === "string" && r.email !== (c.e || "")) salva2({ e: r.email });
+      if (typeof r.av === "string") {
+        try {
+          localStorage.setItem("drekz2_av", r.av);
+          localStorage.setItem("drekz2_avh", r.avh || "");
+        } catch (e) {
+        }
+      }
       pedido(r.ap, manual);
       if (manual) toast(a || b || l ? "Sincronizado: dados de outros aparelhos chegaram." : "Tudo sincronizado.");
       try {
@@ -226,7 +304,7 @@
         corpo.append(h(
           "div",
           { class: "ct" },
-          h("div", { class: "ct-h" }, h("div", { class: "ct-av" }, (u.u || "?")[0].toUpperCase()), h("div", { class: "ct-hi" }, h("div", { class: "ct-n" }, u.u), h("div", { class: "ct-s" }, h("i", { class: "ct-d" }), u.ult ? "Sincronizado \xE0s " + new Date(u.ult).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "Ainda n\xE3o sincronizado")), h("div", { class: "ct-e" }, u.e || "Sem e-mail salvo")),
+          h("div", { class: "ct-h" }, (() => { const a = h("div", { class: "ct-av f", onclick: () => window.__drekz.go("avatar") }); avatarFill(a, avatarAtual(), u.u); a.append(h("i", { class: "ct-ed" }, "\u270E")); return a; })(), h("div", { class: "ct-hi" }, h("div", { class: "ct-n" }, u.u), h("div", { class: "ct-s" }, h("i", { class: "ct-d" }), u.ult ? "Sincronizado \xE0s " + new Date(u.ult).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "Ainda n\xE3o sincronizado")), h("div", { class: "ct-e" }, u.e || "Sem e-mail salvo")),
           h("div", { class: "ct-c" }, h("div", { class: "ct-ct" }, "Sincroniza\xE7\xE3o"), h("div", { class: "ct-tx" }, 'Seus favoritos, "Continuar assistindo" e listas ficam iguais em todos os aparelhos desta conta.'), btn("Sincronizar agora", async () => {
             aviso3("Sincronizando...");
             await sincroniza(true);

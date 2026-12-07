@@ -281,6 +281,9 @@
     conta(m) {
       telaConta(m);
     },
+    avatar(m) {
+      telaAvatar(m);
+    },
     busca(m, arg) {
       const letras = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789".split("");
       const inp = h("input", { class: "f", placeholder: "Digite o nome (sem acento tudo bem)", autocomplete: "off", "data-first": 1 });

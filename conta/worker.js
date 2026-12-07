@@ -270,6 +270,13 @@ export async function trata(req, env) {
     await env.DREKZ_SYNC.delete("u:" + q.u); await env.DREKZ_SYNC.delete("d:" + q.u); await env.DREKZ_SYNC.delete("ap:" + q.u);
     return R({ ok: true, u: n });
   }
+  if (rota === "/avatar") {
+    const v = String(b.a || "");
+    if (v && !/^p([1-9]|1[0-6])$/.test(v) && !/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(v)) return ERR("Imagem inválida.");
+    if (v.length > 42000) return ERR("Imagem muito grande.", 413);
+    await env.DREKZ_SYNC.put("u:" + q.u, JSON.stringify({ ...q.conta, av: v }));
+    return R({ ok: true });
+  }
   if (rota === "/eu") return R({ ok: true, u: q.u, email: q.conta.e || "" });
 
   if (rota === "/sync") {
@@ -283,7 +290,8 @@ export async function trata(req, env) {
     const igual0 = JSON.stringify({ prog: atual.prog, fav: atual.fav, lst: atual.lst || {}, hrs: atual.hrs || {} }) === JSON.stringify({ prog, fav, lst, hrs });
     const t = igual0 && atual.t ? atual.t : Date.now();
     if (!igual0) await env.DREKZ_SYNC.put("d:" + q.u, JSON.stringify({ prog, fav, lst, hrs, t }));
-    return R({ ok: true, prog, fav, lst, hrs, t, ap, u: q.u, email: q.conta.e || "" });
+    const av = q.conta.av || "", avh = av ? (await sha(av)).slice(0, 8) : "";
+    return R({ ok: true, prog, fav, lst, hrs, t, ap, u: q.u, email: q.conta.e || "", ...(String(b.avh || "") !== avh ? { av, avh } : {}) });
   }
   if (rota === "/sair-todos") { // desconecta todos os aparelhos
     await env.DREKZ_SYNC.put("u:" + q.u, JSON.stringify({ ...q.conta, v: (q.conta.v || 0) + 1, tk: [] }));

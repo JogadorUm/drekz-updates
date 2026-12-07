@@ -133,7 +133,7 @@
       w.append(h(
         "div",
         { class: "as-prof tap" + (TV() ? " f" : ""), onclick: () => X.go("conta") },
-        h("span", { class: "as-av" }, (nome[0] || "?").toUpperCase()),
+        (() => { const s2 = h("span", { class: "as-av" }); avatarFill(s2, avatarAtual(), nome); return s2; })(),
         h("div", { class: "as-tx" }, h("b", null, logada ? nome : "Entrar na conta"), h("small", null, h("i", { class: "as-dot" }), logada ? "Favoritos e hist\xF3rico sincronizados" : "Entre para sincronizar entre aparelhos")),
         h("span", { html: sv2(I.chev, 18, 2, "#cdd3ea") })
       ));
