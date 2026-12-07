@@ -494,7 +494,7 @@
     return h2 ? h2 + ":" + String(m).padStart(2, "0") + ":" + x : m + ":" + x;
   };
   var esc = (x) => String(x == null ? "" : x).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-  var GR = [["#1d4f6b", "#3b2f86"], ["#2b4c7e", "#1a1230"], ["#6b2f5c", "#1f3b73"], ["#1f6b63", "#2a1f0e"], ["#5a3a1e", "#1b2a55"], ["#3b2f86", "#0e5a52"]];
+  var GR = [["#16204a", "#33276f"], ["#33276f", "#7a2f66"], ["#1c2540", "#33276f"], ["#16204a", "#7a2f66"], ["#141a29", "#33276f"], ["#33276f", "#16204a"]];
   function thumbCss(i, still) {
     const g = GR[(+i || 0) % GR.length], p = still || S && S.it && (S.it.fundo || S.it.poster);
     return "background:" + (p && /^https?:/.test(p) ? "url('" + String(p).replace(/['"()\s]/g, (c) => "%" + c.charCodeAt(0).toString(16)) + "') center 22%/cover no-repeat," : "") + "linear-gradient(135deg," + g[0] + "," + g[1] + ")";

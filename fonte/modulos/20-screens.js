@@ -621,10 +621,10 @@
     if (!todos.length && !tmOn) return m.append(h("div", { class: "vazio" }, "Cat\xE1logo n\xE3o carregou. Confira a internet."));
     const cat = arg && arg.cat || "Tudo", gn = arg && arg.gen || "Todos", lt = arg && arg.letra || "";
     const re = (a) => go(serie ? "series" : "filmes", __spreadValues({ cat, gen: gn, letra: lt }, a), { push: false });
-    const cats = [{ n: "Tudo" }, ...tmOn ? [{ n: "Populares", tm: "popular" }, { n: "Mais bem avaliados", tm: "top" }, { n: serie ? "No ar" : "Em cartaz", tm: "now" }, { n: "Infantil", tm: "kids", c: "#2ee6a6" }] : [], { n: "Animes", k: "anime", c: "#FFB454" }, { n: "Doramas", k: "dorama", c: "#FF7EB6" }, ...PROV.filter((p) => !(tmOn && p.n === "Crunchyroll"))];
+    const cats = [{ n: "Tudo" }, ...tmOn ? [{ n: "Populares", tm: "popular" }, { n: "Mais bem avaliados", tm: "top" }, { n: serie ? "No ar" : "Em cartaz", tm: "now" }, { n: "Infantil", tm: "kids", c: "#2ee6a6" }] : [], { n: "Animes", k: "anime", c: "#a995ff" }, { n: "Doramas", k: "dorama", c: "#a995ff" }, ...PROV.filter((p) => !(tmOn && p.n === "Crunchyroll"))];
     const P = TVL ? h("div", { class: "gl-body" }) : m, cnt = h("small", null, "");
     if (TVL) {
-      const dot = { Tudo: "#9aa3b8", Populares: "#8d73ff", "Mais bem avaliados": "#ffcf5c", "Em cartaz": "#ff7a8a", "No ar": "#ff7a8a" };
+      const dot = { Tudo: "#9aa3b8", Populares: "#8d73ff", "Mais bem avaliados": "#2ee6a6", "Em cartaz": "#a995ff", "No ar": "#a995ff" };
       const grp = (t, ns) => ns.length ? h("div", { class: "gl-g" }, h("div", { class: "gl-t" }, t), ns.map((c) => h(
         "div",
         { class: "gl-i f" + (c.n === cat ? " sel" : ""), onclick: () => c.n === cat ? null : re({ cat: c.n, gen: "Todos", letra: "" }) },
@@ -635,7 +635,7 @@
       P.append(h("div", { class: "gl-h" }, h("span", null, cat === "Tudo" ? "Todos os t\xEDtulos" : cat), cnt));
     } else m.append(h("div", { class: "chips" }, cats.map((c) => h(
       "div",
-      { class: "chip f" + (c.n === cat ? " sel" : ""), style: c.n === cat && c.c ? "background:" + c.c + ";color:#0a0612" : "", onclick: () => c.n === cat ? null : re({ cat: c.n, gen: "Todos", letra: "" }) },
+      { class: "chip f" + (c.n === cat ? " sel" : ""), style: c.n === cat && c.c ? "background:" + c.c + ";color:#0b0e16" : "", onclick: () => c.n === cat ? null : re({ cat: c.n, gen: "Todos", letra: "" }) },
       c.c && c.n !== cat ? h("span", { style: "display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:10px;background:" + c.c }) : null,
       c.n
     ))));

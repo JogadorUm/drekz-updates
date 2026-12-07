@@ -39,7 +39,7 @@
   function abreAnim(c, it, fn) {
     if (!animOn()) return fn();
     const pi = c.querySelector(".pi"), r = pi.getBoundingClientRect();
-    const g = h("div", { style: "position:fixed;z-index:60;pointer-events:none;background-color:#222;background-size:cover;background-position:center;border-radius:10px;transition:all .32s cubic-bezier(.2,.8,.2,1);left:" + r.left + "px;top:" + r.top + "px;width:" + r.width + "px;height:" + r.height + "px;" + (it.poster ? "background-image:url('" + it.poster + "');" : "") });
+    const g = h("div", { style: "position:fixed;z-index:60;pointer-events:none;background-color:#141a29;background-size:cover;background-position:center;border-radius:10px;transition:all .32s cubic-bezier(.2,.8,.2,1);left:" + r.left + "px;top:" + r.top + "px;width:" + r.width + "px;height:" + r.height + "px;" + (it.poster ? "background-image:url('" + it.poster + "');" : "") });
     document.body.append(g);
     fn();
     requestAnimationFrame(() => requestAnimationFrame(() => {
