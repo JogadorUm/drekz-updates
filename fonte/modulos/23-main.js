@@ -11,9 +11,21 @@
       de.style.setProperty("--u", (window.DrekzMob && !mob2 ? 1 / s2 : 1) + "px");
     }
     if (mob2) {
-      app.style.width = innerWidth + "px";
-      app.style.height = innerHeight + "px";
+      app.style.width = "100%";
+      app.style.height = "100%";
       app.style.transform = "none";
+      if (!window.__mobLock) {
+        window.__mobLock = 1;
+        const z = () => {
+          for (const e of [document.documentElement, document.body, app]) if (e && (e.scrollLeft || e.scrollTop)) {
+            e.scrollLeft = 0;
+            e.scrollTop = 0;
+          }
+        };
+        addEventListener("scroll", z, true);
+        setTimeout(escala, 400);
+        setTimeout(escala, 1500);
+      }
       app.style.left = "0";
       app.style.top = "0";
       de.style.height = innerHeight + "px";
