@@ -1,0 +1,13 @@
+{
+  // Configuração do Worker "drekz-conta" (só usada se você publicar com o Wrangler; pelo painel da Cloudflare não precisa).
+  "name": "drekz-conta",
+  "main": "worker.js",
+  "compatibility_date": "2025-01-01",
+  "kv_namespaces": [
+    { "binding": "DREKZ_SYNC", "id": "69d47088fc5c4215ac3ccf0759f2eb0c" }
+  ],
+  "vars": {
+    "MAIL_FROM": "COLOQUE-AQUI-O-EMAIL-REMETENTE-VERIFICADO"
+  }
+  // MJ_KEY, MJ_SECRET (ou BREVO_KEY) e ADMIN_KEY são segredos: ficam só no painel (ou "wrangler secret put"), nunca neste arquivo.
+}
