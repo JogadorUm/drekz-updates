@@ -109,8 +109,8 @@
       };
       rd.readAsDataURL(file);
     }
-    const podeFoto = !(window.__DREKZ && !window.DrekzMob) && !window.webapis;
-    const inp = h("input", { type: "file", accept: "image/*", style: "display:none", onchange: (e) => enviarFoto(e.target.files[0]) });
+    const podeFoto = (!!window.DrekzMob || !!(window.__DREKZ && window.__DREKZ.pc) || !window.__DREKZ) && !window.webapis;
+    const inp = h("input", { type: "file", accept: "image/*", style: "display:none", onclick: (e) => e.stopPropagation(), onchange: (e) => enviarFoto(e.target.files[0]) });
     mostra();
     grade();
     m.append(h(
