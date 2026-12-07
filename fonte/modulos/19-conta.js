@@ -371,7 +371,7 @@
       const ins = {};
       let alvo = null;
       const linhas = campos.map(([k, ph, sn], i) => {
-        const inp = h("input", { class: "f", type: sn ? "password" : "text", placeholder: ph, autocomplete: "off", autocapitalize: "off", spellcheck: "false", style: LG || L3 ? null : "width:100%;max-width:720px;font-size:26px;padding:12px 18px;border-radius:14px;border:3px solid transparent;background:var(--card);color:var(--tx);margin-bottom:12px;display:block" });
+        const inp = h("input", { class: "f", type: sn ? "password" : "text", placeholder: LG || L3 ? ph.split(" (")[0] : ph, autocomplete: "off", autocapitalize: "off", spellcheck: "false", style: LG || L3 ? null : "width:100%;max-width:720px;font-size:26px;padding:12px 18px;border-radius:14px;border:3px solid transparent;background:var(--card);color:var(--tx);margin-bottom:12px;display:block" });
         if (LG || L3) inp.classList.add("lgi");
         if (i === 0) inp.setAttribute("data-first", "1");
         ins[k] = inp;
@@ -476,7 +476,7 @@
       };
       const col = h("div", { style: "flex:none" });
       col.append(kb);
-      const rotulo = (inp, ph) => h("label", { class: "lg-f" }, h("span", null, ph.split(" (")[0]), inp);
+      const rotulo = (inp, ph) => h("label", { class: "lg-f" }, h("span", null, ph.split(" (")[0]), ph.includes(" (") ? h("small", null, "(" + ph.split(" (").slice(1).join(" (")) : null, inp);
       if (LG) {
         const tt = { entrar: "Entrar com usu\xE1rio e senha", criar: "Criar conta", recuperar: "Recuperar senha", apagar: "Apagar conta", aprovar: "Confirmar aparelho", usuario: "Trocar nome de usu\xE1rio", email: "Salvar conta com e-mail", emailcod: "Confirmar e-mail", esqueci: "Esqueci a senha", redefinir: "Nova senha" }[modo];
         const dica = { criar: "Usu\xE1rio: 3 a 20 letras min\xFAsculas, n\xFAmeros . _ -  \xB7  Senha: m\xEDnimo 6", recuperar: "Perdeu o c\xF3digo tamb\xE9m? Fale com o suporte do Drekz pelo e-mail que voc\xEA cadastrou." }[modo];
