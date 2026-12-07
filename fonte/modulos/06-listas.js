@@ -134,23 +134,25 @@
   }
   function telaListas(m) {
     const st = h("div", { class: "vazio", style: "padding:6px 8px 14px" }, "");
-    const ls = h("div");
+    const ls = h("div", { class: "ct-ls" });
+    const cnt = h("div", { class: "ct-s" }, "");
     const inp = h("input", { class: "f cx-txt", type: "text", placeholder: "Endere\xE7o da lista (http://... .m3u)", autocomplete: "off", autocapitalize: "off", spellcheck: "false", "data-first": 1, style: "width:100%;max-width:900px;font-size:26px;padding:14px 20px;border-radius:14px;border:3px solid transparent;background:var(--card);color:var(--tx);margin:10px 0" });
     const btn2 = (t, fn, x) => h("div", { class: "btn f" + (x ? " pri" : ""), onclick: fn }, t);
     const desenha = () => {
       ls.innerHTML = "";
+      cnt.textContent = lista().length ? lista().length + (lista().length === 1 ? " lista" : " listas") : "Nenhuma lista ainda";
       lista().forEach((it) => ls.append(h(
         "div",
-        { class: "row f", onclick: () => {
+        { class: "ct-r f", onclick: () => {
           removeLista(it.id);
           recarregar();
           toast("Lista removida", 2500);
           desenha();
         } },
-        h("div", null, it.nome, h("small", null, it.url)),
-        h("b", null, "Remover")
+        h("div", { class: "ct-rt", style: "min-width:0" }, h("div", { style: "overflow:hidden;text-overflow:ellipsis;white-space:nowrap" }, it.nome), h("small", { class: "ct-sm" }, it.url)),
+        h("div", { class: "ct-rm" }, "Remover")
       )));
-      if (!lista().length) ls.append(h("div", { class: "vazio" }, "Nenhuma lista adicionada."));
+      if (!lista().length) ls.append(h("div", { class: "ct-tx" }, "Quando voc\xEA adicionar uma lista, ela aparece aqui."));
     };
     const add = async () => {
       st.textContent = "Conferindo a lista...";
@@ -161,15 +163,19 @@
         desenha();
       }
     };
-    m.append(
-      h("h1", null, "Minhas listas (M3U)"),
-      h("div", { class: "vazio", style: "padding:0 8px 10px" }, "Adicione o endere\xE7o de uma lista M3U sua. Ela fica salva na sua conta Drekz (se estiver conectada) para aparecer nos seus outros aparelhos. O Drekz n\xE3o fornece nem hospeda esses canais: voc\xEA \xE9 respons\xE1vel pelo conte\xFAdo das listas que adicionar. Dica: no celular conectado d\xE1 para digitar o endere\xE7o pelo teclado."),
-      inp,
-      btn2("Adicionar lista", add, 1),
-      st,
-      ls,
-      btn2("Voltar", () => window.__drekz.go("ajustes"))
-    );
+    st.className = "ct-tx";
+    st.style.cssText = "min-height:0";
+    inp.style.cssText = "";
+    inp.classList.add("ct-in");
+    m.append(h(
+      "div",
+      { class: "ct" },
+      h("div", { class: "ct-h" }, h("div", { class: "ct-av" }, "M3U"), h("div", { class: "ct-hi" }, h("div", { class: "ct-n" }, "Minhas listas"), cnt)),
+      h("div", { class: "ct-c" }, h("div", { class: "ct-ct" }, "Adicionar lista"), h("div", { class: "ct-tx" }, "Cole o endere\xE7o de uma lista M3U sua. Ela fica salva na sua conta e aparece nos seus outros aparelhos."), inp, btn2("Adicionar lista", add, 1), st),
+      h("div", { class: "ct-c" }, h("div", { class: "ct-ct" }, "Suas listas"), ls),
+      h("div", { class: "ct-tx ct-leg" }, "O Drekz n\xE3o fornece nem hospeda canais: voc\xEA \xE9 respons\xE1vel pelo conte\xFAdo das listas que adicionar."),
+      h("div", { class: "ct-r f", onclick: () => window.__drekz.go("ajustes") }, h("div", { class: "ct-rt" }, "Voltar"), h("div", { class: "ct-ch" }, "\u2039"))
+    ));
     desenha();
     focusFirst(m);
   }

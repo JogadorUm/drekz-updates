@@ -219,26 +219,34 @@
           opt.onOk && opt.onOk();
           return;
         }
-        aviso3("Conectado como " + u.u + (u.ult ? " \xB7 \xFAltima sincroniza\xE7\xE3o " + new Date(u.ult).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : ""));
         const ap = cache.get("ap", null);
         if (ap && Date.now() - ap.t < 3e5) corpo.append(h("div", { style: "font-size:28px;max-width:900px;margin:0 0 16px;padding:14px 18px;border-radius:14px;background:var(--card)" }, "Um aparelho novo (" + (ap.n || "?") + ") quer entrar na sua conta. C\xF3digo: ", h("b", null, ap.c), ". Se n\xE3o foi voc\xEA, ignore."));
-        corpo.append(
-          h("div", { class: "vazio", style: "max-width:900px" }, 'Seus favoritos e o "Continuar assistindo" s\xE3o sincronizados com os outros aparelhos que entrarem nesta conta.'),
-          btn("Sincronizar agora", async () => {
+        aviso3("");
+        const row = (t, val, fn, cls) => h("div", { class: "ct-r f" + (cls || ""), onclick: fn }, h("div", { class: "ct-rt" }, t), val ? h("div", { class: "ct-rv" }, val) : null, h("div", { class: "ct-ch" }, "\u203A"));
+        corpo.append(h(
+          "div",
+          { class: "ct" },
+          h("div", { class: "ct-h" }, h("div", { class: "ct-av" }, (u.u || "?")[0].toUpperCase()), h("div", { class: "ct-hi" }, h("div", { class: "ct-n" }, u.u), h("div", { class: "ct-s" }, h("i", { class: "ct-d" }), u.ult ? "Sincronizado \xE0s " + new Date(u.ult).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "Ainda n\xE3o sincronizado")), h("div", { class: "ct-e" }, u.e || "Sem e-mail salvo")),
+          h("div", { class: "ct-c" }, h("div", { class: "ct-ct" }, "Sincroniza\xE7\xE3o"), h("div", { class: "ct-tx" }, 'Seus favoritos, "Continuar assistindo" e listas ficam iguais em todos os aparelhos desta conta.'), btn("Sincronizar agora", async () => {
             aviso3("Sincronizando...");
             await sincroniza(true);
             inicio();
-          }, 1),
-          btn("Trocar nome de usu\xE1rio", () => formulario("usuario")),
-          btn(u.e ? "E-mail: " + u.e + " (trocar)" : "Salvar conta com e-mail (recuperar senha)", () => formulario("email")),
-          btn("Sair deste aparelho", () => {
-            saiConta();
-            toast("Voc\xEA saiu da conta.");
-            inicio();
-            setTimeout(() => exigeConta(), 300);
-          }),
-          btn("Apagar minha conta", () => formulario("apagar"))
-        );
+          }, 1)),
+          h(
+            "div",
+            { class: "ct-c" },
+            h("div", { class: "ct-ct" }, "Dados da conta"),
+            row("Nome de usu\xE1rio", u.u, () => formulario("usuario")),
+            row("E-mail de recupera\xE7\xE3o", u.e || "Adicionar", () => formulario("email")),
+            row("Sair deste aparelho", "", () => {
+              saiConta();
+              toast("Voc\xEA saiu da conta.");
+              inicio();
+              setTimeout(() => exigeConta(), 300);
+            })
+          ),
+          row("Apagar minha conta", "", () => formulario("apagar"), " ct-red")
+        ));
       } else {
         if (LG) return qr();
         if (MOB) return formulario("entrar", { l3: 1 });
