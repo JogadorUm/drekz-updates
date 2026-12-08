@@ -111,6 +111,10 @@
       ["onWs", "onQr", "onApk", "onVolKey", "onVolta"].forEach((fn) => {
         window[fn] = (...a) => {
           try {
+            if (fn === "onApk" && window.__apkEv) window.__apkEv(...a);
+          } catch (e) {
+          }
+          try {
             fr2.contentWindow.postMessage({ t: "cb", fn, a }, "*");
           } catch (e) {
           }

@@ -1928,7 +1928,7 @@
   };
 
   // src/upd.js
-  var VER = "2.2.69";
+  var VER = "2.2.70";
   var D = () => window.__DREKZ || null;
   var nova = null;
   var mostrando = false;
@@ -1946,6 +1946,9 @@
       return;
     }
     setTimeout(() => verificarApk(manual), 1500);
+    if (CEL()) {
+      return;
+    }
     try {
       const j = JSON.parse(await get(d.base + "v2/versao.json?t=" + Date.now(), { cache: "no-store", timeout: 1e4 }));
       if (j.build > d.build) {
@@ -2019,7 +2022,8 @@
     setTimeout(() => verificar(false), 8e3);
     setInterval(() => verificar(false), 18e5);
   }
-  var EXO = () => window.DrekzExo && window.DrekzExo.versaoCode && window.DrekzExo.baixarApk ? window.DrekzExo : null;
+  var CEL = () => !!(window.DrekzMob && window.Native && window.Native.baixarApk && window.Native.versaoCode);
+  var EXO = () => window.DrekzExo && window.DrekzExo.versaoCode && window.DrekzExo.baixarApk ? window.DrekzExo : CEL() ? window.Native : null;
   var apkNovo = null;
   var apkEst = "idle";
   var apkMostrando = false;
@@ -2034,7 +2038,7 @@
     const x = EXO(), d = D();
     if (!x || !d || apkEst === "baixando") return;
     try {
-      const j = JSON.parse(await get(d.base + "apk/box.json?t=" + Date.now(), { cache: "no-store", timeout: 1e4 }));
+      const j = JSON.parse(await get(d.base + "apk/" + (CEL() ? "connect" : "box") + ".json?t=" + Date.now(), { cache: "no-store", timeout: 1e4 }));
       if (j.codigo > x.versaoCode()) {
         apkNovo = j;
         if (apkEst === "idle") apkEst = "novo";
@@ -6423,6 +6427,10 @@
       });
       ["onWs", "onQr", "onApk", "onVolKey", "onVolta"].forEach((fn) => {
         window[fn] = (...a) => {
+          try {
+            if (fn === "onApk" && window.__apkEv) window.__apkEv(...a);
+          } catch (e) {
+          }
           try {
             fr2.contentWindow.postMessage({ t: "cb", fn, a }, "*");
           } catch (e) {
