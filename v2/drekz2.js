@@ -1928,7 +1928,7 @@
   };
 
   // src/upd.js
-  var VER = "2.2.65";
+  var VER = "2.2.66";
   var D = () => window.__DREKZ || null;
   var nova = null;
   var mostrando = false;
@@ -4915,20 +4915,24 @@
     const st = h("div", { class: "ct-tx", style: "min-height:30px" });
     const mostra = () => avatarFill(prev, avatarAtual(), u.u);
     async function escolher(av) {
+      try {
+        localStorage.setItem("drekz2_av", av);
+        localStorage.setItem("drekz2_avh", "");
+      } catch (e) {
+      }
+      mostra();
+      grade();
       st.textContent = "Salvando...";
       try {
         await api("/avatar", { token: conta().token, a: av });
-        try {
-          localStorage.setItem("drekz2_av", av);
-          localStorage.setItem("drekz2_avh", "");
-        } catch (e) {
-        }
-        mostra();
         st.textContent = "Foto atualizada.";
         sincroniza(false);
-        grade();
       } catch (e) {
-        st.textContent = String(e && e.message || "N\xE3o foi poss\xEDvel salvar. Tente de novo.");
+        st.textContent = "Foto trocada neste aparelho, mas n\xE3o foi enviada \xE0 conta: " + String(e && e.message || "erro") + (e && e.st ? " (" + e.st + ")" : "");
+      }
+      try {
+        if (typeof toast === "function") toast(st.textContent);
+      } catch (e) {
       }
     }
     const gr = h("div", { class: "av-g" });
@@ -4943,7 +4947,11 @@
       });
     }
     function enviarFoto(file) {
-      if (!file) return;
+      if (!file) {
+        st.textContent = "Nenhuma imagem escolhida.";
+        return;
+      }
+      st.textContent = "Lendo a foto...";
       const rd = new FileReader();
       rd.onload = () => {
         const im = new Image();
@@ -4962,6 +4970,7 @@
         im.onerror = () => st.textContent = "N\xE3o consegui abrir essa imagem.";
         im.src = rd.result;
       };
+      rd.onerror = () => st.textContent = "N\xE3o consegui ler a foto.";
       rd.readAsDataURL(file);
     }
     const podeFoto = (!!window.DrekzMob || !!(window.__DREKZ && window.__DREKZ.pc) || !window.__DREKZ) && !window.webapis;
