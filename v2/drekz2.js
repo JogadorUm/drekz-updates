@@ -1928,7 +1928,7 @@
   };
 
   // src/upd.js
-  var VER = "2.2.66";
+  var VER = "2.2.67";
   var D = () => window.__DREKZ || null;
   var nova = null;
   var mostrando = false;
@@ -4973,14 +4973,14 @@
       rd.onerror = () => st.textContent = "N\xE3o consegui ler a foto.";
       rd.readAsDataURL(file);
     }
-    const podeFoto = (!!window.DrekzMob || !!(window.__DREKZ && window.__DREKZ.pc) || !window.__DREKZ) && !window.webapis;
+    const podeFoto = false;
     const inp = h("input", { type: "file", accept: "image/*", style: "display:none", onclick: (e) => e.stopPropagation(), onchange: (e) => enviarFoto(e.target.files[0]) });
     mostra();
     grade();
     m.append(h(
       "div",
       { class: "ct" },
-      h("div", { class: "ct-h" }, prev, h("div", { class: "ct-hi" }, h("div", { class: "ct-n" }, "Foto de perfil"), h("div", { class: "ct-s" }, "Escolha um personagem ou envie a sua foto"))),
+      h("div", { class: "ct-h" }, prev, h("div", { class: "ct-hi" }, h("div", { class: "ct-n" }, "Foto de perfil"), h("div", { class: "ct-s" }, "Escolha o seu personagem"))),
       h("div", { class: "ct-c" }, h("div", { class: "ct-ct" }, "Personagens"), gr, st),
       podeFoto ? h("div", { class: "ct-r f", onclick: () => inp.click() }, h("div", { class: "ct-rt" }, "Enviar minha foto"), h("div", { class: "ct-ch" }, "\u203A"), inp) : null,
       h("div", { class: "ct-r f", onclick: () => escolher("") }, h("div", { class: "ct-rt" }, "Usar a inicial do meu nome"), h("div", { class: "ct-ch" }, "\u203A")),
