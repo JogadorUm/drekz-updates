@@ -27,6 +27,11 @@ for repo, dest in (("drekz-connect", "app/src/main/assets/tv/drekz-tv.js"), ("dr
     sh('cp "%s" "%s"' % (p, os.path.join(R, dest)))
     g = os.path.join(R, 'app', 'build.gradle'); t = open(g).read()
     open(g, 'w').write(re.sub(r'versionName "[^"]+"', 'versionName "%s-pre-alpha"' % ver, t))
+    for _ix in ('app/src/main/assets/tv/index.html', 'app/src/main/assets/index.html'):
+        _fx = os.path.join(R, _ix)
+        if os.path.exists(_fx):
+            _t = open(_fx, encoding='utf-8', newline='').read(); _n = re.sub(r'var EMB=\d+', 'var EMB=%d' % build, _t, 1)
+            if _n != _t: open(_fx, 'w', encoding='utf-8', newline='').write(_n)
     mh = os.path.join(R, 'app/src/main/assets/mobile.html')
     if os.path.exists(mh):
         _m = open(mh, encoding='utf-8').read()
