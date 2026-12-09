@@ -518,23 +518,43 @@
       c && focus(c);
     }, 40);
   }
-  function montaPerfilBtn() {
-    if (document.getElementById("pfb")) return;
+  function pfbCria() {
     const av = h("span", { class: "pfb-av" });
     const nm = h("span", { class: "pfb-n" });
-    const b = h("div", { id: "pfb", class: "f", title: "Perfis", onclick: menuPerfil }, av, nm);
-    const pinta = () => {
+    const b = h("div", { class: "pfb f", title: "Perfis", onclick: menuPerfil }, av, nm);
+    avatarFill(av, avatarPerfil(), perfilNome());
+    nm.textContent = perfilNome();
+    return b;
+  }
+  window.__pfbRefresh = () => {
+    document.querySelectorAll(".pfb").forEach((b) => {
+      const av = b.querySelector(".pfb-av"), nm = b.querySelector(".pfb-n");
       avatarFill(av, avatarPerfil(), perfilNome());
       nm.textContent = perfilNome();
+    });
+  };
+  function montaPerfilBtn() {
+    if (window.DrekzMob || document.getElementById("pfb")) return;
+    const b = pfbCria();
+    b.id = "pfb";
+    b.classList.add("pfb-tv");
+    const rail2 = document.getElementById("rail");
+    if (rail2) rail2.insertBefore(b, rail2.children[1] || null);
+  }
+  function pfbNoH1(m, nome) {
+    if (!window.DrekzMob || !/^(inicio|tv|filmes|series|ajustes)$/.test(nome)) return;
+    let n = 0;
+    const t = () => {
+      if (document.documentElement.getAttribute("data-tela") !== nome) return;
+      const h1 = m.querySelector("h1");
+      if (h1) {
+        if (!h1.querySelector(".pfb")) {
+          h1.classList.add("pf-h1");
+          h1.append(pfbCria());
+        }
+      } else if (n++ < 8) setTimeout(t, 250);
     };
-    pinta();
-    window.__pfbRefresh = pinta;
-    if (window.DrekzMob) (document.getElementById("app") || document.body).append(b);
-    else {
-      b.classList.add("pfb-tv");
-      const rail2 = document.getElementById("rail");
-      if (rail2) rail2.insertBefore(b, rail2.children[1] || null);
-    }
+    t();
   }
   function pinNaTela(m, ok) {
     const o = pfLer();

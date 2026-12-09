@@ -33,6 +33,7 @@
       m.classList.add("ent");
     }
     (TELAS[nome] || TELAS.inicio)(m, arg);
+    pfbNoH1(m, nome);
   }
   function voltar() {
     const p = hist.pop();
