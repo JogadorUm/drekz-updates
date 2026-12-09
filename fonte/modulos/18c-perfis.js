@@ -505,7 +505,7 @@
   }
   function iniciaPerfis() {
     const o = pfLer();
-    if (o.lista.length < 2 || pkJa()) return;
+    if (pkJa()) return;
     const tenta = (n) => {
       if (document.getElementById("gate") && n < 300) return setTimeout(() => tenta(n + 1), 1e3);
       abrePerfis({ fechavel: false });
