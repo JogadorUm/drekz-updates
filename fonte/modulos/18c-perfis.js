@@ -28,6 +28,7 @@
   }
   function pfSalvar(o) {
     o.t = Date.now();
+    setTimeout(() => window.__pfbRefresh && window.__pfbRefresh(), 0);
     try {
       localStorage.setItem(P + "perfis", JSON.stringify(o));
     } catch (e) {
@@ -241,7 +242,7 @@
     function editar(p, est0) {
       modo = "editar";
       const novo = !p;
-      const est = est0 || (p ? { id: p.id, n: p.n, av: p.id === "1" ? avatarAtual() : p.av, r: p.r, l: p.l ? 1 : 0 } : { id: "", n: "", av: "p" + (1 + Math.floor(Math.random() * 40)), r: "L", l: 0 });
+      const est = est0 || (p ? { id: p.id, n: p.n, av: p.id === "1" ? avatarAtual() : p.av, r: p.r, l: p.l ? 1 : 0 } : { id: "", n: "", av: "p" + (1 + Math.floor(Math.random() * 41)), r: "L", l: 0 });
       el2.innerHTML = "";
       const prev = h("div", { class: "pk-av pk-big f", onclick: () => escolheAv() });
       const pinta = () => {
@@ -465,7 +466,75 @@
     window.__pkRefresh = () => {
       if (modo === "lista") lista();
     };
-    lista();
+    if (opt.direto) {
+      const pd = pfLer().lista.find((x) => x.id === opt.direto);
+      if (pd) entra(pd);
+      else lista();
+    } else if (opt.gerenciar) {
+      const ir = () => {
+        ger = true;
+        lista();
+      };
+      if (temPin()) pinPede("PIN para gerenciar perfis", ir, fecha);
+      else ir();
+    } else lista();
+  }
+  function menuPerfil() {
+    if (document.getElementById("pkm")) return;
+    const raiz2 = document.getElementById("app") || document.body;
+    const o = pfLer(), escopoAntes = scopeFn;
+    const el2 = h("div", { id: "pkm", class: "pkm" });
+    const fecha = () => {
+      off2();
+      el2.remove();
+      setScope(escopoAntes);
+    };
+    const off2 = onBack(fecha);
+    const painel = h("div", { class: "pkm-p" });
+    o.lista.forEach((p) => {
+      const a = h("div", { class: "pkm-a" });
+      avatarFill(a, avatarDe(p), perfilNomeDe(p));
+      const atual = p.id === perfilId();
+      painel.append(h("div", { class: "pkm-r f" + (atual ? " at" : ""), onclick: () => {
+        fecha();
+        if (atual) return;
+        if (p.l && temPin()) abrePerfis({ fechavel: true, direto: p.id });
+        else trocaPerfil(p.id);
+      } }, a, h("div", { class: "pkm-t" }, h("b", null, perfilNomeDe(p)), h("small", null, (p.l ? "PIN \u00B7 " : "") + (p.r === "L" ? "Livre" : nivelNome(p.r)))), atual ? h("i", { class: "pkm-ok" }, "\u2713") : null));
+    });
+    painel.append(h("div", { class: "pkm-s" }));
+    const lk = (t, fn) => painel.append(h("div", { class: "pkm-l f", onclick: () => {
+      fecha();
+      fn();
+    } }, t));
+    lk("Gerenciar perfis", () => abrePerfis({ fechavel: true, gerenciar: true }));
+    lk("Conta", () => go("conta"));
+    lk("Ajustes", () => go("ajustes"));
+    el2.append(h("div", { class: "pkm-bg", onclick: fecha }), painel);
+    raiz2.append(el2);
+    setScope(() => painel);
+    setTimeout(() => {
+      const c = painel.querySelector(".pkm-r.at") || painel.querySelector(".f");
+      c && focus(c);
+    }, 40);
+  }
+  function montaPerfilBtn() {
+    if (document.getElementById("pfb")) return;
+    const av = h("span", { class: "pfb-av" });
+    const nm = h("span", { class: "pfb-n" });
+    const b = h("div", { id: "pfb", class: "f", title: "Perfis", onclick: menuPerfil }, av, nm);
+    const pinta = () => {
+      avatarFill(av, avatarPerfil(), perfilNome());
+      nm.textContent = perfilNome();
+    };
+    pinta();
+    window.__pfbRefresh = pinta;
+    if (window.DrekzMob) (document.getElementById("app") || document.body).append(b);
+    else {
+      b.classList.add("pfb-tv");
+      const rail2 = document.getElementById("rail");
+      if (rail2) rail2.insertBefore(b, rail2.children[1] || null);
+    }
   }
   function pinNaTela(m, ok) {
     const o = pfLer();

@@ -11,6 +11,7 @@
     const prev = cur && cur.nome;
     if (push && cur) hist.push(cur);
     cur = { nome, arg };
+    document.documentElement.setAttribute("data-tela", nome);
     const alvo = window.DrekzMob ? /^(inicio|tv|filmes|series|detalhe)$/.test(nome) ? "inicio" : nome === "controle" ? "controle" : nome === "busca" ? "busca" : "ajustes" : nome === "detalhe" ? arg && arg.serie ? "series" : "filmes" : nome;
     document.querySelectorAll(".nb").forEach((b) => b.classList.toggle("sel", b.dataset.n === alvo));
     const cx = document.getElementById("cx");

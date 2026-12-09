@@ -71,6 +71,7 @@
     addEventListener("resize", escala);
     const rail2 = $("#rail");
     rail2.append(h("div", { class: "logo" }, "DREKZ"));
+    montaPerfilBtn();
     document.documentElement.classList.toggle("anim", prefs.get().anim !== false);
     (window.DrekzMob ? MENU_M : MENU).forEach(([n, t, i]) => rail2.append(h(
       "div",

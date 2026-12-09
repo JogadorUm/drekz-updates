@@ -76,6 +76,7 @@
       }
       mostra();
       grade();
+      if (window.__pfbRefresh) window.__pfbRefresh();
       st.textContent = "Salvando...";
       try {
         await api("/avatar", { token: conta().token, a: av });

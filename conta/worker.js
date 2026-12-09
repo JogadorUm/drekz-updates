@@ -287,7 +287,7 @@ export async function trata(req, env) {
       if (!/^[1-5]$/.test(id) || ids.has(id)) return ERR("Perfis inv\u00e1lidos.");
       ids.add(id);
       const av = String(p.av || "");
-      if (av && !/^p([1-9]|[1-3][0-9]|40)$/.test(av)) return ERR("Avatar inv\u00e1lido.");
+      if (av && !/^p([1-9]|[1-3][0-9]|4[01])$/.test(av)) return ERR("Avatar inv\u00e1lido.");
       lista.push({ id, n: String(p.n || "").replace(/[<>&"]/g, "").slice(0, 16), av, r: ["L", "16", "14", "12", "K"].includes(p.r) ? p.r : "L", l: p.l ? 1 : 0 });
     }
     if (!ids.has("1")) return ERR("Perfis inv\u00e1lidos.");
@@ -299,7 +299,7 @@ export async function trata(req, env) {
   }
   if (rota === "/avatar") {
     const v = String(b.a || "");
-    if (v && !/^p([1-9]|[1-3][0-9]|40)$/.test(v) && !/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(v)) return ERR("Imagem inválida.");
+    if (v && !/^p([1-9]|[1-3][0-9]|4[01])$/.test(v) && !/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(v)) return ERR("Imagem inválida.");
     if (v.length > 42000) return ERR("Imagem muito grande.", 413);
     await env.DREKZ_SYNC.put("u:" + q.u, JSON.stringify({ ...q.conta, av: v }));
     return R({ ok: true });

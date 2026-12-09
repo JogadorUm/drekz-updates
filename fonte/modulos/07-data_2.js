@@ -186,13 +186,106 @@
       return true;
     });
   }
+  var RX_PESADO = /simpsons|family guy|south park|american dad|rick and morty|rick e morty|futurama|bob.s burgers|archer|big mouth|bojack|attack on titan|shingeki|bleach|kaiju|chainsaw|jujutsu|demon slayer|kimetsu|death note|berserk|tokyo ghoul|hellsing|one punch|the chosen|os escolhidos|elfen lied|akame|gantz|devilman|dorohedoro|vinland|goblin slayer|overlord|high school of the dead|made in abyss|hunter x hunter|fullmetal|my hero|boku no hero|tokyo revengers|black clover|fire force|solo leveling|dr\.? stone|sword art|haikyu|naruto|dragon ball z|cavaleiros do zodiaco|saint seiya|mob psycho|blue lock|spy x family|cowboy bebop|neon genesis|evangelion|invincible|castlevania|arcane|harley quinn|titans|hazbin|helluva|solar opposites|paradise pd|disenchantment|the boys|love death|primal|kipo|final space|mouse guard/;
+  var US_IDADE = { "TV-Y": 0, "TV-G": 0, G: 0, "TV-Y7": 7, "TV-Y7-FV": 7, PG: 10, "TV-PG": 12, "PG-13": 13, "TV-14": 14, R: 17, "TV-MA": 18, "NC-17": 18 };
+  var certMem = null, certV = 0, certTimer = null;
+  function certLer() {
+    if (!certMem) {
+      try {
+        certMem = JSON.parse(localStorage.getItem(P + "cert") || "{}") || {};
+      } catch (e) {
+        certMem = {};
+      }
+    }
+    return certMem;
+  }
+  function certSalva() {
+    clearTimeout(certTimer);
+    certTimer = setTimeout(() => {
+      try {
+        localStorage.setItem(P + "cert", JSON.stringify(certLer()));
+      } catch (e) {
+      }
+    }, 1500);
+  }
+  var certChave = (id, serie) => (serie ? "s" : "m") + id;
+  var certSabe = (id, serie) => certLer()[certChave(id, serie)];
+  function idadeBR(c) {
+    if (!c) return null;
+    if (c === "L") return 0;
+    const n = parseInt(c, 10);
+    return isNaN(n) ? null : n;
+  }
+  async function certBusca(id, serie) {
+    const k = certChave(id, serie), m = certLer();
+    if (k in m) return m[k];
+    let idade = -1;
+    try {
+      if (serie) {
+        const j = await get("".concat(TMDB, "/tv/").concat(id, "/content_ratings?api_key=").concat(KEY2), { text: false, timeout: 8e3 });
+        const r = j.results || [], br = r.find((x) => x.iso_3166_1 === "BR"), us = r.find((x) => x.iso_3166_1 === "US");
+        if (br && idadeBR(br.rating) != null) idade = idadeBR(br.rating);
+        else if (us && US_IDADE[us.rating] != null) idade = US_IDADE[us.rating];
+      } else {
+        const j = await get("".concat(TMDB, "/movie/").concat(id, "/release_dates?api_key=").concat(KEY2), { text: false, timeout: 8e3 });
+        const pega = (pais) => {
+          const r = (j.results || []).find((x) => x.iso_3166_1 === pais);
+          const c = r && (r.release_dates || []).map((d) => d.certification).find((c2) => c2);
+          return c || "";
+        };
+        const br = idadeBR(pega("BR")), us = US_IDADE[pega("US")];
+        if (br != null) idade = br;
+        else if (us != null) idade = us;
+      }
+    } catch (e) {
+      return void 0;
+    }
+    m[k] = idade;
+    certSalva();
+    return idade;
+  }
+  async function certLote(lista, conc, ate) {
+    const fila = lista.filter((x) => x.tmdb && certSabe(x.tmdb, x.serie) === void 0);
+    if (!fila.length) return;
+    let i = 0;
+    const fim = Date.now() + ate;
+    const trab = async () => {
+      while (i < fila.length) {
+        const x = fila[i++];
+        await certBusca(x.tmdb, x.serie);
+      }
+    };
+    const todos = Promise.all(Array.from({ length: conc }, trab)).then(() => {
+      certV++;
+    });
+    await Promise.race([todos, new Promise((r) => setTimeout(r, ate))]);
+  }
+  var certMax = (nv) => nv === "K" ? 10 : nv === "12" ? 12 : 99;
+  function certOk(x, nv) {
+    if (nv !== "K" && nv !== "12") return true;
+    if (RX_PESADO.test(norm(x.title || ""))) return false;
+    if (!x.tmdb) return nv !== "K";
+    const i = certSabe(x.tmdb, x.serie);
+    if (i === void 0 || i === -1) return nv !== "K";
+    return i <= certMax(nv);
+  }
+  async function certFiltra(lista) {
+    const nv = nivelPerfil();
+    if (nv !== "K" && nv !== "12") return lista;
+    await certLote(lista, 12, 5e3);
+    return lista.filter((x) => certOk(x, nv));
+  }
   async function fichas() {
     const f = await fichasBruto(), nv = nivelPerfil();
     if (nv === "L" || nv === "16") return f;
-    if (mem.fxsrc === f && mem.fxnv === nv) return mem.fx;
+    if (mem.fxsrc === f && mem.fxnv === nv && mem.fxv === certV) return mem.fx;
+    const base0 = f.filter((x) => liberaNomes(x.genres, nv) && !(nv !== "16" && nv !== "14" && RX_PESADO.test(x.n || "")));
+    if (nv === "K") await certLote(base0, 12, 4500);
+    else if (nv === "12") certLote(base0.filter((x) => (x.genres || []).some((g) => norm(g).includes("animacao"))), 4, 6e4);
     mem.fxsrc = f;
     mem.fxnv = nv;
-    mem.fx = f.filter((x) => liberaNomes(x.genres, nv));
+    mem.fxv = certV;
+    mem.fx = base0.filter((x) => certOk(x, nv));
     mem.fxids = new Set(mem.fx.map((x) => x.id));
     return mem.fx;
   }
@@ -614,7 +707,7 @@
     const g1 = async (pg) => {
       try {
         const j = await get("".concat(TMDB, "/").concat(ep).concat(sep, "api_key=").concat(KEY2, "&language=pt-BR&page=").concat(pg).concat(xr), { text: false, timeout: 1e4 });
-        return (j.results || []).filter((r) => r.poster_path).map((r) => ({ tmdb: r.id, title: r.title || r.name, poster: r.poster_path, serie, g: r.genre_ids, ad: r.adult }));
+        return certFiltra((j.results || []).filter((r) => r.poster_path).map((r) => ({ tmdb: r.id, title: r.title || r.name, poster: r.poster_path, serie, g: r.genre_ids, ad: r.adult })));
       } catch (e) {
         return [];
       }
@@ -659,7 +752,7 @@
     if (!await tmdbAtivo()) return [];
     try {
       const j = await get("".concat(TMDB, "/search/multi?api_key=").concat(KEY2, "&language=pt-BR&query=").concat(encodeURIComponent(q)), { text: false, timeout: 8e3 });
-      return tmItens((j.results || []).filter((r) => (r.media_type === "movie" || r.media_type === "tv") && r.poster_path).map((r) => ({ tmdb: r.id, title: r.title || r.name, poster: r.poster_path, serie: r.media_type === "tv", g: r.genre_ids, ad: r.adult })));
+      return tmItens(await certFiltra((j.results || []).filter((r) => (r.media_type === "movie" || r.media_type === "tv") && r.poster_path).map((r) => ({ tmdb: r.id, title: r.title || r.name, poster: r.poster_path, serie: r.media_type === "tv", g: r.genre_ids, ad: r.adult }))));
     } catch (e) {
       return [];
     }
