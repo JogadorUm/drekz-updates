@@ -102,6 +102,7 @@
       ),
       sec(
         "CONTE\xDADO",
+        linha({ ic: "list", t: "Perfis", s: "Quem est\xE1 assistindo e faixa et\xE1ria", val: perfilNome(), nav: 1, fn: () => X.perfis({ fechavel: true }) }),
         linha({ ic: "list", t: "Minhas listas (M3U)", val: nl ? nl + (nl === 1 ? " lista" : " listas") : "", nav: 1, fn: () => X.go("listas") }),
         linha({ ic: "ch", t: "Canais extras", s: "Reserva e \u201CMais canais\u201D", sw: { on: p().extras !== false, fn: (v) => {
           X.prefs.set({ extras: v });
@@ -133,8 +134,8 @@
       w.append(h(
         "div",
         { class: "as-prof tap" + (TV() ? " f" : ""), onclick: () => X.go("conta") },
-        (() => { const s2 = h("span", { class: "as-av" }); avatarFill(s2, avatarAtual(), nome); return s2; })(),
-        h("div", { class: "as-tx" }, h("b", null, logada ? nome : "Entrar na conta"), h("small", null, h("i", { class: "as-dot" }), logada ? "Favoritos e hist\xF3rico sincronizados" : "Entre para sincronizar entre aparelhos")),
+        (() => { const s2 = h("span", { class: "as-av" }); avatarFill(s2, avatarPerfil(), perfilNome()); return s2; })(),
+        h("div", { class: "as-tx" }, h("b", null, logada ? perfilNome() : "Entrar na conta"), h("small", null, h("i", { class: "as-dot" }), logada ? "Favoritos e hist\xF3rico sincronizados" : "Entre para sincronizar entre aparelhos")),
         h("span", { html: sv2(I.chev, 18, 2, "#cdd3ea") })
       ));
     }

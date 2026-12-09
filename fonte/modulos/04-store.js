@@ -6,9 +6,28 @@
     } catch (e) {
     }
   };
+  var PF_K = { prog: 1, favs: 1, favt: 1, marc: 1, ap: 1 };
+  function perfilId() {
+    try {
+      return localStorage.getItem(P + "pid") || "1";
+    } catch (e) {
+      return "1";
+    }
+  }
+  var kp = (k) => PF_K[k] && perfilId() !== "1" ? "p" + perfilId() + "_" + k : k;
+  function nivelPerfil() {
+    try {
+      const o = JSON.parse(localStorage.getItem(P + "perfis") || "null");
+      if (!o || !o.lista) return "L";
+      const p = o.lista.find((x) => x.id === perfilId());
+      return p && p.r || "L";
+    } catch (e) {
+      return "L";
+    }
+  }
   function rd(k, d) {
     try {
-      const v = localStorage.getItem(P + k);
+      const v = localStorage.getItem(P + kp(k));
       return v == null ? d : JSON.parse(v);
     } catch (e) {
       return d;
@@ -16,7 +35,7 @@
   }
   function wr(k, v) {
     try {
-      localStorage.setItem(P + k, JSON.stringify(v));
+      localStorage.setItem(P + kp(k), JSON.stringify(v));
     } catch (e) {
     }
   }
@@ -92,14 +111,14 @@
     }
   };
   function espelha(a) {
-    const N = nativo();
+    const N = perfilId() === "1" ? nativo() : null;
     try {
       N && N.setProg(JSON.stringify(a));
     } catch (e) {
     }
   }
   function sincNativo() {
-    const N = nativo();
+    const N = perfilId() === "1" ? nativo() : null;
     if (!N || !N.getProg) return;
     try {
       progress.mergeIn(JSON.parse(N.getProg() || "{}"));

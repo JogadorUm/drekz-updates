@@ -162,6 +162,7 @@
     iniciaGuia();
     iniciaConta();
     exigeConta();
+    iniciaPerfis();
     iniciaMortos();
     if (WEB) {
       const tc = () => {

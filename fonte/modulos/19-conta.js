@@ -58,8 +58,17 @@
     const u = conta();
     const prev = h("div", { class: "ct-av ct-big" });
     const st = h("div", { class: "ct-tx", style: "min-height:30px" });
-    const mostra = () => avatarFill(prev, avatarAtual(), u.u);
+    const mostra = () => avatarFill(prev, avatarPerfil(), perfilNome());
     async function escolher(av) {
+      if (perfilId() !== "1") {
+        const o = pfLer();
+        o.lista = o.lista.map((x) => x.id === perfilId() ? Object.assign({}, x, { av }) : x);
+        pfSalvar(o);
+        mostra();
+        grade();
+        st.textContent = "Foto atualizada.";
+        return;
+      }
       try {
         localStorage.setItem("drekz2_av", av);
         localStorage.setItem("drekz2_avh", "");
@@ -83,7 +92,7 @@
     const gr = h("div", { class: "av-g" });
     function grade() {
       gr.textContent = "";
-      const cur = avatarAtual();
+      const cur = avatarPerfil();
       AVATARES.forEach((a, i) => {
         const id = "p" + (i + 1);
         const e = h("div", { class: "av-o f" + (cur === id ? " cur" : ""), title: a[0], onclick: () => escolher(id) });
@@ -135,7 +144,7 @@
   }
   function limpaLocal() {
     try {
-      ["prog", "favs", "favt", "marc", "ap", "listas", "listas2", "av", "avh"].forEach((k) => localStorage.removeItem("drekz2_" + k));
+      ["prog", "favs", "favt", "marc", "ap", "listas", "listas2", "av", "avh", "perfis", "pid", "p2_prog", "p2_favs", "p2_favt", "p2_marc", "p2_ap", "p3_prog", "p3_favs", "p3_favt", "p3_marc", "p3_ap", "p4_prog", "p4_favs", "p4_favt", "p4_marc", "p4_ap", "p5_prog", "p5_favs", "p5_favt", "p5_marc", "p5_ap"].forEach((k) => localStorage.removeItem("drekz2_" + k));
     } catch (e) {
     }
     try {
@@ -178,7 +187,7 @@
     try {
       const prog = {}, p = progress.all();
       for (const k in p) if (/^[fs]_/.test(k) && p[k] && p[k].title) prog[k] = p[k];
-      const r = await api("/sync", { token: c.token, prog, fav: favs.mapa(), lst: listasMapa(), avh: (() => { try { return localStorage.getItem("drekz2_avh") || ""; } catch (e) { return ""; } })() });
+      const r = await api("/sync", { token: c.token, prog, fav: favs.mapa(), lst: listasMapa(), pid: perfilId(), pft: pfLer().t || 0, avh: (() => { try { return localStorage.getItem("drekz2_avh") || ""; } catch (e) { return ""; } })() });
       const a = progress.mergeIn(r.prog), b = favs.mergeIn(r.fav), l = listasMerge(r.lst);
       if (l) recarregar();
       salva2({ ult: Date.now() });
@@ -187,6 +196,8 @@
         cache.set("dono", String(r.u).toLowerCase());
       }
       if (typeof r.email === "string" && r.email !== (c.e || "")) salva2({ e: r.email });
+      if (r.pf) pfMescla(r.pf);
+      else if (pfLer().t > (r.pft || 0)) pfEnvia();
       if (typeof r.av === "string") {
         try {
           localStorage.setItem("drekz2_av", r.av);
@@ -313,7 +324,7 @@
         corpo.append(h(
           "div",
           { class: "ct" },
-          h("div", { class: "ct-h" }, (() => { const a = h("div", { class: "ct-av f", onclick: () => window.__drekz.go("avatar") }); avatarFill(a, avatarAtual(), u.u); a.append(h("i", { class: "ct-ed" }, "\u270E")); return a; })(), h("div", { class: "ct-hi" }, h("div", { class: "ct-n" }, u.u), h("div", { class: "ct-s" }, h("i", { class: "ct-d" }), u.ult ? "Sincronizado \xE0s " + new Date(u.ult).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "Ainda n\xE3o sincronizado")), h("div", { class: "ct-e" }, u.e || "Sem e-mail salvo")),
+          h("div", { class: "ct-h" }, (() => { const a = h("div", { class: "ct-av f", onclick: () => window.__drekz.go("avatar") }); avatarFill(a, avatarPerfil(), perfilNome()); a.append(h("i", { class: "ct-ed" }, "\u270E")); return a; })(), h("div", { class: "ct-hi" }, h("div", { class: "ct-n" }, u.u), h("div", { class: "ct-s" }, h("i", { class: "ct-d" }), u.ult ? "Sincronizado \xE0s " + new Date(u.ult).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "Ainda n\xE3o sincronizado")), h("div", { class: "ct-e" }, u.e || "Sem e-mail salvo")),
           h("div", { class: "ct-c" }, h("div", { class: "ct-ct" }, "Sincroniza\xE7\xE3o"), h("div", { class: "ct-tx" }, 'Seus favoritos, "Continuar assistindo" e listas ficam iguais em todos os aparelhos desta conta.'), btn("Sincronizar agora", async () => {
             aviso3("Sincronizando...");
             await sincroniza(true);

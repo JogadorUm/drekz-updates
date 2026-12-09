@@ -223,7 +223,7 @@ export async function trata(req, env) {
     if (rota === "/admin/info") return R({ ok: true, u, email: c.e || "", criada: c.c || 0, estado: c.st || "ativa" });
     if (rota === "/admin/estado") { // pausar / bloquear / reativar / apagar
       const a = String(b.acao || "");
-      if (a === "apagar") { await env.DREKZ_SYNC.delete("u:" + u); await env.DREKZ_SYNC.delete("d:" + u); await env.DREKZ_SYNC.delete("ap:" + u); return R({ ok: true, u, estado: "apagada" }); }
+      if (a === "apagar") { await env.DREKZ_SYNC.delete("u:" + u); await env.DREKZ_SYNC.delete("d:" + u); for (const i of [2, 3, 4, 5]) await env.DREKZ_SYNC.delete("d:" + u + "~" + i); await env.DREKZ_SYNC.delete("ap:" + u); return R({ ok: true, u, estado: "apagada" }); }
       if (a === "pausar" || a === "bloquear") await env.DREKZ_SYNC.put("u:" + u, JSON.stringify({ ...c, st: a === "pausar" ? "pausada" : "bloqueada", v: (c.v || 0) + 1, tk: [] }));
       else if (a === "reativar") { const c2 = { ...c }; delete c2.st; await env.DREKZ_SYNC.put("u:" + u, JSON.stringify(c2)); }
       else return ERR("ação inválida");
@@ -264,11 +264,30 @@ export async function trata(req, env) {
     if (await env.DREKZ_SYNC.get("u:" + n) || await env.DREKZ_SYNC.get("al:" + n)) return ERR("Esse nome de usuário já existe.", 409);
     if (Date.now() - (q.conta.tu || 0) < 86400000) return ERR("Você já trocou o usuário hoje. Tente amanhã.", 429);
     await env.DREKZ_SYNC.put("u:" + n, JSON.stringify({ ...q.conta, tu: Date.now() }));
-    const d = await env.DREKZ_SYNC.get("d:" + q.u, "text"); if (d) await env.DREKZ_SYNC.put("d:" + n, d);
+    const d = await env.DREKZ_SYNC.get("d:" + q.u, "text"); if (d) await env.DREKZ_SYNC.put("d:" + n, d); for (const i of [2, 3, 4, 5]) { const dd = await env.DREKZ_SYNC.get("d:" + q.u + "~" + i, "text"); if (dd) await env.DREKZ_SYNC.put("d:" + n + "~" + i, dd); await env.DREKZ_SYNC.delete("d:" + q.u + "~" + i); }
     if (q.conta.e) await env.DREKZ_SYNC.put("em:" + q.conta.e, n);
     await env.DREKZ_SYNC.put("al:" + q.u, JSON.stringify({ n }), { expirationTtl: TOKEN_DIAS * 86400 }); // nome antigo fica reservado e os outros aparelhos continuam logados
     await env.DREKZ_SYNC.delete("u:" + q.u); await env.DREKZ_SYNC.delete("d:" + q.u); await env.DREKZ_SYNC.delete("ap:" + q.u);
     return R({ ok: true, u: n });
+  }
+  if (rota === "/perfis") {
+    const x = b.pf || {};
+    if (!Array.isArray(x.lista) || x.lista.length < 1 || x.lista.length > 5) return ERR("Perfis inv\u00e1lidos.");
+    const ids = new Set(), lista = [];
+    for (const p of x.lista) {
+      const id = String(p.id || "");
+      if (!/^[1-5]$/.test(id) || ids.has(id)) return ERR("Perfis inv\u00e1lidos.");
+      ids.add(id);
+      const av = String(p.av || "");
+      if (av && !/^p([1-9]|[1-3][0-9]|40)$/.test(av)) return ERR("Avatar inv\u00e1lido.");
+      lista.push({ id, n: String(p.n || "").replace(/[<>&"]/g, "").slice(0, 16), av, r: ["L", "16", "14", "12", "K"].includes(p.r) ? p.r : "L", l: p.l ? 1 : 0 });
+    }
+    if (!ids.has("1")) return ERR("Perfis inv\u00e1lidos.");
+    const pin = /^[0-9a-f]{0,24}$/.test(String(x.pin || "")) ? String(x.pin || "") : "";
+    const antigos = (q.conta.pf && q.conta.pf.lista || []).map((p) => p.id).filter((i) => !ids.has(i) && i !== "1");
+    for (const i of antigos) await env.DREKZ_SYNC.delete("d:" + q.u + "~" + i);
+    await env.DREKZ_SYNC.put("u:" + q.u, JSON.stringify({ ...q.conta, pf: { lista, pin, t: Math.min(+x.t || Date.now(), Date.now() + 6e4) } }));
+    return R({ ok: true });
   }
   if (rota === "/avatar") {
     const v = String(b.a || "");
@@ -285,13 +304,14 @@ export async function trata(req, env) {
     if (!q.conta.tk) await env.DREKZ_SYNC.put("u:" + q.u, JSON.stringify(comTk(q.conta))); // conta antiga: marca este aparelho como logado (uma vez)
     const pedido = await env.DREKZ_SYNC.get("ap:" + q.u, "json");
     const ap = pedido ? { c: pedido.cod, n: pedido.n } : undefined;
-    const atual = (await env.DREKZ_SYNC.get("d:" + q.u, "json")) || { prog: {}, fav: {} };
+    const pid = /^[2-5]$/.test(String(b.pid)) ? String(b.pid) : "", dk = "d:" + q.u + (pid ? "~" + pid : "");
+    const atual = (await env.DREKZ_SYNC.get(dk, "json")) || { prog: {}, fav: {} };
     const prog = juntaProg(atual.prog, limpaProg(b.prog)), fav = junta(atual.fav, limpaFav(b.fav), MAX_FAV), lst = junta(atual.lst, limpaLst(b.lst), MAX_LST), hrs = juntaHrs(atual.hrs, b.hrs);
     const igual0 = JSON.stringify({ prog: atual.prog, fav: atual.fav, lst: atual.lst || {}, hrs: atual.hrs || {} }) === JSON.stringify({ prog, fav, lst, hrs });
     const t = igual0 && atual.t ? atual.t : Date.now();
-    if (!igual0) await env.DREKZ_SYNC.put("d:" + q.u, JSON.stringify({ prog, fav, lst, hrs, t }));
+    if (!igual0) await env.DREKZ_SYNC.put(dk, JSON.stringify({ prog, fav, lst, hrs, t }));
     const av = q.conta.av || "", avh = av ? (await sha(av)).slice(0, 8) : "";
-    return R({ ok: true, prog, fav, lst, hrs, t, ap, u: q.u, email: q.conta.e || "", ...(String(b.avh || "") !== avh ? { av, avh } : {}) });
+    return R({ ok: true, prog, fav, lst, hrs, t, ap, u: q.u, email: q.conta.e || "", pft: (q.conta.pf && q.conta.pf.t) || 0, ...(q.conta.pf && (q.conta.pf.t || 0) > (+b.pft || 0) ? { pf: q.conta.pf } : {}), ...(String(b.avh || "") !== avh ? { av, avh } : {}) });
   }
   if (rota === "/sair-todos") { // desconecta todos os aparelhos
     await env.DREKZ_SYNC.put("u:" + q.u, JSON.stringify({ ...q.conta, v: (q.conta.v || 0) + 1, tk: [] }));
@@ -306,7 +326,7 @@ export async function trata(req, env) {
   }
   if (rota === "/apagar") { // apaga a conta e os dados (LGPD)
     if (!(await confere(String(b.p || ""), q.conta))) return ERR("Senha incorreta.", 401);
-    await env.DREKZ_SYNC.delete("u:" + q.u); await env.DREKZ_SYNC.delete("d:" + q.u); if (q.conta.e) await env.DREKZ_SYNC.delete("em:" + q.conta.e);
+    await env.DREKZ_SYNC.delete("u:" + q.u); await env.DREKZ_SYNC.delete("d:" + q.u); for (const i of [2, 3, 4, 5]) await env.DREKZ_SYNC.delete("d:" + q.u + "~" + i); if (q.conta.e) await env.DREKZ_SYNC.delete("em:" + q.conta.e);
     return R({ ok: true });
   }
   // --- vincular TV por código: a TV pede um código, o celular (já logado) confirma, a TV recebe a sessão

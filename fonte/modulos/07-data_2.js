@@ -72,7 +72,7 @@
         o.push(__spreadProps(__spreadValues({}, c), { variants: v }));
       }
     }
-    return ch ? o : L;
+    return filtraCanais(ch ? o : L);
   }
   var chave = (n) => norm(n).replace(/ /g, "").replace(/(hd|fhd|sd)$/, "");
   function comExtras(L) {
@@ -152,7 +152,51 @@
     if (mem.catx) return mem.catx;
     return mem.catx = await catalogoExterno();
   }
+  var NV_NOMES = { "14": ["terror"], "12": ["terror", "crime", "suspense", "guerra"], K: ["terror", "crime", "suspense", "guerra"] };
+  var NV_IDS = { "14": [27], "12": [27, 80, 53, 10752], K: [27, 80, 53, 10752] };
+  var NV_KIDS = [16, 10751, 10762];
+  var NV_CERT = { K: "10", "12": "12", "14": "14", "16": "16" };
+  var nvRestrito = () => nivelPerfil() !== "L";
+  function liberaNomes(genres, nv) {
+    if (nv === "L" || nv === "16") return true;
+    const g = (genres || []).map(norm);
+    if (NV_NOMES[nv].some((b) => g.some((x) => x.includes(b)))) return false;
+    if (nv === "K") return g.some((x) => ["animacao", "familia", "infantil", "kids"].some((k) => x.includes(k)));
+    return true;
+  }
+  function liberaIds(ids, ad, nv) {
+    if (nv === "L") return true;
+    if (ad) return false;
+    if (nv === "16") return true;
+    if (!ids) return nv !== "K";
+    if (NV_IDS[nv].some((b) => ids.includes(b))) return false;
+    if (nv === "K") return NV_KIDS.some((k) => ids.includes(k));
+    return true;
+  }
+  var RX_ADULTO = /adulto|xxx|sexy|playboy|erot|\+ ?18|18\+|hustler|brazzers|sextreme|venus|private/i;
+  var RX_KIDS = /infantil|kids|desenho|cartoon|disney|nick|gloob|baby|zoo ?moo|cartoonito|tooncast|boomerang|cultura|tv escola|discovery k|paramount k|junior|pocoyo|peppa|mundo bita|turma da/i;
+  function filtraCanais(L) {
+    const nv = nivelPerfil();
+    if (nv === "L") return L;
+    return L.filter((c) => {
+      const t = (c.name || "") + " " + (c.cat || "");
+      if (RX_ADULTO.test(t)) return false;
+      if (nv === "K") return RX_KIDS.test(t);
+      if (nv === "12") return !/terror|horror|crime|investiga/i.test(t);
+      return true;
+    });
+  }
   async function fichas() {
+    const f = await fichasBruto(), nv = nivelPerfil();
+    if (nv === "L" || nv === "16") return f;
+    if (mem.fxsrc === f && mem.fxnv === nv) return mem.fx;
+    mem.fxsrc = f;
+    mem.fxnv = nv;
+    mem.fx = f.filter((x) => liberaNomes(x.genres, nv));
+    mem.fxids = new Set(mem.fx.map((x) => x.id));
+    return mem.fx;
+  }
+  async function fichasBruto() {
     if (mem.fichas) return mem.fichas;
     const out = [];
     try {
@@ -189,6 +233,13 @@
     return mem.fichas = [];
   }
   async function destaques() {
+    const d = await destaquesBruto(), nv = nivelPerfil();
+    if (nv === "L" || nv === "16") return d;
+    await fichas();
+    const ids = mem.fxids || /* @__PURE__ */ new Set();
+    return d.map((r) => __spreadProps(__spreadValues({}, r), { itens: r.itens.filter((i) => ids.has(i.id)) })).filter((r) => r.itens.length);
+  }
+  async function destaquesBruto() {
     if (mem.dest) return mem.dest;
     try {
       const t = await get(base("f") + "destaques.txt");
@@ -383,7 +434,13 @@
   }
   var epgFor = () => null;
   var canaisSync = () => vivos(mem.canais || []);
-  var destaquesSync = () => mem.dest || [];
+  var destaquesSync = () => {
+    const d = mem.dest || [], nv = nivelPerfil();
+    if (nv === "L" || nv === "16") return d;
+    const ids = mem.fxids;
+    if (!ids) return [];
+    return d.map((r) => __spreadProps(__spreadValues({}, r), { itens: r.itens.filter((i) => ids.has(i.id)) })).filter((r) => r.itens.length);
+  };
   function recarregar() {
     for (const k in mem) delete mem[k];
   }
@@ -518,6 +575,7 @@
     for (const r of l) {
       const k = (r.serie ? "s" : "f") + r.tmdb;
       if (seen.has(k) || !r.title) continue;
+      if (!by.has(k) && !liberaIds(r.g, r.ad, nivelPerfil())) continue;
       const SS = r.serie ? DP.s : DP.f;
       if (!by.has(k) && SS && !SS.has(r.tmdb)) continue;
       seen.add(k);
@@ -537,6 +595,7 @@
     return out;
   }
   var tmCache = async (K4, mk) => {
+    K4 = K4 + "_" + nivelPerfil();
     const c = cache.get(K4, null);
     if (c && Date.now() - c.t < 432e5) return c.l;
     const l = await mk();
@@ -545,10 +604,17 @@
   };
   var tmPaginas = async (ep, serie, n) => {
     const sep = ep.includes("?") ? "&" : "?";
+    const nv = nivelPerfil();
+    let xr = "&include_adult=false";
+    if (nv !== "L") {
+      if (/^discover\/movie/.test(ep) && !/certification/.test(ep)) xr += "&certification_country=BR&certification.lte=" + NV_CERT[nv];
+      const bl = NV_IDS[nv];
+      if (bl && /^discover\//.test(ep) && !/without_genres/.test(ep)) xr += "&without_genres=" + bl.join(",");
+    }
     const g1 = async (pg) => {
       try {
-        const j = await get("".concat(TMDB, "/").concat(ep).concat(sep, "api_key=").concat(KEY2, "&language=pt-BR&page=").concat(pg), { text: false, timeout: 1e4 });
-        return (j.results || []).filter((r) => r.poster_path).map((r) => ({ tmdb: r.id, title: r.title || r.name, poster: r.poster_path, serie }));
+        const j = await get("".concat(TMDB, "/").concat(ep).concat(sep, "api_key=").concat(KEY2, "&language=pt-BR&page=").concat(pg).concat(xr), { text: false, timeout: 1e4 });
+        return (j.results || []).filter((r) => r.poster_path).map((r) => ({ tmdb: r.id, title: r.title || r.name, poster: r.poster_path, serie, g: r.genre_ids, ad: r.adult }));
       } catch (e) {
         return [];
       }
@@ -593,7 +659,7 @@
     if (!await tmdbAtivo()) return [];
     try {
       const j = await get("".concat(TMDB, "/search/multi?api_key=").concat(KEY2, "&language=pt-BR&query=").concat(encodeURIComponent(q)), { text: false, timeout: 8e3 });
-      return tmItens((j.results || []).filter((r) => (r.media_type === "movie" || r.media_type === "tv") && r.poster_path).map((r) => ({ tmdb: r.id, title: r.title || r.name, poster: r.poster_path, serie: r.media_type === "tv" })));
+      return tmItens((j.results || []).filter((r) => (r.media_type === "movie" || r.media_type === "tv") && r.poster_path).map((r) => ({ tmdb: r.id, title: r.title || r.name, poster: r.poster_path, serie: r.media_type === "tv", g: r.genre_ids, ad: r.adult })));
     } catch (e) {
       return [];
     }

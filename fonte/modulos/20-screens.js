@@ -1,7 +1,7 @@
   // src/screens.js
   var VERSAO = "Pre-Alpha " + VER;
   var main = () => $("#main");
-  var XA = () => ({ cxEstado: estado, verificar, prefs, trk, envia, listasUsuario: lista, go, toast, D: data_exports, contaEstado, contaAtiva, VERSAO, versao: () => {
+  var XA = () => ({ perfis: abrePerfis, cxEstado: estado, verificar, prefs, trk, envia, listasUsuario: lista, go, toast, D: data_exports, contaEstado, contaAtiva, VERSAO, versao: () => {
     const N = window.Native;
     return N && N.versaoNome && N.versaoNome() || VER;
   } });
@@ -276,10 +276,10 @@
       telaAtualiza(m, XA());
     },
     listas(m) {
-      telaListas(m);
+      pinNaTela(m, () => telaListas(m));
     },
     conta(m) {
-      telaConta(m);
+      pinNaTela(m, () => telaConta(m));
     },
     avatar(m) {
       telaAvatar(m);
