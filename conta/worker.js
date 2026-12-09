@@ -157,8 +157,16 @@ export async function trata(req, env) {
         const ap = await env.DREKZ_SYNC.get("ap:" + u, "json");
         if (!b.ap) {
           const cod = String(crypto.getRandomValues(new Uint32Array(1))[0] % 1000000).padStart(6, "0");
-          await env.DREKZ_SYNC.put("ap:" + u, JSON.stringify({ c: await sha(cod + u), cod, n: String(b.dev || "Aparelho novo").slice(0, 30), t: Date.now(), x: 0 }), { expirationTtl: 300 });
-          return R({ ok: true, st: "aprovar" });
+          const dev = String(b.dev || "Aparelho novo").slice(0, 30);
+          const rec = { c: await sha(cod + u), n: dev, t: Date.now(), x: 0 };
+          let enviado = false;
+          if (conta.e && mailOk(env) && (await limite(env, "ae:" + u, 5, 3600))) {
+            enviado = await enviaEmail(env, conta.e, "Código de acesso do Drekz TV", "Alguém está entrando na sua conta Drekz TV em: " + dev + ".\n\nCódigo de confirmação: " + cod + "\n\nEle vale por 5 minutos. Se não foi você, ignore este e-mail e troque sua senha.");
+          }
+          if (!enviado) rec.cod = cod; // sem e-mail (ou falhou): o código aparece no aparelho já logado, como antes
+          await env.DREKZ_SYNC.put("ap:" + u, JSON.stringify(rec), { expirationTtl: 300 });
+          const m = enviado ? conta.e.replace(/^(.{1,2})[^@]*(@.*)$/, "$1***$2") : "";
+          return R({ ok: true, st: "aprovar", em: m });
         }
         if (!ap) return ERR("O código expirou. Entre de novo para gerar outro.", 410);
         if (ap.x >= 5) { await env.DREKZ_SYNC.delete("ap:" + u); return ERR("Muitas tentativas erradas. Entre de novo para gerar outro código.", 429); }
@@ -303,7 +311,7 @@ export async function trata(req, env) {
     // e só grava quando algo realmente mudou: sincronização "sem novidade" custa só leituras
     if (!q.conta.tk) await env.DREKZ_SYNC.put("u:" + q.u, JSON.stringify(comTk(q.conta))); // conta antiga: marca este aparelho como logado (uma vez)
     const pedido = await env.DREKZ_SYNC.get("ap:" + q.u, "json");
-    const ap = pedido ? { c: pedido.cod, n: pedido.n } : undefined;
+    const ap = pedido && pedido.cod ? { c: pedido.cod, n: pedido.n } : undefined;
     const pid = /^[2-5]$/.test(String(b.pid)) ? String(b.pid) : "", dk = "d:" + q.u + (pid ? "~" + pid : "");
     const atual = (await env.DREKZ_SYNC.get(dk, "json")) || { prog: {}, fav: {} };
     const prog = juntaProg(atual.prog, limpaProg(b.prog)), fav = junta(atual.fav, limpaFav(b.fav), MAX_FAV), lst = junta(atual.lst, limpaLst(b.lst), MAX_LST), hrs = juntaHrs(atual.hrs, b.hrs);

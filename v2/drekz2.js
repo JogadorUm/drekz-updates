@@ -2013,7 +2013,7 @@
   };
 
   // src/upd.js
-  var VER = "2.2.74";
+  var VER = "2.2.75";
   var D = () => window.__DREKZ || null;
   var nova = null;
   var mostrando = false;
@@ -5982,7 +5982,7 @@
               throw e;
             }
             if (r.st === "aprovar") {
-              aprovar(base2);
+              aprovar(base2, r.em);
               return;
             }
             await entrou(r);
@@ -6102,7 +6102,7 @@
           try {
             const r = await api("/entrar", __spreadProps(__spreadValues({}, base2), { reativar: 1 }));
             if (r.st === "aprovar") {
-              aprovar(__spreadProps(__spreadValues({}, base2), { reativar: 1 }));
+              aprovar(__spreadProps(__spreadValues({}, base2), { reativar: 1 }), r.em);
               return;
             }
             await entrou(r);
@@ -6114,9 +6114,9 @@
       );
       foco();
     }
-    function aprovar(base2) {
-      formulario("aprovar", { base: base2 });
-      corpo.prepend(h("div", { class: "vazio", style: "max-width:1000px;margin-bottom:14px" }, "Para proteger sua conta, este aparelho precisa ser aprovado. Abra o Drekz em um aparelho onde voc\xEA j\xE1 est\xE1 logado: um c\xF3digo de 6 n\xFAmeros aparece l\xE1 (se n\xE3o aparecer, v\xE1 em Ajustes > Conta e toque em Sincronizar agora). Digite o c\xF3digo aqui. Ele vale 5 minutos. Sem acesso a nenhum aparelho? Use Recuperar senha com o c\xF3digo de recupera\xE7\xE3o."));
+    function aprovar(base2, em) {
+      formulario("aprovar", { base: base2, em });
+      corpo.prepend(h("div", { class: "vazio", style: "max-width:1000px;margin-bottom:14px" }, em ? "Para proteger sua conta, enviamos um c\xF3digo de 6 n\xFAmeros para " + em + ". Digite-o aqui. Ele vale 5 minutos. Confira tamb\xE9m a caixa de spam." : "Para proteger sua conta, este aparelho precisa ser aprovado. Abra o Drekz em um aparelho onde voc\xEA j\xE1 est\xE1 logado: um c\xF3digo de 6 n\xFAmeros aparece l\xE1 (se n\xE3o aparecer, v\xE1 em Ajustes > Conta e toque em Sincronizar agora). Digite o c\xF3digo aqui. Ele vale 5 minutos. Sem acesso a nenhum aparelho? Use Recuperar senha com o c\xF3digo de recupera\xE7\xE3o."));
       foco();
     }
     function codigoRec(rec) {
