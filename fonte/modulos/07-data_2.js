@@ -266,7 +266,7 @@
     if (RX_PESADO.test(norm(x.title || ""))) return false;
     if (!x.tmdb) return nv !== "K";
     const i = certSabe(x.tmdb, x.serie);
-    if (i === void 0 || i === -1) return nv !== "K";
+    if (i === void 0 || i === -1) return nv !== "K" || (x.genres || []).some((g) => /familia|infantil|kids/.test(norm(g)));
     return i <= certMax(nv);
   }
   async function certFiltra(lista) {
@@ -330,7 +330,20 @@
     if (nv === "L" || nv === "16") return d;
     await fichas();
     const ids = mem.fxids || /* @__PURE__ */ new Set();
-    return d.map((r) => __spreadProps(__spreadValues({}, r), { itens: r.itens.filter((i) => ids.has(i.id)) })).filter((r) => r.itens.length);
+    const ok = d.map((r) => __spreadProps(__spreadValues({}, r), { itens: r.itens.filter((i) => ids.has(i.id)) })).filter((r) => r.itens.length);
+    if (ok.reduce((n, r) => n + r.itens.length, 0) >= 8) return ok;
+    const fx = (mem.fx || []).filter((x) => x.poster);
+    const gen = (x, k) => (x.genres || []).some((g) => norm(g).includes(k));
+    const por = (t, fn) => {
+      const itens = fx.filter(fn).slice(0, 24);
+      return itens.length >= 3 ? { titulo: t, itens } : null;
+    };
+    return ok.concat([
+      por("Fam\u00edlia", (x) => gen(x, "familia") || gen(x, "infantil")),
+      por("Filmes de anima\u00e7\u00e3o", (x) => !x.serie && gen(x, "animacao")),
+      por("S\u00e9ries de anima\u00e7\u00e3o", (x) => x.serie && gen(x, "animacao")),
+      por("Mais para ver", () => true)
+    ].filter(Boolean));
   }
   async function destaquesBruto() {
     if (mem.dest) return mem.dest;
