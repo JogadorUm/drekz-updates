@@ -242,7 +242,7 @@
     } catch (e) {
     }
   };
-  var PF_K = { prog: 1, favs: 1, favt: 1, marc: 1, ap: 1 };
+  var PF_K = { prog: 1, favs: 1, favt: 1, marc: 1, ap: 1, blq: 1 };
   function perfilId() {
     try {
       return localStorage.getItem(P + "pid") || "1";
@@ -369,6 +369,27 @@
     } catch (e) {
     }
   }
+  var bloq = {
+    all() {
+      return rd("blq", {});
+    },
+    has(id) {
+      return !!rd("blq", {})[id];
+    },
+    add(id, t) {
+      const a = rd("blq", {});
+      a[id] = t || id;
+      wr("blq", a);
+    },
+    del(id) {
+      const a = rd("blq", {});
+      delete a[id];
+      wr("blq", a);
+    },
+    chave() {
+      return Object.keys(rd("blq", {})).join("|");
+    }
+  };
   var favs = {
     all() {
       return rd("favs", []);
@@ -1017,10 +1038,11 @@
     return lista.filter((x) => certOk(x, nv));
   }
   async function fichas() {
-    const f = await fichasBruto(), nv = nivelPerfil();
-    if (nv === "L" || nv === "16") return f;
-    if (mem.fxsrc === f && mem.fxnv === nv && mem.fxv === certV) return mem.fx;
-    const base0 = f.filter((x) => liberaNomes(x.genres, nv) && !(nv !== "16" && nv !== "14" && RX_PESADO.test(x.n || "")));
+    const f = await fichasBruto(), nv = nivelPerfil(), bk = bloq.chave();
+    if (nv === "L" || nv === "16") return bk ? f.filter((x) => !bloq.has(x.id)) : f;
+    if (mem.fxsrc === f && mem.fxnv === nv && mem.fxv === certV && mem.fxb === bk) return mem.fx;
+    mem.fxb = bk;
+    const base0 = f.filter((x) => !bloq.has(x.id) && liberaNomes(x.genres, nv) && !(nv !== "16" && nv !== "14" && RX_PESADO.test(x.n || "")));
     if (nv === "K") await certLote(base0, 12, 4500);
     else if (nv === "12") certLote(base0.filter((x) => (x.genres || []).some((g) => norm(g).includes("animacao"))), 4, 6e4);
     mem.fxsrc = f;
@@ -1067,6 +1089,11 @@
     return mem.fichas = [];
   }
   async function destaques() {
+    const r = await destaques2();
+    if (!bloq.chave()) return r;
+    return r.map((x) => __spreadProps(__spreadValues({}, x), { itens: x.itens.filter((i) => !bloq.has(i.id)) })).filter((x) => x.itens.length);
+  }
+  async function destaques2() {
     const d = await destaquesBruto(), nv = nivelPerfil();
     if (nv === "L" || nv === "16") return d;
     await fichas();
@@ -1421,7 +1448,7 @@
     });
     for (const r of l) {
       const k = (r.serie ? "s" : "f") + r.tmdb;
-      if (seen.has(k) || !r.title) continue;
+      if (seen.has(k) || !r.title || bloq.has((r.serie ? "s_" : "f_") + r.title)) continue;
       if (!by.has(k) && !liberaIds(r.g, r.ad, nivelPerfil())) continue;
       const SS = r.serie ? DP.s : DP.f;
       if (!by.has(k) && SS && !SS.has(r.tmdb)) continue;
@@ -2127,7 +2154,7 @@
   };
 
   // src/upd.js
-  var VER = "2.2.81";
+  var VER = "2.2.82";
   var D = () => window.__DREKZ || null;
   var nova = null;
   var mostrando = false;
@@ -2411,6 +2438,49 @@
         if (fila.length) setTimeout(envia, 6e3);
       }
     } catch (e) {
+    }
+  }
+  var ERRK = "drekz2_errlog";
+  function errLog(msg) {
+    try {
+      const a = JSON.parse(localStorage.getItem(ERRK) || "[]");
+      a.push(new Date().toISOString().slice(0, 19) + " " + String(msg).slice(0, 300));
+      localStorage.setItem(ERRK, JSON.stringify(a.slice(-40)));
+    } catch (e) {
+    }
+  }
+  try {
+    window.addEventListener("error", (e) => errLog(e.message + " @" + (e.filename || "").split("/").pop() + ":" + e.lineno));
+    window.addEventListener("unhandledrejection", (e) => errLog("promise: " + (e.reason && e.reason.message || e.reason)));
+  } catch (e) {
+  }
+  function relatorioErros() {
+    let a = [];
+    try {
+      a = JSON.parse(localStorage.getItem(ERRK) || "[]");
+    } catch (e) {
+    }
+    return "Drekz TV " + (window.__DREKZ && window.__DREKZ.versao || "") + "\n" + navigator.userAgent + "\nPerfil: " + perfilId() + " (" + nivelPerfil() + ")\n\n" + (a.join("\n") || "(sem erros registrados)");
+  }
+  function copiaTexto(t) {
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(t);
+        return true;
+      }
+    } catch (e) {
+    }
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = t;
+      ta.style.cssText = "position:fixed;opacity:0";
+      document.body.append(ta);
+      ta.select();
+      const ok = document.execCommand("copy");
+      ta.remove();
+      return ok;
+    } catch (e) {
+      return false;
     }
   }
   function iniciarTrack() {
@@ -4780,6 +4850,16 @@
     const sobre = cartao(
       h("div", { class: "as-row" }, h("div", { class: "as-tx" }, h("b", null, "Drekz TV"), h("small", null, TV() ? X.VERSAO : "Pre-Alpha " + vApp + " \xB7 n\xFAcleo " + X.VERSAO.replace(/^Pre-Alpha /, "")))),
       h("div", { class: "as-row" }, h("div", { class: "as-tx" }, h("b", null, "Plataforma"), h("small", null, TV() ? window.tizen ? "Samsung (Tizen)" : window.Native ? "Android TV" : "Navegador" : "Android"))),
+      linha({ ic: "info", t: "Relat\u00f3rio de erros", s: "Copiar para me mandar quando algo der errado", fn: () => modal("Relat\u00f3rio de erros", [
+        { t: "Copiar relat\u00f3rio", s: "Cole numa conversa para enviar", fn: () => toast(copiaTexto(relatorioErros()) ? "Relat\u00f3rio copiado." : "N\u00e3o consegui copiar neste aparelho.") },
+        { t: "Limpar registro", s: "Apaga os erros guardados", fn: () => {
+          try {
+            localStorage.removeItem("drekz2_errlog");
+          } catch (e) {
+          }
+          toast("Registro limpo.");
+        } }
+      ]) }),
       linha({ ic: "info", t: "Cat\xE1logo", s: "Toque para contar filmes e s\xE9ries", fn: (r) => {
         const sm = r.querySelector("small");
         sm.textContent = "Contando\u2026";
@@ -5156,7 +5236,7 @@
   }
   function apagaDadosPerfil(id) {
     try {
-      ["prog", "favs", "favt", "marc", "ap"].forEach((k) => localStorage.removeItem(P + "p" + id + "_" + k));
+      ["prog", "favs", "favt", "marc", "ap", "blq"].forEach((k) => localStorage.removeItem(P + "p" + id + "_" + k));
     } catch (e) {
     }
   }
@@ -5225,7 +5305,9 @@
         }
         trocaPerfil(p.id);
       };
-      if (p.l && temPin()) pinPede("PIN para entrar em " + perfilNomeDe(p), ir);
+      const atual = perfilAtual();
+      if (temPin() && p.id !== perfilId() && (atual.r === "K" || atual.r === "12")) pinPede("PIN para sair de " + perfilNomeDe(atual), ir);
+      else if (p.l && temPin()) pinPede("PIN para entrar em " + perfilNomeDe(p), ir);
       else ir();
     }
     function pinPede(titulo, ok, cancela) {
@@ -5575,6 +5657,13 @@
     window.__pkRefresh = () => {
       if (modo === "lista") lista();
     };
+    if (opt.soPin) {
+      pinPede("PIN do respons\u00e1vel", () => {
+        fecha();
+        opt.soPin();
+      }, fecha);
+      return;
+    }
     if (opt.direto) {
       const pd = pfLer().lista.find((x) => x.id === opt.direto);
       if (pd) entra(pd);
@@ -5663,6 +5752,7 @@
       h("div", { style: "height:14px" }),
       cartao(
         linha({ ic: "gente", t: "Gerenciar perfis", s: "Faixa et\u00e1ria e PIN", nav: 1, fn: () => abrePerfis({ fechavel: true, gerenciar: true }) }),
+        linha({ ic: "gente", t: "T\u00edtulos bloqueados", s: Object.keys(bloq.all()).length ? Object.keys(bloq.all()).length + " neste perfil" : "Esconder filmes e s\u00e9ries deste perfil", nav: 1, fn: () => X.go("bloqueados") }),
         linha({ ic: "hist", t: "Hist\u00f3rico", s: "O que voc\u00ea j\u00e1 assistiu", nav: 1, fn: () => X.go("historico") }),
         linha({ ic: "list", t: "Minhas listas (M3U)", nav: 1, fn: () => X.go("listas") }),
         linha({ ic: "conta", t: "Conta", s: X.contaEstado ? X.contaEstado() : "", nav: 1, fn: () => X.go("conta") }),
@@ -5692,6 +5782,26 @@
       } else if (n++ < 8) setTimeout(t, 250);
     };
     t();
+  }
+  function pedePinAcao(fn) {
+    if (temPin() && nivelPerfil() !== "L") abrePerfis({ soPin: fn });
+    else fn();
+  }
+  function bloqueadosMob(m) {
+    m.append(h("h1", null, "T\u00edtulos bloqueados"));
+    const col = h("div", { class: "hist" });
+    const pinta = () => {
+      col.innerHTML = "";
+      const a = bloq.all(), ids = Object.keys(a);
+      if (!ids.length) col.append(h("div", { class: "vazio" }, "Nenhum t\u00edtulo bloqueado neste perfil. Para bloquear, abra o filme ou a s\u00e9rie e escolha Bloquear."));
+      ids.forEach((id) => col.append(h("div", { class: "hist-r" }, h("div", { class: "hist-i" }, h("div", { class: "hist-t" }, h("b", null, a[id]), h("small", null, id[0] === "s" ? "S\u00e9rie" : "Filme"))), h("div", { class: "btn f", onclick: () => {
+        bloq.del(id);
+        pinta();
+      } }, "Liberar"))));
+    };
+    pinta();
+    m.append(col);
+    focusFirst(m);
   }
   function pinNaTela(m, ok) {
     const o = pfLer();
@@ -6738,6 +6848,11 @@
         const on = favs.toggle(it.id);
         e.currentTarget.textContent = on ? "\u2605 Na minha lista" : "\u2606 Minha lista";
       } }, favs.has(it.id) ? "\u2605 Na minha lista" : "\u2606 Minha lista"));
+      btns.append(h("div", { class: "btn f", onclick: () => pedePinAcao(() => {
+        bloq.add(it.id, it.title);
+        toast("Bloqueado neste perfil.");
+        voltar();
+      }) }, "\u26d4 Bloquear neste perfil"));
       focusFirst(m);
     },
     conectar(m) {
@@ -6827,6 +6942,12 @@
     },
     perfil(m) {
       perfilMob(m);
+    },
+    bloqueados(m) {
+      pinNaTela(m, () => {
+        m.innerHTML = "";
+        bloqueadosMob(m);
+      });
     },
     historico(m) {
       m.append(h("h1", null, "Hist\u00f3rico"));
@@ -7032,6 +7153,11 @@
       const on = favs.toggle(it.id);
       fav.textContent = on ? "\u2605 Na minha lista" : "\u2606 Favoritar";
     } }, favs.has(it.id) ? "\u2605 Na minha lista" : "\u2606 Favoritar");
+    const blqBtn = h("div", { class: "btn f", onclick: () => pedePinAcao(() => {
+      bloq.add(it.id, it.title);
+      toast("Bloqueado neste perfil.");
+      voltar();
+    }) }, "\u26d4 Bloquear");
     if (!it.serie) {
       fontesFilme(it).catch(() => {
       });
@@ -7043,9 +7169,9 @@
         } catch (e) {
           toast("N\xE3o consegui carregar as fontes: " + e.message);
         }
-      } }, pr && pr.t > 30 && !pr.done ? "\u25B6 Continuar" : "\u25B6 Assistir"), fav);
+      } }, pr && pr.t > 30 && !pr.done ? "\u25B6 Continuar" : "\u25B6 Assistir"), fav, blqBtn);
     } else {
-      btns.append(h("div", { class: "btn pri f", "data-first": 1, onclick: () => toast("Carregando epis\xF3dios...") }, "\u25B6 Assistir"), fav);
+      btns.append(h("div", { class: "btn pri f", "data-first": 1, onclick: () => toast("Carregando epis\xF3dios...") }, "\u25B6 Assistir"), fav, blqBtn);
       secEp.append(h("div", { class: "vazio" }, "Carregando epis\xF3dios..."));
       temporadas(it).then((ss) => {
         if (!secEp.isConnected) return;

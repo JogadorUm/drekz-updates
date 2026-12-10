@@ -118,6 +118,49 @@
     } catch (e) {
     }
   }
+  var ERRK = "drekz2_errlog";
+  function errLog(msg) {
+    try {
+      const a = JSON.parse(localStorage.getItem(ERRK) || "[]");
+      a.push(new Date().toISOString().slice(0, 19) + " " + String(msg).slice(0, 300));
+      localStorage.setItem(ERRK, JSON.stringify(a.slice(-40)));
+    } catch (e) {
+    }
+  }
+  try {
+    window.addEventListener("error", (e) => errLog(e.message + " @" + (e.filename || "").split("/").pop() + ":" + e.lineno));
+    window.addEventListener("unhandledrejection", (e) => errLog("promise: " + (e.reason && e.reason.message || e.reason)));
+  } catch (e) {
+  }
+  function relatorioErros() {
+    let a = [];
+    try {
+      a = JSON.parse(localStorage.getItem(ERRK) || "[]");
+    } catch (e) {
+    }
+    return "Drekz TV " + (window.__DREKZ && window.__DREKZ.versao || "") + "\n" + navigator.userAgent + "\nPerfil: " + perfilId() + " (" + nivelPerfil() + ")\n\n" + (a.join("\n") || "(sem erros registrados)");
+  }
+  function copiaTexto(t) {
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(t);
+        return true;
+      }
+    } catch (e) {
+    }
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = t;
+      ta.style.cssText = "position:fixed;opacity:0";
+      document.body.append(ta);
+      ta.select();
+      const ok = document.execCommand("copy");
+      ta.remove();
+      return ok;
+    } catch (e) {
+      return false;
+    }
+  }
   function iniciarTrack() {
     window.addEventListener("error", (e) => track("js_erro", { msg: e.message, onde: (e.filename || "").split("/").pop() + ":" + e.lineno }));
     window.addEventListener("unhandledrejection", (e) => track("js_erro", { msg: "promise: " + (e.reason && e.reason.message || e.reason) }));

@@ -205,6 +205,16 @@
     const sobre = cartao(
       h("div", { class: "as-row" }, h("div", { class: "as-tx" }, h("b", null, "Drekz TV"), h("small", null, TV() ? X.VERSAO : "Pre-Alpha " + vApp + " \xB7 n\xFAcleo " + X.VERSAO.replace(/^Pre-Alpha /, "")))),
       h("div", { class: "as-row" }, h("div", { class: "as-tx" }, h("b", null, "Plataforma"), h("small", null, TV() ? window.tizen ? "Samsung (Tizen)" : window.Native ? "Android TV" : "Navegador" : "Android"))),
+      linha({ ic: "info", t: "Relat\u00f3rio de erros", s: "Copiar para me mandar quando algo der errado", fn: () => modal("Relat\u00f3rio de erros", [
+        { t: "Copiar relat\u00f3rio", s: "Cole numa conversa para enviar", fn: () => toast(copiaTexto(relatorioErros()) ? "Relat\u00f3rio copiado." : "N\u00e3o consegui copiar neste aparelho.") },
+        { t: "Limpar registro", s: "Apaga os erros guardados", fn: () => {
+          try {
+            localStorage.removeItem("drekz2_errlog");
+          } catch (e) {
+          }
+          toast("Registro limpo.");
+        } }
+      ]) }),
       linha({ ic: "info", t: "Cat\xE1logo", s: "Toque para contar filmes e s\xE9ries", fn: (r) => {
         const sm = r.querySelector("small");
         sm.textContent = "Contando\u2026";

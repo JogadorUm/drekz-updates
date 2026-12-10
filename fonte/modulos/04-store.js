@@ -6,7 +6,7 @@
     } catch (e) {
     }
   };
-  var PF_K = { prog: 1, favs: 1, favt: 1, marc: 1, ap: 1 };
+  var PF_K = { prog: 1, favs: 1, favt: 1, marc: 1, ap: 1, blq: 1 };
   function perfilId() {
     try {
       return localStorage.getItem(P + "pid") || "1";
@@ -133,6 +133,27 @@
     } catch (e) {
     }
   }
+  var bloq = {
+    all() {
+      return rd("blq", {});
+    },
+    has(id) {
+      return !!rd("blq", {})[id];
+    },
+    add(id, t) {
+      const a = rd("blq", {});
+      a[id] = t || id;
+      wr("blq", a);
+    },
+    del(id) {
+      const a = rd("blq", {});
+      delete a[id];
+      wr("blq", a);
+    },
+    chave() {
+      return Object.keys(rd("blq", {})).join("|");
+    }
+  };
   var favs = {
     all() {
       return rd("favs", []);

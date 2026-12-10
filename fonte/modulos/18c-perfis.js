@@ -92,7 +92,7 @@
   }
   function apagaDadosPerfil(id) {
     try {
-      ["prog", "favs", "favt", "marc", "ap"].forEach((k) => localStorage.removeItem(P + "p" + id + "_" + k));
+      ["prog", "favs", "favt", "marc", "ap", "blq"].forEach((k) => localStorage.removeItem(P + "p" + id + "_" + k));
     } catch (e) {
     }
   }
@@ -161,7 +161,9 @@
         }
         trocaPerfil(p.id);
       };
-      if (p.l && temPin()) pinPede("PIN para entrar em " + perfilNomeDe(p), ir);
+      const atual = perfilAtual();
+      if (temPin() && p.id !== perfilId() && (atual.r === "K" || atual.r === "12")) pinPede("PIN para sair de " + perfilNomeDe(atual), ir);
+      else if (p.l && temPin()) pinPede("PIN para entrar em " + perfilNomeDe(p), ir);
       else ir();
     }
     function pinPede(titulo, ok, cancela) {
@@ -511,6 +513,13 @@
     window.__pkRefresh = () => {
       if (modo === "lista") lista();
     };
+    if (opt.soPin) {
+      pinPede("PIN do respons\u00e1vel", () => {
+        fecha();
+        opt.soPin();
+      }, fecha);
+      return;
+    }
     if (opt.direto) {
       const pd = pfLer().lista.find((x) => x.id === opt.direto);
       if (pd) entra(pd);
@@ -599,6 +608,7 @@
       h("div", { style: "height:14px" }),
       cartao(
         linha({ ic: "gente", t: "Gerenciar perfis", s: "Faixa et\u00e1ria e PIN", nav: 1, fn: () => abrePerfis({ fechavel: true, gerenciar: true }) }),
+        linha({ ic: "gente", t: "T\u00edtulos bloqueados", s: Object.keys(bloq.all()).length ? Object.keys(bloq.all()).length + " neste perfil" : "Esconder filmes e s\u00e9ries deste perfil", nav: 1, fn: () => X.go("bloqueados") }),
         linha({ ic: "hist", t: "Hist\u00f3rico", s: "O que voc\u00ea j\u00e1 assistiu", nav: 1, fn: () => X.go("historico") }),
         linha({ ic: "list", t: "Minhas listas (M3U)", nav: 1, fn: () => X.go("listas") }),
         linha({ ic: "conta", t: "Conta", s: X.contaEstado ? X.contaEstado() : "", nav: 1, fn: () => X.go("conta") }),
@@ -628,6 +638,26 @@
       } else if (n++ < 8) setTimeout(t, 250);
     };
     t();
+  }
+  function pedePinAcao(fn) {
+    if (temPin() && nivelPerfil() !== "L") abrePerfis({ soPin: fn });
+    else fn();
+  }
+  function bloqueadosMob(m) {
+    m.append(h("h1", null, "T\u00edtulos bloqueados"));
+    const col = h("div", { class: "hist" });
+    const pinta = () => {
+      col.innerHTML = "";
+      const a = bloq.all(), ids = Object.keys(a);
+      if (!ids.length) col.append(h("div", { class: "vazio" }, "Nenhum t\u00edtulo bloqueado neste perfil. Para bloquear, abra o filme ou a s\u00e9rie e escolha Bloquear."));
+      ids.forEach((id) => col.append(h("div", { class: "hist-r" }, h("div", { class: "hist-i" }, h("div", { class: "hist-t" }, h("b", null, a[id]), h("small", null, id[0] === "s" ? "S\u00e9rie" : "Filme"))), h("div", { class: "btn f", onclick: () => {
+        bloq.del(id);
+        pinta();
+      } }, "Liberar"))));
+    };
+    pinta();
+    m.append(col);
+    focusFirst(m);
   }
   function pinNaTela(m, ok) {
     const o = pfLer();

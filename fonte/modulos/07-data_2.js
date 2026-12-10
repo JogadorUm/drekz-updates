@@ -276,10 +276,11 @@
     return lista.filter((x) => certOk(x, nv));
   }
   async function fichas() {
-    const f = await fichasBruto(), nv = nivelPerfil();
-    if (nv === "L" || nv === "16") return f;
-    if (mem.fxsrc === f && mem.fxnv === nv && mem.fxv === certV) return mem.fx;
-    const base0 = f.filter((x) => liberaNomes(x.genres, nv) && !(nv !== "16" && nv !== "14" && RX_PESADO.test(x.n || "")));
+    const f = await fichasBruto(), nv = nivelPerfil(), bk = bloq.chave();
+    if (nv === "L" || nv === "16") return bk ? f.filter((x) => !bloq.has(x.id)) : f;
+    if (mem.fxsrc === f && mem.fxnv === nv && mem.fxv === certV && mem.fxb === bk) return mem.fx;
+    mem.fxb = bk;
+    const base0 = f.filter((x) => !bloq.has(x.id) && liberaNomes(x.genres, nv) && !(nv !== "16" && nv !== "14" && RX_PESADO.test(x.n || "")));
     if (nv === "K") await certLote(base0, 12, 4500);
     else if (nv === "12") certLote(base0.filter((x) => (x.genres || []).some((g) => norm(g).includes("animacao"))), 4, 6e4);
     mem.fxsrc = f;
@@ -326,6 +327,11 @@
     return mem.fichas = [];
   }
   async function destaques() {
+    const r = await destaques2();
+    if (!bloq.chave()) return r;
+    return r.map((x) => __spreadProps(__spreadValues({}, x), { itens: x.itens.filter((i) => !bloq.has(i.id)) })).filter((x) => x.itens.length);
+  }
+  async function destaques2() {
     const d = await destaquesBruto(), nv = nivelPerfil();
     if (nv === "L" || nv === "16") return d;
     await fichas();
@@ -680,7 +686,7 @@
     });
     for (const r of l) {
       const k = (r.serie ? "s" : "f") + r.tmdb;
-      if (seen.has(k) || !r.title) continue;
+      if (seen.has(k) || !r.title || bloq.has((r.serie ? "s_" : "f_") + r.title)) continue;
       if (!by.has(k) && !liberaIds(r.g, r.ad, nivelPerfil())) continue;
       const SS = r.serie ? DP.s : DP.f;
       if (!by.has(k) && SS && !SS.has(r.tmdb)) continue;

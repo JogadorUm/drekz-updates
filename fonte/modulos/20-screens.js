@@ -264,6 +264,11 @@
         const on = favs.toggle(it.id);
         e.currentTarget.textContent = on ? "\u2605 Na minha lista" : "\u2606 Minha lista";
       } }, favs.has(it.id) ? "\u2605 Na minha lista" : "\u2606 Minha lista"));
+      btns.append(h("div", { class: "btn f", onclick: () => pedePinAcao(() => {
+        bloq.add(it.id, it.title);
+        toast("Bloqueado neste perfil.");
+        voltar();
+      }) }, "\u26d4 Bloquear neste perfil"));
       focusFirst(m);
     },
     conectar(m) {
@@ -353,6 +358,12 @@
     },
     perfil(m) {
       perfilMob(m);
+    },
+    bloqueados(m) {
+      pinNaTela(m, () => {
+        m.innerHTML = "";
+        bloqueadosMob(m);
+      });
     },
     historico(m) {
       m.append(h("h1", null, "Hist\u00f3rico"));
@@ -558,6 +569,11 @@
       const on = favs.toggle(it.id);
       fav.textContent = on ? "\u2605 Na minha lista" : "\u2606 Favoritar";
     } }, favs.has(it.id) ? "\u2605 Na minha lista" : "\u2606 Favoritar");
+    const blqBtn = h("div", { class: "btn f", onclick: () => pedePinAcao(() => {
+      bloq.add(it.id, it.title);
+      toast("Bloqueado neste perfil.");
+      voltar();
+    }) }, "\u26d4 Bloquear");
     if (!it.serie) {
       fontesFilme(it).catch(() => {
       });
@@ -569,9 +585,9 @@
         } catch (e) {
           toast("N\xE3o consegui carregar as fontes: " + e.message);
         }
-      } }, pr && pr.t > 30 && !pr.done ? "\u25B6 Continuar" : "\u25B6 Assistir"), fav);
+      } }, pr && pr.t > 30 && !pr.done ? "\u25B6 Continuar" : "\u25B6 Assistir"), fav, blqBtn);
     } else {
-      btns.append(h("div", { class: "btn pri f", "data-first": 1, onclick: () => toast("Carregando epis\xF3dios...") }, "\u25B6 Assistir"), fav);
+      btns.append(h("div", { class: "btn pri f", "data-first": 1, onclick: () => toast("Carregando epis\xF3dios...") }, "\u25B6 Assistir"), fav, blqBtn);
       secEp.append(h("div", { class: "vazio" }, "Carregando epis\xF3dios..."));
       temporadas(it).then((ss) => {
         if (!secEp.isConnected) return;
