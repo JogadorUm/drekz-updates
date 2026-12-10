@@ -64,10 +64,12 @@
     }
     return h("div", null, h("h2", null, titulo), R);
   }
+  var esqFilas = (n) => h("div", { class: "esq" }, Array.from({ length: n || 2 }, () => h("div", { class: "esq-f" }, h("i", { class: "esq-h" }), h("div", { class: "esq-c" }, [1, 2, 3, 4, 5, 6].map(() => h("i", { class: "sk" }))))));
   var abre = (it) => go("detalhe", it);
   var fmtMin = (n) => n >= 60 ? Math.floor(n / 60) + "h" + (n % 60 ? String(n % 60).padStart(2, "0") : "") : n + " min";
   async function inicioTv(m) {
     const rec = progress.recentes();
+    m.append(esqFilas(3));
     const fv = favs.all(), cs = await canais(), ds = await destaques();
     m.innerHTML = "";
     let it = null, rotulo = "EM ALTA", pr = null;
@@ -134,14 +136,17 @@
         }
       ));
       const fv = favs.all();
+      const esq = esqFilas(3);
+      m.append(esq);
       const cs = await canais();
       if (fv.length) {
         const l = cs.filter((c) => fv.includes(c.id));
         if (l.length) m.append(h("div", null, h("h2", null, "Canais favoritos"), h("div", { class: "rail" }, l.map((c) => chTile(c, l)))));
       }
       const ds = await destaques();
+      esq.remove();
       ds.forEach((r) => m.append(rail(r.titulo, r.itens, abre)));
-      if (!ds.length && !rec.length) m.append(h("div", { class: "vazio" }, "N\xE3o consegui carregar os destaques. Confira a internet e abra Ajustes."));
+      if (!ds.length && !rec.length) m.append(h("div", { class: "vazio" }, "N\xE3o consegui carregar os destaques. Confira a internet."), h("div", { class: "btn f", style: "margin:14px 20px", onclick: () => go("inicio", null, { push: false }) }, "Tentar de novo"));
       focusFirst(m);
     },
     async tv(m, arg) {
