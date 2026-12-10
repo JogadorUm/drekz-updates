@@ -105,6 +105,14 @@
       delete a[id];
       wr("prog", a);
     },
+    historico() {
+      const a = rd("prog", {});
+      return Object.keys(a).map((id) => __spreadValues({ id }, a[id])).filter((x) => x.title).sort((x, y) => y.updatedAt - x.updatedAt).slice(0, 100);
+    },
+    limpa() {
+      wr("prog", {});
+      avisa();
+    },
     recentes() {
       const a = rd("prog", {});
       return Object.keys(a).map((id) => __spreadValues({ id }, a[id])).filter((x) => x.title && !x.done).sort((x, y) => y.updatedAt - x.updatedAt).slice(0, 20);

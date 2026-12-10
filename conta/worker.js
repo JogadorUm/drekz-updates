@@ -297,6 +297,25 @@ export async function trata(req, env) {
     await env.DREKZ_SYNC.put("u:" + q.u, JSON.stringify({ ...q.conta, pf: { lista, pin, t: Math.min(+x.t || Date.now(), Date.now() + 6e4) } }));
     return R({ ok: true });
   }
+  if (rota === "/pin/pedir") { // esqueci o PIN: manda um código de 6 dígitos para o e-mail da conta
+    if (!q.conta.e) return ERR("Sua conta n\u00e3o tem e-mail cadastrado.");
+    if (!(await limite(env, "pp:" + q.u, 3, 3600))) return ERR("Muitos pedidos. Tente mais tarde.", 429);
+    const cod = cod6();
+    await env.DREKZ_SYNC.put("pc:" + q.u, JSON.stringify({ h: await sha(cod + q.u + "pin"), x: 0 }), { expirationTtl: 900 });
+    const ok = await enviaEmail(env, q.conta.e, "C\u00f3digo para redefinir o PIN do Drekz TV", "Seu c\u00f3digo para remover o PIN dos perfis: " + cod + "\n\nEle vale por 15 minutos. Se n\u00e3o foi voc\u00ea, ignore este e-mail.");
+    if (!ok) return ERR(mailOk(env) ? "N\u00e3o consegui enviar o e-mail agora." : "E-mail ainda n\u00e3o configurado no servidor.", 503);
+    return R({ ok: true });
+  }
+  if (rota === "/pin/validar") {
+    const rc = await env.DREKZ_SYNC.get("pc:" + q.u, "json");
+    if (!rc) return ERR("C\u00f3digo incorreto ou expirado.", 401);
+    if (rc.x >= 5) { await env.DREKZ_SYNC.delete("pc:" + q.u); return ERR("Muitas tentativas erradas. Pe\u00e7a outro c\u00f3digo.", 429); }
+    if (!igual(await sha(String(b.c || "").replace(/\D/g, "") + q.u + "pin"), rc.h)) { await env.DREKZ_SYNC.put("pc:" + q.u, JSON.stringify({ ...rc, x: rc.x + 1 }), { expirationTtl: 900 }); return ERR("C\u00f3digo incorreto ou expirado.", 401); }
+    await env.DREKZ_SYNC.delete("pc:" + q.u);
+    const pf = q.conta.pf || { lista: [{ id: "1", n: "", av: "", r: "L", l: 0 }], t: Date.now() };
+    await env.DREKZ_SYNC.put("u:" + q.u, JSON.stringify({ ...q.conta, pf: { ...pf, pin: "", t: Date.now() } }));
+    return R({ ok: true });
+  }
   if (rota === "/avatar") {
     const v = String(b.a || "");
     if (v && !/^p([1-9]|[1-3][0-9]|4[01])$/.test(v) && !/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(v)) return ERR("Imagem inválida.");

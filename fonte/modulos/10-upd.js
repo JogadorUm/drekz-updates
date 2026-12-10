@@ -1,5 +1,5 @@
   // src/upd.js
-  var VER = "2.2.80";
+  var VER = "2.2.81";
   var D = () => window.__DREKZ || null;
   var nova = null;
   var mostrando = false;
@@ -17,7 +17,7 @@
       return;
     }
     setTimeout(() => verificarApk(manual), 1500);
-    if (CEL()) {
+    if (EXO()) {
       return;
     }
     try {

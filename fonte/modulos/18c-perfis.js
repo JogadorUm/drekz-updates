@@ -191,7 +191,52 @@
         }
       };
       const grade = h("div", { class: "pk-pad" }, ["1", "2", "3", "4", "5", "6", "7", "8", "9", "\u2039", "0", "\u232b"].map((t) => h("div", { class: "k f", onclick: () => tecla(t) }, t)));
-      el2.append(h("div", { class: "pk-w pk-sm" }, h("div", { class: "pk-t" }, titulo), pts, info, grade));
+      const esq = conta().token ? h("div", { class: "pk-link f", onclick: () => esqueciPin(() => pinPede(titulo, ok, cancela)) }, "Esqueci o PIN") : null;
+      el2.append(h("div", { class: "pk-w pk-sm" }, h("div", { class: "pk-t" }, titulo), pts, info, grade, esq));
+      pinta();
+      foco2();
+    }
+    function esqueciPin(volta) {
+      modo = "pin";
+      let d = "", enviado = false;
+      el2.innerHTML = "";
+      const pts = h("div", { class: "pk-pts" });
+      const info = h("div", { class: "pk-msg" }, "Enviando c\u00f3digo para o e-mail da conta...");
+      const t = h("div", { class: "pk-t" }, "C\u00f3digo do e-mail");
+      const pinta = () => {
+        pts.innerHTML = "";
+        for (let i = 0; i < 6; i++) pts.append(h("i", { class: i < d.length ? "on" : "" }));
+      };
+      api("/pin/pedir", { token: conta().token }).then(() => {
+        enviado = true;
+        info.textContent = "Digite o c\u00f3digo de 6 d\u00edgitos enviado ao seu e-mail.";
+      }).catch((e) => {
+        info.textContent = (e && e.message) || "N\u00e3o consegui enviar o c\u00f3digo.";
+      });
+      const tecla = (k) => {
+        if (k === "\u232b") d = d.slice(0, -1);
+        else if (k === "\u2039") {
+          volta();
+          return;
+        } else if (enviado && d.length < 6) d += k;
+        pinta();
+        if (d.length === 6) {
+          api("/pin/validar", { token: conta().token, c: d }).then(() => {
+            const o = pfLer();
+            o.pin = "";
+            pfSalvar(o);
+            pfEnvia();
+            toast("PIN removido. Crie um novo quando quiser.");
+            lista();
+          }).catch((e) => {
+            info.textContent = (e && e.message) || "C\u00f3digo incorreto.";
+            d = "";
+            pinta();
+          });
+        }
+      };
+      const grade = h("div", { class: "pk-pad" }, ["1", "2", "3", "4", "5", "6", "7", "8", "9", "\u2039", "0", "\u232b"].map((k) => h("div", { class: "k f", onclick: () => tecla(k) }, k === "\u2039" ? "\u2190" : k)));
+      el2.append(h("div", { class: "pk-w pk-sm" }, t, pts, info, grade));
       pinta();
       foco2();
     }
@@ -554,6 +599,7 @@
       h("div", { style: "height:14px" }),
       cartao(
         linha({ ic: "gente", t: "Gerenciar perfis", s: "Faixa et\u00e1ria e PIN", nav: 1, fn: () => abrePerfis({ fechavel: true, gerenciar: true }) }),
+        linha({ ic: "hist", t: "Hist\u00f3rico", s: "O que voc\u00ea j\u00e1 assistiu", nav: 1, fn: () => X.go("historico") }),
         linha({ ic: "list", t: "Minhas listas (M3U)", nav: 1, fn: () => X.go("listas") }),
         linha({ ic: "conta", t: "Conta", s: X.contaEstado ? X.contaEstado() : "", nav: 1, fn: () => X.go("conta") }),
         linha({ ic: "engr", t: "Ajustes", nav: 1, fn: () => X.go("ajustes") })
@@ -566,7 +612,7 @@
     b.id = "pfb";
     b.classList.add("pfb-tv");
     const rail2 = document.getElementById("rail");
-    if (rail2) rail2.insertBefore(b, rail2.children[1] || null);
+    if (rail2) rail2.insertBefore(b, rail2.firstChild);
   }
   function pfbNoH1(m, nome) {
     if (!window.DrekzMob || !/^(inicio|tv|filmes|series|ajustes)$/.test(nome)) return;

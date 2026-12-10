@@ -354,6 +354,41 @@
     perfil(m) {
       perfilMob(m);
     },
+    historico(m) {
+      m.append(h("h1", null, "Hist\u00f3rico"));
+      const lista = progress.historico();
+      if (!lista.length) {
+        m.append(h("div", { class: "vazio" }, "Voc\u00ea ainda n\u00e3o assistiu nada neste perfil."));
+        return;
+      }
+      const quando = (t) => {
+        const d = Math.floor((Date.now() - t) / 864e5);
+        return d <= 0 ? "Hoje" : d === 1 ? "Ontem" : "H\u00e1 " + d + " dias";
+      };
+      const col = h("div", { class: "hist" });
+      const pinta = () => {
+        col.innerHTML = "";
+        progress.historico().forEach((r) => {
+          const it = { id: r.id, title: r.title, poster: r.poster, serie: r.serie, letra: r.letra, tmdb: r.tmdb };
+          const pct = r.d ? Math.min(100, Math.round(r.t / r.d * 100)) : 0;
+          col.append(h(
+            "div",
+            { class: "hist-r" },
+            h("div", { class: "hist-i f", onclick: () => abre(it) }, h("img", { src: r.poster || "", alt: "" }), h("div", { class: "hist-t" }, h("b", null, r.title), h("small", null, (r.serie && r.s ? "T" + r.s + "E" + r.e + " \xb7 " : "") + quando(r.updatedAt) + (r.done ? " \xb7 conclu\u00eddo" : pct ? " \xb7 " + pct + "%" : "")))),
+            h("div", { class: "hist-x f", "aria-label": "Remover", onclick: () => {
+              progress.del(r.id);
+              pinta();
+            } }, "\u2715")
+          ));
+        });
+      };
+      pinta();
+      m.append(col, h("div", { class: "btn f", style: "margin-top:16px", onclick: () => {
+        progress.limpa();
+        go("historico");
+      } }, "Limpar hist\u00f3rico"));
+      focusFirst(m);
+    },
     ajustes(m) {
       ajustesMob(m, XA());
       return;
