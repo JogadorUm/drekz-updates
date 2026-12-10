@@ -49,7 +49,7 @@
     app.style.transform = "translate(" + x + "px," + y + "px) scale(" + s + ")";
   }
   var MENU = [["inicio", "In\xEDcio", "home"], ["tv", "TV", "tv"], ["filmes", "Filmes", "movie"], ["series", "S\xE9ries", "serie"], ["busca", "Busca", "search"], ["ajustes", "Ajustes", "cfg"]];
-  var MENU_M = [["inicio", "Assistir", "tv"], ["controle", "Controle", "remote"], ["busca", "Buscar", "search"], ["ajustes", "Ajustes", "cfg"]];
+  var MENU_M = [["inicio", "Assistir", "tv"], ["controle", "Controle", "remote"], ["busca", "Buscar", "search"], ["perfil", "Perfil", "cfg"]];
   var MARKUP = '<div id="app"><div id="vl"><video id="v" playsinline></video></div><div id="ui"><nav id="rail"></nav><main id="main"></main></div><div id="pl"></div><div id="toast"></div><div id="modal"></div></div>';
   function dom() {
     if (!document.getElementById("d2css")) {
@@ -76,9 +76,10 @@
     (window.DrekzMob ? MENU_M : MENU).forEach(([n, t, i]) => rail2.append(h(
       "div",
       { class: "nb f", "data-n": n, onclick: () => n === "controle" && !window.Native ? window.DrekzMob.controle() : go(n, null, { push: false }) },
-      h("span", { html: '<svg viewBox="0 0 24 24"><path d="' + SVG[i] + '"/></svg>', style: "display:flex" }),
+      n === "perfil" ? h("span", { class: "nb-av" }) : h("span", { html: '<svg viewBox="0 0 24 24"><path d="' + SVG[i] + '"/></svg>', style: "display:flex" }),
       t
     )));
+    window.__pfbRefresh && window.__pfbRefresh();
     try {
       const t = window.tizen && window.tizen.tvinputdevice;
       t && t.registerKeyBatch(["MediaPlay", "MediaPause", "MediaPlayPause", "MediaStop", "MediaFastForward", "MediaRewind", "ChannelUp", "ChannelDown", "Info", "0", "1", "2", "3", "4", "5", "6", "7", "8", "9"]);

@@ -12,7 +12,7 @@
     if (push && cur) hist.push(cur);
     cur = { nome, arg };
     document.documentElement.setAttribute("data-tela", nome);
-    const alvo = window.DrekzMob ? /^(inicio|tv|filmes|series|detalhe)$/.test(nome) ? "inicio" : nome === "controle" ? "controle" : nome === "busca" ? "busca" : "ajustes" : nome === "detalhe" ? arg && arg.serie ? "series" : "filmes" : nome;
+    const alvo = window.DrekzMob ? /^(inicio|tv|filmes|series|detalhe)$/.test(nome) ? "inicio" : nome === "controle" ? "controle" : nome === "busca" ? "busca" : "perfil" : nome === "detalhe" ? arg && arg.serie ? "series" : "filmes" : nome;
     document.querySelectorAll(".nb").forEach((b) => b.classList.toggle("sel", b.dataset.n === alvo));
     const cx = document.getElementById("cx");
     if (cx) {
@@ -33,7 +33,6 @@
       m.classList.add("ent");
     }
     (TELAS[nome] || TELAS.inicio)(m, arg);
-    pfbNoH1(m, nome);
   }
   function voltar() {
     const p = hist.pop();
@@ -351,6 +350,9 @@
       const vozBtn = vozOk ? h("div", { class: "k f vz", style: "width:518px;height:76px;margin-bottom:14px;gap:12px;background:#141a29;border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:600;border:3px solid transparent;cursor:pointer", onclick: falar }, "\u{1F3A4} Falar") : null;
       m.append(h("h1", null, "Busca"), h("div", { class: "sb" }, h("div", null, vozBtn, h("div", { class: "kb" }, [...letras, "\u2423", "\u232B"].map(k))), h("div", { style: "flex:1;min-width:0" }, inp, vzst, res)));
       focus(m.querySelector(".k"));
+    },
+    perfil(m) {
+      perfilMob(m);
     },
     ajustes(m) {
       ajustesMob(m, XA());

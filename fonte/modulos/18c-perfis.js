@@ -527,12 +527,39 @@
     return b;
   }
   window.__pfbRefresh = () => {
+    document.querySelectorAll(".nb-av").forEach((e) => avatarFill(e, avatarPerfil(), perfilNome()));
     document.querySelectorAll(".pfb").forEach((b) => {
       const av = b.querySelector(".pfb-av"), nm = b.querySelector(".pfb-n");
       avatarFill(av, avatarPerfil(), perfilNome());
       nm.textContent = perfilNome();
     });
   };
+  function perfilMob(m) {
+    const o = pfLer(), atual = perfilId();
+    const quem = h("div", { class: "pm-quem" });
+    o.lista.forEach((p) => {
+      const av = h("span", { class: "pm-av" });
+      avatarFill(av, avatarDe(p), p.n);
+      quem.append(h("div", { class: "pm-p" + (String(p.id) === String(atual) ? " on" : ""), onclick: () => abrePerfis({ fechavel: true }) }, av, h("small", null, p.n)));
+    });
+    if (o.lista.length < 5) quem.append(h("div", { class: "pm-p", onclick: () => abrePerfis({ fechavel: true, gerenciar: true }) }, h("span", { class: "pm-av pm-novo", html: sv2('<path d="M12 5v14M5 12h14"/>', 24, 2, "#9aa3b8") }), h("small", null, "Novo")));
+    const av0 = h("span", { class: "pm-big" });
+    avatarFill(av0, avatarPerfil(), perfilNome());
+    const X = XA();
+    m.append(
+      h("h1", null, "Perfil"),
+      h("div", { class: "pm-card" }, av0, h("div", { class: "pm-t" }, h("b", null, perfilNome()), h("small", null, nivelNome(perfilAtual().r))), h("div", { class: "pm-troca", onclick: () => abrePerfis({ fechavel: true }) }, "Trocar")),
+      h("div", { class: "as-sec" }, "Quem est\u00e1 assistindo"),
+      quem,
+      h("div", { style: "height:14px" }),
+      cartao(
+        linha({ ic: "gente", t: "Gerenciar perfis", s: "Faixa et\u00e1ria e PIN", nav: 1, fn: () => abrePerfis({ fechavel: true, gerenciar: true }) }),
+        linha({ ic: "list", t: "Minhas listas (M3U)", nav: 1, fn: () => X.go("listas") }),
+        linha({ ic: "conta", t: "Conta", s: X.contaEstado ? X.contaEstado() : "", nav: 1, fn: () => X.go("conta") }),
+        linha({ ic: "engr", t: "Ajustes", nav: 1, fn: () => X.go("ajustes") })
+      )
+    );
+  }
   function montaPerfilBtn() {
     if (window.DrekzMob || document.getElementById("pfb")) return;
     const b = pfbCria();
