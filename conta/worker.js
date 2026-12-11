@@ -15,6 +15,28 @@ const H = {
   "content-type": "application/json; charset=utf-8",
   "cache-control": "no-store",
 };
+
+// ---------- Legendas (OpenSubtitles) ----------
+// Secrets no Cloudflare (Settings > Variables and Secrets > Add > tipo Secret): OS_KEY (chave da API), OS_USER, OS_PASS (login do opensubtitles.com)
+const OS = "https://api.opensubtitles.com/api/v1";
+const osH = (env, tok) => ({ "Api-Key": env.OS_KEY, "User-Agent": "DrekzTV v1", "Content-Type": "application/json", Accept: "application/json", ...(tok ? { Authorization: "Bearer " + tok } : {}) });
+async function osToken(env, nova) {
+  if (!nova) { const t = await env.DREKZ_SYNC.get("os:tok"); if (t) return t; }
+  if (!env.OS_USER || !env.OS_PASS) return "";
+  const r = await fetch(OS + "/login", { method: "POST", headers: osH(env), body: JSON.stringify({ username: env.OS_USER, password: env.OS_PASS }) });
+  if (!r.ok) return "";
+  const j = await r.json();
+  if (j.token) await env.DREKZ_SYNC.put("os:tok", j.token, { expirationTtl: 72000 });
+  return j.token || "";
+}
+function srt2vtt(txt) {
+  txt = txt.replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n").trim();
+  return "WEBVTT\n\n" + txt.replace(/(\d{2}:\d{2}:\d{2}),(\d{3})/g, "$1.$2");
+}
+function decodificaTexto(buf) {
+  try { return new TextDecoder("utf-8", { fatal: true }).decode(buf); } catch (e) { return new TextDecoder("windows-1252").decode(buf); }
+}
+
 const R = (o, st = 200) => new Response(JSON.stringify(o), { status: st, headers: H });
 const ERR = (msg, st = 400) => R({ ok: false, erro: msg }, st);
 
@@ -315,6 +337,50 @@ export async function trata(req, env) {
     const pf = q.conta.pf || { lista: [{ id: "1", n: "", av: "", r: "L", l: 0 }], t: Date.now() };
     await env.DREKZ_SYNC.put("u:" + q.u, JSON.stringify({ ...q.conta, pf: { ...pf, pin: "", t: Date.now() } }));
     return R({ ok: true });
+  }
+  if (rota === "/legenda/buscar") { // procura legendas pelo id do TMDB
+    if (!env.OS_KEY) return ERR("Legendas ainda n\u00e3o configuradas no servidor.", 503);
+    if (!(await limite(env, "lb:" + q.u, 60, 3600))) return ERR("Muitas buscas. Tente mais tarde.", 429);
+    const tmdb = parseInt(b.tmdb, 10);
+    if (!tmdb) return ERR("Faltou o t\u00edtulo.");
+    const serie = !!b.serie, se = parseInt(b.s, 10) || 0, ep = parseInt(b.e, 10) || 0;
+    if (serie && (!se || !ep)) return ERR("Faltou temporada e epis\u00f3dio.");
+    const idioma = /^[a-z]{2}(-[a-z]{2})?$/i.test(b.l || "") ? String(b.l).toLowerCase() : "pt-br,pt-pt";
+    const chave = "ls:" + (serie ? "s" + tmdb + "_" + se + "_" + ep : "f" + tmdb) + ":" + idioma;
+    const c = await env.DREKZ_SYNC.get(chave, "json");
+    if (c) return R({ ok: true, itens: c });
+    const qs = new URLSearchParams(serie ? { parent_tmdb_id: String(tmdb), season_number: String(se), episode_number: String(ep), type: "episode", languages: idioma, order_by: "download_count", order_direction: "desc" } : { tmdb_id: String(tmdb), type: "movie", languages: idioma, order_by: "download_count", order_direction: "desc" });
+    qs.sort();
+    const r = await fetch(OS + "/subtitles?" + qs, { headers: osH(env) });
+    if (!r.ok) return ERR("O servi\u00e7o de legendas n\u00e3o respondeu (" + r.status + ").", 502);
+    const j = await r.json();
+    const itens = (j.data || []).map((d) => { const a = d.attributes || {}, f = (a.files || [])[0] || {}; return { id: f.file_id, l: a.language, n: (a.release || f.file_name || "").slice(0, 80), d: a.download_count || 0, ai: !!(a.ai_translated || a.machine_translated) }; }).filter((x) => x.id).slice(0, 8);
+    await env.DREKZ_SYNC.put(chave, JSON.stringify(itens), { expirationTtl: 86400 });
+    return R({ ok: true, itens });
+  }
+  if (rota === "/legenda/baixar") { // baixa uma legenda (com cache) e devolve em WebVTT
+    if (!env.OS_KEY) return ERR("Legendas ainda n\u00e3o configuradas no servidor.", 503);
+    const fid = parseInt(b.id, 10);
+    if (!fid) return ERR("Legenda inv\u00e1lida.");
+    const ck = "lg:" + fid;
+    const c = await env.DREKZ_SYNC.get(ck);
+    if (c) return R({ ok: true, vtt: c, cache: true });
+    if (!(await limite(env, "ld:" + q.u, 20, 3600))) return ERR("Muitos downloads. Tente mais tarde.", 429);
+    let tok = await osToken(env, false);
+    const baixa = (t) => fetch(OS + "/download", { method: "POST", headers: osH(env, t), body: JSON.stringify({ file_id: fid, sub_format: "srt" }) });
+    let r = await baixa(tok);
+    if (r.status === 401 && tok) { tok = await osToken(env, true); r = await baixa(tok); }
+    if (r.status === 406) return ERR("O limite di\u00e1rio de downloads de legendas acabou. Tente amanh\u00e3.", 429);
+    if (!r.ok) return ERR("N\u00e3o consegui baixar a legenda (" + r.status + ").", 502);
+    const j = await r.json();
+    if (!j.link || !/^https:\/\//.test(j.link)) return ERR("Resposta inesperada do servi\u00e7o de legendas.", 502);
+    const f = await fetch(j.link);
+    if (!f.ok) return ERR("N\u00e3o consegui baixar o arquivo da legenda.", 502);
+    const buf = await f.arrayBuffer();
+    if (buf.byteLength > 600000) return ERR("Legenda grande demais.");
+    const vtt = srt2vtt(decodificaTexto(buf));
+    await env.DREKZ_SYNC.put(ck, vtt, { expirationTtl: 2592000 });
+    return R({ ok: true, vtt });
   }
   if (rota === "/avatar") {
     const v = String(b.a || "");
