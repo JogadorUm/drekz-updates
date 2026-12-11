@@ -136,9 +136,11 @@
     const list = focusables(), cur2 = current();
     if (!cur2 || !list.includes(cur2)) return focus(list[0]);
     const c = rc(cur2);
+    const zona = (e) => e.closest && e.closest("#rail") ? 1 : 0, zc = zona(cur2), vert = dir === "UP" || dir === "DOWN";
     let best = null, bs = 1e9;
     for (const e of list) {
       if (e === cur2) continue;
+      if (vert && zona(e) !== zc) continue;
       const r = rc(e);
       let dx = r.x - c.x, dy = r.y - c.y, pri, sec;
       if (dir === "LEFT") {
@@ -163,6 +165,10 @@
         bs = s;
         best = e;
       }
+    }
+    if (best && dir === "LEFT" && !zc && zona(best)) {
+      const sel = best.parentElement && best.parentElement.querySelector(".f.sel");
+      if (sel) best = sel;
     }
     if (best) focus(best);
     return !!best;
@@ -2189,7 +2195,7 @@
   };
 
   // src/upd.js
-  var VER = "2.2.86";
+  var VER = "2.2.87";
   var D = () => window.__DREKZ || null;
   var nova = null;
   var mostrando = false;
