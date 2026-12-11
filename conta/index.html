@@ -50,6 +50,11 @@ details summary{cursor:pointer;color:var(--mu);padding:8px 0}
       <label for="ep">Senha</label><input id="ep" name="password" type="password" autocomplete="current-password">
       <button class="b" type="submit">Entrar</button>
     </form>
+    <form id="fAprova" class="hide" autocomplete="off">
+      <p id="aprTxt" style="margin:0 0 10px;color:var(--mu,#9aa3b8)"></p>
+      <label for="ac">Código de confirmação</label><input id="ac" class="cod" inputmode="numeric" maxlength="7" placeholder="000 000" autocomplete="one-time-code">
+      <button class="b" type="submit">Confirmar</button>
+    </form>
     <form id="fCriar" class="hide" autocomplete="on">
       <label for="cu">Usuário <small>(3 a 20: letras minúsculas, números, . _ -)</small></label><input id="cu" name="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false">
       <label for="cp">Senha <small>(mínimo 6)</small></label><input id="cp" name="new-password" type="password" autocomplete="new-password">
@@ -141,9 +146,21 @@ details summary{cursor:pointer;color:var(--mu);padding:8px 0}
   // abas entrar/criar
   var tabs=document.querySelectorAll(".tab");
   for(var i=0;i<tabs.length;i++) tabs[i].addEventListener("click",function(){ for(var j=0;j<tabs.length;j++) tabs[j].classList.toggle("on",tabs[j]===this);
-    show("fEntrar",this.dataset.t==="entrar"); show("fCriar",this.dataset.t==="criar"); msg("") });
+    show("fEntrar",this.dataset.t==="entrar"&&!pend); show("fAprova",this.dataset.t==="entrar"&&!!pend); show("fCriar",this.dataset.t==="criar"); msg("") });
 
-  envia($("fEntrar"),function(){ return api("/entrar",{u:$("eu").value.trim(),p:$("ep").value}).then(function(r){ sessao(r); msg(""); desenha() }) });
+  var pend=null;
+  function entrou(r){
+    if(r&&r.st==="aprovar"){
+      pend={u:$("eu").value.trim(),p:$("ep").value};
+      $("aprTxt").textContent=r.em?("Este aparelho é novo. Enviamos um código de 6 números para "+r.em+". Digite abaixo."):"Este aparelho é novo. Abra o Drekz em um aparelho que já está na sua conta: o código de 6 números aparece lá. Digite abaixo.";
+      show("fEntrar",false); show("fAprova",true); msg(""); return;
+    }
+    if(!r||!r.token) throw new Error("Não foi possível entrar. Tente de novo.");
+    pend=null; show("fAprova",false); show("fEntrar",true); sessao(r); msg(""); desenha();
+  }
+  $("ac").addEventListener("input",function(){ var d=this.value.replace(/\D/g,"").slice(0,6); this.value=d.length>3?d.slice(0,3)+" "+d.slice(3):d });
+  envia($("fEntrar"),function(){ return api("/entrar",{u:$("eu").value.trim(),p:$("ep").value,dev:"Navegador"}).then(entrou) });
+  envia($("fAprova"),function(){ if(!pend) return; return api("/entrar",{u:pend.u,p:pend.p,dev:"Navegador",ap:$("ac").value.replace(/\D/g,"")}).then(function(r){ $("ac").value=""; entrou(r) }) });
   envia($("fCriar"),function(){ return api("/registrar",{u:$("cu").value.trim().toLowerCase(),p:$("cp").value,e:$("ce").value.trim()}).then(function(r){
     sessao(r); msg(""); show("vOut",false); $("recCod").textContent=String(r.recuperacao).replace(/(.{4})(?=.)/g,"$1-"); show("vRec",true) }) });
   $("bCopia").addEventListener("click",function(){ var t=$("recCod").textContent; (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){ msg("Código copiado.","o") },function(){ msg("Toque no código para selecionar e copiar.") }) });
