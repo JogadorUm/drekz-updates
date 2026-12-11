@@ -379,7 +379,7 @@ export async function trata(req, env) {
     const buf = await f.arrayBuffer();
     if (buf.byteLength > 600000) return ERR("Legenda grande demais.");
     const vtt = srt2vtt(decodificaTexto(buf));
-    await env.DREKZ_SYNC.put(ck, vtt, { expirationTtl: 2592000 });
+    await env.DREKZ_SYNC.put(ck, vtt, { expirationTtl: 31536000 });
     return R({ ok: true, vtt });
   }
   if (rota === "/avatar") {

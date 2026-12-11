@@ -671,6 +671,35 @@
     draw();
     abrePn(p, true);
   }
+  var LEGK = "drekz2_leg";
+  var legChave = () => S && S.it ? "v:" + S.it.id + ":" + (S.s || 0) + ":" + (S.e || 0) : "";
+  function legLe() {
+    try {
+      return JSON.parse(localStorage.getItem(LEGK) || "{}");
+    } catch (e) {
+      return {};
+    }
+  }
+  function legGrava(x) {
+    try {
+      const o = legLe(), k = legChave();
+      delete o[k];
+      o[k] = { id: x.id, l: x.l };
+      const ks = Object.keys(o);
+      ks.slice(0, Math.max(0, ks.length - 80)).forEach((z) => delete o[z]);
+      localStorage.setItem(LEGK, JSON.stringify(o));
+    } catch (e) {
+    }
+  }
+  async function legAuto() {
+    const g = legLe()[legChave()], tk = conta().token, my = S && S.tok;
+    if (!g || !tk || !S || S.kind !== "vod") return;
+    try {
+      const d = await api("/legenda/baixar", { token: tk, id: g.id });
+      if (S && S.tok === my) pl.addSub(d.vtt, "Online (" + (g.l || "pt") + ")");
+    } catch (e) {
+    }
+  }
   async function legendasOnline() {
     if (!S || S.kind !== "vod") return;
     const tk = conta().token;
@@ -690,7 +719,10 @@
       toast("Baixando legenda...");
       try {
         const d = await api("/legenda/baixar", { token: tk, id: x.id });
-        if (pl.addSub(d.vtt, "Online (" + (x.l || "pt") + ")")) toast("Legenda ligada.");
+        if (pl.addSub(d.vtt, "Online (" + (x.l || "pt") + ")")) {
+          legGrava(x);
+          toast("Legenda ligada. Vou lembrar dela neste t\u00edtulo.");
+        }
         else toast("Este aparelho ainda n\u00e3o aceita legenda online.");
       } catch (e) {
         toast(e.message || "N\u00e3o consegui baixar a legenda.");
@@ -1168,6 +1200,7 @@
         $("#pl").classList.remove("buf");
         if (spd !== 1) pl.speed(spd);
         aplicaSub();
+        legAuto();
         osd(true);
         return;
       } catch (e) {
