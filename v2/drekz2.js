@@ -1876,6 +1876,17 @@
         return [];
       }
     }
+    addSub(vtt, label) {
+      try {
+        const E = plat.exo;
+        if (E && typeof E.exoAddSub === "function") {
+          E.exoAddSub(vtt, label);
+          return true;
+        }
+      } catch (e) {
+      }
+      return false;
+    }
     sel(g, i) {
       try {
         plat.exo.exoSelect(g, i);
@@ -2018,6 +2029,27 @@
       }
       return o;
     }
+    addSub(vtt, label) {
+      try {
+        const v = this.v;
+        v.querySelectorAll("track[data-drekz]").forEach((t) => t.remove());
+        const t = document.createElement("track");
+        t.kind = "subtitles";
+        t.label = label;
+        t.srclang = "pt";
+        t.src = URL.createObjectURL(new Blob([vtt], { type: "text/vtt" }));
+        t.setAttribute("data-drekz", "1");
+        v.append(t);
+        const mostra = () => [...v.textTracks].forEach((x) => {
+          x.mode = x.label === label ? "showing" : "disabled";
+        });
+        t.addEventListener("load", mostra);
+        setTimeout(mostra, 300);
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
     sel(g, i) {
       try {
         [...this.v.textTracks].forEach((t, k) => {
@@ -2143,6 +2175,9 @@
     sel(g, i) {
       this.act && this.act.sel && this.act.sel(g, i);
     }
+    addSub(vtt, label) {
+      return !!(this.act && this.act.addSub && this.act.addSub(vtt, label));
+    }
     subStyle(a, b) {
       this.act && this.act.subStyle && this.act.subStyle(a, b);
     }
@@ -2154,7 +2189,7 @@
   };
 
   // src/upd.js
-  var VER = "2.2.83";
+  var VER = "2.2.84";
   var D = () => window.__DREKZ || null;
   var nova = null;
   var mostrando = false;
@@ -3353,6 +3388,32 @@
     draw();
     abrePn(p, true);
   }
+  async function legendasOnline() {
+    if (!S || S.kind !== "vod") return;
+    const tk = conta().token;
+    if (!tk) return toast("Entre na conta para buscar legendas online.");
+    const tmdb = S.it && S.it.tmdb;
+    if (!tmdb) return toast("N\u00e3o consegui identificar este t\u00edtulo para buscar legenda.");
+    if (S.serie && !(S.s && S.e)) return toast("Aguarde o epis\u00f3dio carregar.");
+    toast("Buscando legendas...");
+    let r;
+    try {
+      r = await api("/legenda/buscar", { token: tk, tmdb, serie: !!S.serie, s: S.s, e: S.e });
+    } catch (e) {
+      return toast(e.message || "N\u00e3o consegui buscar legendas.");
+    }
+    if (!r.itens || !r.itens.length) return toast("Nenhuma legenda em portugu\u00eas encontrada.");
+    modal("Legendas online", r.itens.map((x) => ({ t: (x.l === "pt-PT" ? "Portugu\u00eas (PT) \xb7 " : "Portugu\u00eas (BR) \xb7 ") + (x.n || "legenda"), fn: async () => {
+      toast("Baixando legenda...");
+      try {
+        const d = await api("/legenda/baixar", { token: tk, id: x.id });
+        if (pl.addSub(d.vtt, "Online (" + (x.l || "pt") + ")")) toast("Legenda ligada.");
+        else toast("Este aparelho ainda n\u00e3o aceita legenda online.");
+      } catch (e) {
+        toast(e.message || "N\u00e3o consegui baixar a legenda.");
+      }
+    } })));
+  }
   function audPanel() {
     const p = h("div", { class: "pnl aud" });
     let tam = false;
@@ -3381,6 +3442,10 @@
           setTimeout(draw, 250);
         })));
       } else cl.append(h("div", { class: "vz" }, "Este v\xEDdeo n\xE3o traz legendas."));
+      if (S && S.kind === "vod") cl.append(h("div", { class: "tam" }, h("u", { class: "f", onclick: () => {
+        fechaPn();
+        legendasOnline();
+      } }, "Buscar legenda online \u203A")));
       const sz = [["Pequena", 0.75], ["M\xE9dia", 1], ["Grande", 1.4]], bg = [["Sem fundo", 0], ["Transl\xFAcido", 1], ["S\xF3lido", 2]];
       const ex = h("span", { class: "ex", style: "font-size:" + 0.875 * c.sz + "em;background:" + ["transparent", "#000000b3", "#000"][c.bg] }, "Exemplo de legenda");
       const tm = h("div", { class: "tam" }, ex, h("u", { class: "f", onclick: () => {

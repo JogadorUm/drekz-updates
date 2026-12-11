@@ -247,6 +247,17 @@
         return [];
       }
     }
+    addSub(vtt, label) {
+      try {
+        const E = plat.exo;
+        if (E && typeof E.exoAddSub === "function") {
+          E.exoAddSub(vtt, label);
+          return true;
+        }
+      } catch (e) {
+      }
+      return false;
+    }
     sel(g, i) {
       try {
         plat.exo.exoSelect(g, i);
@@ -389,6 +400,27 @@
       }
       return o;
     }
+    addSub(vtt, label) {
+      try {
+        const v = this.v;
+        v.querySelectorAll("track[data-drekz]").forEach((t) => t.remove());
+        const t = document.createElement("track");
+        t.kind = "subtitles";
+        t.label = label;
+        t.srclang = "pt";
+        t.src = URL.createObjectURL(new Blob([vtt], { type: "text/vtt" }));
+        t.setAttribute("data-drekz", "1");
+        v.append(t);
+        const mostra = () => [...v.textTracks].forEach((x) => {
+          x.mode = x.label === label ? "showing" : "disabled";
+        });
+        t.addEventListener("load", mostra);
+        setTimeout(mostra, 300);
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
     sel(g, i) {
       try {
         [...this.v.textTracks].forEach((t, k) => {
@@ -513,6 +545,9 @@
     }
     sel(g, i) {
       this.act && this.act.sel && this.act.sel(g, i);
+    }
+    addSub(vtt, label) {
+      return !!(this.act && this.act.addSub && this.act.addSub(vtt, label));
     }
     subStyle(a, b) {
       this.act && this.act.subStyle && this.act.subStyle(a, b);
