@@ -137,6 +137,7 @@ details summary{cursor:pointer;color:var(--mu);padding:8px 0}
   function desenha(){
     var logado=!!st.token;
     show("vOut",!logado); show("vIn",logado); show("vVinc",logado); show("vMais",logado);
+    if(logado&&cod&&!auto){ auto=true; setTimeout(vincula,300) }
     if(logado){ $("quem").textContent=st.u;
       api("/eu",{token:st.token}).then(function(r){ $("emailInfo").textContent=r.email?("E-mail de recuperação: "+r.email):"Sem e-mail de recuperação cadastrado." },
         function(e){ if(e.st===401){ salva({}); msg("Sua sessão expirou. Entre de novo.","e"); desenha() } }) }
@@ -167,12 +168,14 @@ details summary{cursor:pointer;color:var(--mu);padding:8px 0}
   $("bRecOk").addEventListener("click",function(){ show("vRec",false); desenha() });
   envia($("fRec"),function(){ return api("/recuperar",{u:$("ru").value.trim(),p:$("rr").value,n:$("rn").value}).then(function(r){ sessao(r); msg("Senha alterada. Você está conectado.","o"); desenha() }) });
 
-  $("bVinc").addEventListener("click",function(){
+  var auto=false;
+  function vincula(){
     var c=$("vc").value.replace(/\D/g,""); if(c.length!==6){ msg("Digite os 6 números que aparecem na TV.","e"); return }
     msg("Vinculando..."); $("bVinc").disabled=true;
     api("/vinc/ok",{token:st.token,c:c}).then(function(){ msg("Pronto! A TV entra na sua conta em alguns segundos. Pode voltar para ela.","o"); $("vc").value="" },
       function(e){ if(e.st===401){ salva({}); desenha() } msg(e.message,"e") }).then(function(){ $("bVinc").disabled=false });
-  });
+  }
+  $("bVinc").addEventListener("click",vincula);
   envia($("fSenha"),function(){ return api("/senha",{token:st.token,p:$("sa").value,n:$("sn").value}).then(function(r){ sessao({u:st.u,token:r.token}); $("sa").value=$("sn").value=""; msg("Senha alterada. Os outros aparelhos precisarão entrar de novo.","o") }) });
   envia($("fEmail"),function(){ return api("/email",{token:st.token,e:$("ee").value.trim(),p:$("ez").value}).then(function(r){ $("ez").value=""; msg(r.email?"E-mail salvo.":"E-mail removido.","o"); desenha() }) });
   $("bTodos").addEventListener("click",function(){ api("/sair-todos",{token:st.token}).then(function(){ salva({}); msg("Todos os aparelhos foram desconectados.","o"); desenha() },function(e){ msg(e.message,"e") }) });
@@ -185,7 +188,7 @@ details summary{cursor:pointer;color:var(--mu);padding:8px 0}
     else $("pContato").textContent="Perdeu o código também? Fale com o suporte do Drekz pelo e-mail que você cadastrou.";
     if(!cfg.sync){ var a=$("aviso"); a.textContent="O serviço de contas ainda não foi ativado."; a.classList.remove("hide") }
   }).catch(function(){ var a=$("aviso"); a.textContent="Não foi possível carregar a configuração. Verifique sua conexão."; a.classList.remove("hide") }).then(desenha);
-  if(cod && !st.token) msg("Entre ou crie sua conta para vincular a TV.");
+  if(cod && !st.token) msg("Entre ou crie sua conta: a TV será vinculada automaticamente logo depois.");
 })();
 </script>
 </body>
