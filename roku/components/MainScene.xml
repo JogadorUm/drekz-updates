@@ -44,6 +44,7 @@
       <FloatFieldInterpolator id="intA" fieldToInterp="introLogo.opacity" key="[0.0,0.3,0.75,1.0]" keyValue="[0.0,1.0,1.0,0.0]" />
       <FloatFieldInterpolator id="intB" fieldToInterp="introFundo.opacity" key="[0.0,0.75,1.0]" keyValue="[1.0,1.0,0.0]" />
     </Animation>
+    <Timer id="tIntro" duration="2.8" repeat="false" />
     <Timer id="tFaixa" duration="4" repeat="false" />
     <FetchTask id="busca" />
   </children>

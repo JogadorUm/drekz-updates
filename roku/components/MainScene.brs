@@ -37,7 +37,8 @@ sub init()
 
     m.intro = m.top.findNode("intro")
     m.anim = m.top.findNode("animIntro")
-    m.anim.observeField("state", "aoFimIntro")
+    m.top.findNode("tIntro").observeField("fire", "aoFimIntro")
+    m.top.findNode("tIntro").control = "start"
     m.anim.control = "start"
 
     m.msg.text = "Carregando canais..."
@@ -45,6 +46,7 @@ sub init()
     b.url = "https://canais-saimo.pages.dev/"
     b.observeField("canais", "aoCarregar")
     b.observeField("erro", "aoErro")
+    b.observeField("status", "aoStatus")
     b.control = "RUN"
 end sub
 
@@ -95,7 +97,11 @@ sub montaPills()
 end sub
 
 sub aoFimIntro()
-    if m.anim.state = "stopped" then m.intro.visible = false
+    m.intro.visible = false
+end sub
+
+sub aoStatus()
+    if m.todos.Count() = 0 then m.msg.text = m.top.findNode("busca").status
 end sub
 
 sub aoErro()

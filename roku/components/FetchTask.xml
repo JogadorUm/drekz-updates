@@ -5,6 +5,7 @@
     <field id="texto" type="string" />
     <field id="canais" type="node" />
     <field id="erro" type="string" />
+    <field id="status" type="string" />
   </interface>
   <script type="text/brightscript" uri="pkg:/components/FetchTask.brs" />
 </component>

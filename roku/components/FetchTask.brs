@@ -6,6 +6,7 @@ sub executar()
     txt = ""
     cod = 0
     for tentativa = 1 to 3
+        m.top.status = "Baixando a lista de canais (tentativa " + tentativa.ToStr() + " de 3)..."
         r = CreateObject("roUrlTransfer")
         porta = CreateObject("roMessagePort")
         r.SetMessagePort(porta)
@@ -17,7 +18,7 @@ sub executar()
         r.EnableEncodings(true)
         r.RetainBodyOnError(true)
         if r.AsyncGetToString() then
-            ev = wait(25000, porta)
+            ev = wait(15000, porta)
             if type(ev) = "roUrlEvent" then
                 cod = ev.GetResponseCode()
                 if cod = 200 then txt = ev.GetString()
@@ -27,12 +28,14 @@ sub executar()
             end if
         end if
         if txt <> invalid and txt <> "" then exit for
+        m.top.status = "Falhou (código " + cod.ToStr() + "), tentando de novo..."
         sleep(1200)
     end for
     if txt = invalid or txt = "" then
         m.top.erro = "Não consegui baixar a lista de canais (código " + cod.ToStr() + ")."
         return
     end if
+    m.top.status = "Montando a lista..."
     m.top.canais = parseCanais(txt)
 end sub
 
