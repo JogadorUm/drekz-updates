@@ -2,49 +2,35 @@
 <component name="MainScene" extends="Scene">
   <children>
     <Rectangle id="fundo" width="1920" height="1080" color="0x0b0e16FF" />
-    <Label id="titulo" translation="[166,40]" width="400" height="70" vertAlign="center" text="Ao vivo" color="0xFFFFFFFF" />
-    <Label id="contagem" translation="[366,58]" width="400" height="44" vertAlign="center" color="0x9aa3b5FF" />
-    <Group id="pills" translation="[166,116]" />
-    <MarkupList id="lista" translation="[166,190]" itemComponentName="ChItem" itemSize="[940,92]" itemSpacing="[0,10]" numRows="8" drawFocusFeedback="false" vertFocusAnimationStyle="floatingFocus" />
     <Rectangle id="trilho" width="110" height="1080" color="0x111729FF" />
-    <Label id="marca" translation="[0,138]" width="110" height="40" horizAlign="center" text="DREKZ" color="0x8d73ffFF" />
+    <Label id="marca" translation="[0,60]" width="110" height="40" horizAlign="center" text="DREKZ" color="0x8d73ffFF" />
     <Rectangle id="barra" translation="[0,320]" width="6" height="56" color="0x2ee6a6FF" />
-    <Poster id="tvFundo" uri="pkg:/images/rr.9.png" translation="[12,297]" width="86" height="86" blendColor="0x1c2540FF" />
+    <Rectangle id="tvFundo" translation="[12,297]" width="86" height="86" color="0x1c2540FF" />
     <Label id="tvTxt" translation="[12,297]" width="86" height="86" horizAlign="center" vertAlign="center" text="TV" color="0xFFFFFFFF" />
-    <Poster id="avFundo" uri="pkg:/images/pill.9.png" translation="[32,42]" width="46" height="46" blendColor="0x8d73ffFF" />
-    <Label id="avTxt" translation="[32,42]" width="46" height="46" horizAlign="center" vertAlign="center" text="D" color="0xFFFFFFFF" />
-    <Poster id="painel" uri="pkg:/images/rr.9.png" translation="[1144,40]" width="720" height="820" blendColor="0x141a29FF" />
-    <Poster id="pSig" uri="pkg:/images/rr.9.png" translation="[1184,138]" width="96" height="96" blendColor="0x2a3350FF" />
-    <Label id="pSigla" translation="[1184,138]" width="96" height="96" horizAlign="center" vertAlign="center" color="0xFFFFFFFF" />
-    <Poster id="pLogo" translation="[1194,148]" width="76" height="76" loadDisplayMode="scaleToFit" />
-    <Poster id="chipFundo" uri="pkg:/images/pill.9.png" translation="[1184,78]" width="132" height="34" blendColor="0xff6b78FF" />
+    <Label id="titulo" translation="[166,40]" width="300" height="70" vertAlign="center" text="Ao vivo" color="0xFFFFFFFF" />
+    <Label id="contagem" translation="[380,40]" width="400" height="70" vertAlign="center" color="0x9aa3b5FF" />
+    <Label id="filtro" translation="[166,116]" width="940" height="50" vertAlign="center" color="0xc3cadbFF" />
+    <MarkupList id="lista" translation="[166,190]" itemComponentName="ChItem" itemSize="[940,92]" itemSpacing="[0,10]" numRows="8" drawFocusFeedback="false" />
+    <Rectangle id="painel" translation="[1144,40]" width="720" height="820" color="0x141a29FF" />
+    <Rectangle id="chip" translation="[1184,78]" width="132" height="34" color="0xff6b78FF" />
     <Label id="chipTxt" translation="[1184,78]" width="132" height="34" horizAlign="center" vertAlign="center" text="AO VIVO" color="0x2b0a0eFF" />
     <Label id="pCat" translation="[1332,78]" width="500" height="34" vertAlign="center" color="0xc3cadbFF" />
+    <Rectangle id="pSig" translation="[1184,138]" width="96" height="96" color="0x2a3350FF" />
+    <Label id="pSigla" translation="[1184,138]" width="96" height="96" horizAlign="center" vertAlign="center" color="0xFFFFFFFF" />
     <Label id="pNome" translation="[1304,138]" width="520" height="96" vertAlign="center" color="0xFFFFFFFF" />
     <Label id="pDesc" translation="[1184,266]" width="640" height="44" color="0xc3cadbFF" text="Pressione OK para assistir" />
-    <Poster id="btnFundo" uri="pkg:/images/pill.9.png" translation="[1184,760]" width="190" height="64" blendColor="0x8d73ffFF" />
-    <Label id="btnTxt" translation="[1184,760]" width="190" height="64" horizAlign="center" vertAlign="center" text="OK  Assistir" color="0xFFFFFFFF" />
+    <Rectangle id="btn" translation="[1184,760]" width="230" height="64" color="0x8d73ffFF" />
+    <Label id="btnTxt" translation="[1184,760]" width="230" height="64" horizAlign="center" vertAlign="center" text="OK  Assistir" color="0xFFFFFFFF" />
     <Label id="msg" translation="[166,1020]" width="1700" height="44" color="0x9aa3b5FF" />
     <Video id="video" width="1920" height="1080" visible="false" enableUI="false" />
     <Rectangle id="faixa" translation="[60,860]" width="1200" height="150" color="0x0e121fEE" visible="false">
-      <Rectangle id="fSig" translation="[28,28]" width="94" height="94" color="0x2a3350FF">
-        <Label id="fSigla" width="94" height="94" horizAlign="center" vertAlign="center" color="0xFFFFFFFF" />
-      </Rectangle>
-      <Rectangle id="fChip" translation="[150,32]" width="150" height="38" color="0xff4d5eFF">
-        <Label id="fChipTxt" width="150" height="38" horizAlign="center" vertAlign="center" text="AO VIVO" color="0xFFFFFFFF" />
-      </Rectangle>
-      <Label id="fNome" translation="[320,28]" width="860" height="48" color="0xFFFFFFFF" />
-      <Label id="fCat" translation="[150,84]" width="1000" height="40" color="0xc3cadbFF" />
+      <Label id="fNome" translation="[30,24]" width="1140" height="48" color="0xFFFFFFFF" />
+      <Label id="fCat" translation="[30,84]" width="1140" height="40" color="0xc3cadbFF" />
     </Rectangle>
-    <Group id="intro" visible="true">
-      <Rectangle id="introFundo" width="1920" height="1080" color="0x0b0e16FF" />
-      <Poster id="introLogo" uri="pkg:/images/splash.jpg" width="1920" height="1080" opacity="0" />
-    </Group>
-    <Animation id="animIntro" duration="2.6" repeat="false" easeFunction="linear">
-      <FloatFieldInterpolator id="intA" fieldToInterp="introLogo.opacity" key="[0.0,0.3,0.75,1.0]" keyValue="[0.0,1.0,1.0,0.0]" />
-      <FloatFieldInterpolator id="intB" fieldToInterp="introFundo.opacity" key="[0.0,0.75,1.0]" keyValue="[1.0,1.0,0.0]" />
-    </Animation>
-    <Timer id="tIntro" duration="2.8" repeat="false" />
+    <Rectangle id="intro" width="1920" height="1080" color="0x0b0e16FF" visible="true">
+      <Poster id="introLogo" uri="pkg:/images/splash.jpg" width="1920" height="1080" />
+    </Rectangle>
+    <Timer id="tIntro" duration="2" repeat="false" />
     <Timer id="tFaixa" duration="4" repeat="false" />
     <FetchTask id="busca" />
   </children>

@@ -2,40 +2,39 @@ sub init()
     m.top.functionName = "executar"
 end sub
 
+function baixa(url as string) as string
+    r = CreateObject("roUrlTransfer")
+    r.SetUrl(url)
+    r.SetCertificatesFile("common:/certs/ca-bundle.crt")
+    r.InitClientCertificates()
+    r.AddHeader("User-Agent", "Mozilla/5.0 (Roku) DrekzTV")
+    r.EnableEncodings(true)
+    t = r.GetToString()
+    if t = invalid then return ""
+    return t
+end function
+
 sub executar()
+    urls = [
+        "https://canais-saimo.pages.dev/",
+        "https://jogadorum.github.io/drekz-updates/v2/extras.txt"
+    ]
     txt = ""
-    cod = 0
-    for tentativa = 1 to 3
-        m.top.status = "Baixando a lista de canais (tentativa " + tentativa.ToStr() + " de 3)..."
-        r = CreateObject("roUrlTransfer")
-        porta = CreateObject("roMessagePort")
-        r.SetMessagePort(porta)
-        r.SetUrl(m.top.url)
-        r.SetCertificatesFile("common:/certs/ca-bundle.crt")
-        r.InitClientCertificates()
-        r.AddHeader("User-Agent", "Mozilla/5.0 (Roku) DrekzTV/2.2.89")
-        r.AddHeader("Accept", "*/*")
-        r.EnableEncodings(true)
-        r.RetainBodyOnError(true)
-        if r.AsyncGetToString() then
-            ev = wait(15000, porta)
-            if type(ev) = "roUrlEvent" then
-                cod = ev.GetResponseCode()
-                if cod = 200 then txt = ev.GetString()
-            else
-                r.AsyncCancel()
-                cod = -1
-            end if
+    for each u in urls
+        m.top.status = "Baixando canais..."
+        txt = baixa(u)
+        if txt = "" then
+            sleep(800)
+            txt = baixa(u)
         end if
-        if txt <> invalid and txt <> "" then exit for
-        m.top.status = "Falhou (código " + cod.ToStr() + "), tentando de novo..."
-        sleep(1200)
+        if txt <> "" and Instr(1, txt, "canal:") > 0 then exit for
+        txt = ""
+        m.top.status = "Servidor nao respondeu, tentando outro..."
     end for
-    if txt = invalid or txt = "" then
-        m.top.erro = "Não consegui baixar a lista de canais (código " + cod.ToStr() + ")."
+    if txt = "" then
+        m.top.erro = "Nao consegui baixar a lista de canais. Verifique a internet do Roku e abra de novo."
         return
     end if
-    m.top.status = "Montando a lista..."
     m.top.canais = parseCanais(txt)
 end sub
 

@@ -1,22 +1,21 @@
 sub init()
     m.fundo = m.top.findNode("fundo")
+    m.borda = m.top.findNode("borda")
     m.nome = m.top.findNode("nome")
     m.num = m.top.findNode("num")
     m.sig = m.top.findNode("sig")
     m.sigla = m.top.findNode("sigla")
-    f = CreateObject("roSGNode", "Font")
-    f.uri = "font:SystemFontFile"
-    f.size = 34
-    m.nome.font = f
-    f2 = CreateObject("roSGNode", "Font")
-    f2.uri = "font:BoldSystemFontFile"
-    f2.size = 26
-    m.sigla.font = f2
-    f3 = CreateObject("roSGNode", "Font")
-    f3.uri = "font:BoldSystemFontFile"
-    f3.size = 30
-    m.num.font = f3
+    m.nome.font = mkFonte("font:SystemFontFile", 32)
+    m.sigla.font = mkFonte("font:BoldSystemFontFile", 24)
+    m.num.font = mkFonte("font:BoldSystemFontFile", 28)
 end sub
+
+function mkFonte(uri as string, tam as integer) as object
+    f = CreateObject("roSGNode", "Font")
+    f.uri = uri
+    f.size = tam
+    return f
+end function
 
 sub mostra()
     c = m.top.itemContent
@@ -24,17 +23,16 @@ sub mostra()
     m.nome.text = c.title
     m.num.text = c.shortDescriptionLine1
     m.sigla.text = siglaDe(c.title)
-    m.sig.blendColor = corDe(c.title)
-    m.top.findNode("logo").uri = c.HDPosterUrl
+    m.sig.color = corDe(c.title)
 end sub
 
 sub foco()
     if m.top.itemHasFocus then
-        m.fundo.blendColor = "0x1a2342FF"
-        m.top.findNode("borda").visible = true
+        m.fundo.color = "0x1a2342FF"
+        m.borda.visible = true
     else
-        m.fundo.blendColor = "0x141a29FF"
-        m.top.findNode("borda").visible = false
+        m.fundo.color = "0x141a29FF"
+        m.borda.visible = false
     end if
 end sub
 
