@@ -3,15 +3,34 @@ sub init()
 end sub
 
 sub executar()
-    r = CreateObject("roUrlTransfer")
-    r.SetUrl(m.top.url)
-    r.SetCertificatesFile("common:/certs/ca-bundle.crt")
-    r.InitClientCertificates()
-    r.AddHeader("User-Agent", "DrekzTV-Roku/2.2.45")
-    r.EnableFreshConnection(true)
-    txt = r.GetToString()
+    txt = ""
+    cod = 0
+    for tentativa = 1 to 3
+        r = CreateObject("roUrlTransfer")
+        porta = CreateObject("roMessagePort")
+        r.SetMessagePort(porta)
+        r.SetUrl(m.top.url)
+        r.SetCertificatesFile("common:/certs/ca-bundle.crt")
+        r.InitClientCertificates()
+        r.AddHeader("User-Agent", "Mozilla/5.0 (Roku) DrekzTV/2.2.89")
+        r.AddHeader("Accept", "*/*")
+        r.EnableEncodings(true)
+        r.RetainBodyOnError(true)
+        if r.AsyncGetToString() then
+            ev = wait(25000, porta)
+            if type(ev) = "roUrlEvent" then
+                cod = ev.GetResponseCode()
+                if cod = 200 then txt = ev.GetString()
+            else
+                r.AsyncCancel()
+                cod = -1
+            end if
+        end if
+        if txt <> invalid and txt <> "" then exit for
+        sleep(1200)
+    end for
     if txt = invalid or txt = "" then
-        m.top.erro = "Não consegui baixar a lista de canais."
+        m.top.erro = "Não consegui baixar a lista de canais (código " + cod.ToStr() + ")."
         return
     end if
     m.top.canais = parseCanais(txt)
