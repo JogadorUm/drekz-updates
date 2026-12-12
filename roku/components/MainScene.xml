@@ -2,25 +2,29 @@
 <component name="MainScene" extends="Scene">
   <children>
     <Rectangle id="fundo" width="1920" height="1080" color="0x0b0e16FF" />
-    <Rectangle id="topo" width="1920" height="150" color="0x0f1422FF" />
-    <Label id="marca" translation="[80,42]" width="300" height="50" text="DREKZ TV" color="0x8d73ffFF" />
-    <Label id="titulo" translation="[80,92]" width="500" height="50" text="Ao vivo" color="0xeef1f6FF" />
-    <Label id="filtro" translation="[640,56]" width="800" height="60" horizAlign="center" vertAlign="center" color="0xFFFFFFFF" />
-    <Label id="contagem" translation="[1440,56]" width="400" height="60" horizAlign="right" vertAlign="center" color="0x9aa3b5FF" />
-    <MarkupList id="lista" translation="[80,190]" itemComponentName="ChItem" itemSize="[1000,96]" itemSpacing="[0,10]" numRows="7" drawFocusFeedback="false" vertFocusAnimationStyle="floatingFocus" />
-    <Rectangle id="painel" translation="[1160,190]" width="680" height="750" color="0x141a29FF">
-      <Rectangle id="pSig" translation="[40,40]" width="200" height="200" color="0x2a3350FF">
-        <Label id="pSigla" width="200" height="200" horizAlign="center" vertAlign="center" color="0xFFFFFFFF" />
-        <Poster id="pLogo" width="200" height="200" loadDisplayMode="scaleToFit" />
-      </Rectangle>
-      <Rectangle id="chip" translation="[270,48]" width="170" height="44" color="0xff4d5eFF">
-        <Label id="chipTxt" width="170" height="44" horizAlign="center" vertAlign="center" text="AO VIVO" color="0xFFFFFFFF" />
-      </Rectangle>
-      <Label id="pNome" translation="[270,110]" width="380" height="130" vertAlign="top" wrap="true" color="0xFFFFFFFF" />
-      <Label id="pCat" translation="[40,280]" width="600" height="44" color="0x9aa3b5FF" />
-      <Label id="pDica" translation="[40,610]" width="600" height="100" wrap="true" color="0x7c869cFF" text="OK para assistir  ·  Esquerda/Direita muda a categoria" />
-    </Rectangle>
-    <Label id="msg" translation="[80,990]" width="1760" height="50" color="0x9aa3b5FF" />
+    <Label id="titulo" translation="[166,40]" width="400" height="70" vertAlign="center" text="Ao vivo" color="0xFFFFFFFF" />
+    <Label id="contagem" translation="[366,58]" width="400" height="44" vertAlign="center" color="0x9aa3b5FF" />
+    <Group id="pills" translation="[166,116]" />
+    <MarkupList id="lista" translation="[166,190]" itemComponentName="ChItem" itemSize="[940,92]" itemSpacing="[0,10]" numRows="8" drawFocusFeedback="false" vertFocusAnimationStyle="floatingFocus" />
+    <Rectangle id="trilho" width="110" height="1080" color="0x111729FF" />
+    <Label id="marca" translation="[0,138]" width="110" height="40" horizAlign="center" text="DREKZ" color="0x8d73ffFF" />
+    <Rectangle id="barra" translation="[0,320]" width="6" height="56" color="0x2ee6a6FF" />
+    <Poster id="tvFundo" uri="pkg:/images/rr.9.png" translation="[12,297]" width="86" height="86" blendColor="0x1c2540FF" />
+    <Label id="tvTxt" translation="[12,297]" width="86" height="86" horizAlign="center" vertAlign="center" text="TV" color="0xFFFFFFFF" />
+    <Poster id="avFundo" uri="pkg:/images/pill.9.png" translation="[32,42]" width="46" height="46" blendColor="0x8d73ffFF" />
+    <Label id="avTxt" translation="[32,42]" width="46" height="46" horizAlign="center" vertAlign="center" text="D" color="0xFFFFFFFF" />
+    <Poster id="painel" uri="pkg:/images/rr.9.png" translation="[1144,40]" width="720" height="820" blendColor="0x141a29FF" />
+    <Poster id="pSig" uri="pkg:/images/rr.9.png" translation="[1184,138]" width="96" height="96" blendColor="0x2a3350FF" />
+    <Label id="pSigla" translation="[1184,138]" width="96" height="96" horizAlign="center" vertAlign="center" color="0xFFFFFFFF" />
+    <Poster id="pLogo" translation="[1194,148]" width="76" height="76" loadDisplayMode="scaleToFit" />
+    <Poster id="chipFundo" uri="pkg:/images/pill.9.png" translation="[1184,78]" width="132" height="34" blendColor="0xff6b78FF" />
+    <Label id="chipTxt" translation="[1184,78]" width="132" height="34" horizAlign="center" vertAlign="center" text="AO VIVO" color="0x2b0a0eFF" />
+    <Label id="pCat" translation="[1332,78]" width="500" height="34" vertAlign="center" color="0xc3cadbFF" />
+    <Label id="pNome" translation="[1304,138]" width="520" height="96" vertAlign="center" color="0xFFFFFFFF" />
+    <Label id="pDesc" translation="[1184,266]" width="640" height="44" color="0xc3cadbFF" text="Pressione OK para assistir" />
+    <Poster id="btnFundo" uri="pkg:/images/pill.9.png" translation="[1184,760]" width="190" height="64" blendColor="0x8d73ffFF" />
+    <Label id="btnTxt" translation="[1184,760]" width="190" height="64" horizAlign="center" vertAlign="center" text="OK  Assistir" color="0xFFFFFFFF" />
+    <Label id="msg" translation="[166,1020]" width="1700" height="44" color="0x9aa3b5FF" />
     <Video id="video" width="1920" height="1080" visible="false" enableUI="false" />
     <Rectangle id="faixa" translation="[60,860]" width="1200" height="150" color="0x0e121fEE" visible="false">
       <Rectangle id="fSig" translation="[28,28]" width="94" height="94" color="0x2a3350FF">

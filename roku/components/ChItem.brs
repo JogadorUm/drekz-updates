@@ -24,15 +24,17 @@ sub mostra()
     m.nome.text = c.title
     m.num.text = c.shortDescriptionLine1
     m.sigla.text = siglaDe(c.title)
-    m.sig.color = corDe(c.title)
+    m.sig.blendColor = corDe(c.title)
     m.top.findNode("logo").uri = c.HDPosterUrl
 end sub
 
 sub foco()
     if m.top.itemHasFocus then
-        m.fundo.color = "0x1c2540FF"
+        m.fundo.blendColor = "0x1a2342FF"
+        m.top.findNode("borda").visible = true
     else
-        m.fundo.color = "0x141a29FF"
+        m.fundo.blendColor = "0x141a29FF"
+        m.top.findNode("borda").visible = false
     end if
 end sub
 

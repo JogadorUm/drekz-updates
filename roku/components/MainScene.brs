@@ -14,7 +14,11 @@ sub init()
     fonte(m.top.findNode("marca"), "BoldSystemFontFile", 34)
     fonte(m.top.findNode("titulo"), "BoldSystemFontFile", 56)
     fonte(m.top.findNode("contagem"), "SystemFontFile", 28)
-    fonte(m.top.findNode("filtro"), "BoldSystemFontFile", 28)
+    fonte(m.top.findNode("marca"), "BoldSystemFontFile", 26)
+    fonte(m.top.findNode("tvTxt"), "BoldSystemFontFile", 26)
+    fonte(m.top.findNode("avTxt"), "BoldSystemFontFile", 24)
+    fonte(m.top.findNode("pDesc"), "SystemFontFile", 28)
+    fonte(m.top.findNode("btnTxt"), "BoldSystemFontFile", 28)
     fonte(m.top.findNode("chipTxt"), "BoldSystemFontFile", 24)
     fonte(m.top.findNode("pSigla"), "BoldSystemFontFile", 52)
     fonte(m.top.findNode("pNome"), "BoldSystemFontFile", 46)
@@ -49,6 +53,45 @@ sub fonte(no as object, uri as string, tam as integer)
     f.uri = "font:" + uri
     f.size = tam
     no.font = f
+end sub
+
+sub montaPills()
+    g = m.top.findNode("pills")
+    g.removeChildren(g.getChildren(-1, 0))
+    x = 0
+    ativoX = 0
+    ativoW = 0
+    for i = 0 to m.cats.Count() - 1
+        l = CreateObject("roSGNode", "Label")
+        fonte(l, "SystemFontFile", 26)
+        l.text = m.cats[i]
+        w = l.boundingRect().width + 52
+        p = CreateObject("roSGNode", "Poster")
+        p.uri = "pkg:/images/pill.9.png"
+        p.width = w
+        p.height = 50
+        p.translation = [x, 0]
+        l.width = w
+        l.height = 50
+        l.horizAlign = "center"
+        l.vertAlign = "center"
+        l.translation = [x, 0]
+        if i = m.catIdx then
+            p.blendColor = "0x8d73ffFF"
+            l.color = "0xFFFFFFFF"
+            ativoX = x
+            ativoW = w
+        else
+            p.blendColor = "0x141a29FF"
+            l.color = "0xc3cadbFF"
+        end if
+        g.appendChild(p)
+        g.appendChild(l)
+        x = x + w + 12
+    end for
+    off = 0
+    if ativoX + ativoW > 940 then off = ativoX + ativoW - 940
+    g.translation = [166 - off, 116]
 end sub
 
 sub aoFimIntro()
@@ -98,7 +141,7 @@ sub aplicaFiltro()
     m.lista.content = raiz
     m.lista.jumpToItem = 0
     m.top.findNode("contagem").text = m.filtrados.Count().ToStr() + " canais"
-    m.top.findNode("filtro").text = "<  " + cat + "  >"
+    montaPills()
     if m.filtrados.Count() > 0 then painel(0)
 end sub
 
@@ -106,9 +149,9 @@ sub painel(i as integer)
     if i < 0 or i >= m.filtrados.Count() then return
     c = m.filtrados[i]
     m.top.findNode("pNome").text = c.title
-    m.top.findNode("pCat").text = c.cat
+    m.top.findNode("pCat").text = "Canal " + c.num + " · " + c.cat
     m.top.findNode("pSigla").text = siglaDe(c.title)
-    m.top.findNode("pSig").color = corDe(c.title)
+    m.top.findNode("pSig").blendColor = corDe(c.title)
     m.top.findNode("pLogo").uri = c.logo
 end sub
 
