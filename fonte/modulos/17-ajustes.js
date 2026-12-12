@@ -97,7 +97,7 @@
         window.__ponte ? linha({ ic: "phone", t: "Sempre usar a ponte do celular", s: "Ajuda em canais que a TV n\xE3o abre", sw: { on: !!p().ponteSempre, fn: (v) => X.prefs.set({ ponteSempre: v }) } }) : null
       ),
       sec(
-        "INTERFACE",
+        "APAR\xCANCIA",
         linha({ ic: "anim", t: "Anima\xE7\xF5es", s: "Desligue em celular lento", sw: { on: p().anim !== false, fn: (v) => {
           X.prefs.set({ anim: v });
           document.documentElement.classList.toggle("anim", v);
@@ -106,22 +106,23 @@
       ),
       sec(
         "CONTE\xDADO",
-        linha({ ic: "list", t: "Perfis", s: "Quem est\xE1 assistindo e faixa et\xE1ria", val: perfilNome(), nav: 1, fn: () => X.perfis({ fechavel: true }) }),
-        linha({ ic: "list", t: "Minhas listas (M3U)", val: nl ? nl + (nl === 1 ? " lista" : " listas") : "", nav: 1, fn: () => X.go("listas") }),
+        TV() ? linha({ ic: "list", t: "Perfis", s: "Quem est\xE1 assistindo e faixa et\xE1ria", val: perfilNome(), nav: 1, fn: () => X.perfis({ fechavel: true }) }) : null,
+        TV() ? linha({ ic: "list", t: "Minhas listas (M3U)", val: nl ? nl + (nl === 1 ? " lista" : " listas") : "", nav: 1, fn: () => X.go("listas") }) : null,
         linha({ ic: "ch", t: "Canais extras", s: "Reserva e \u201CMais canais\u201D", sw: { on: p().extras !== false, fn: (v) => {
           X.prefs.set({ extras: v });
           X.D.recarregar && X.D.recarregar();
         } } }),
-        linha({ ic: "trash", t: "Limpar \u201CContinuar assistindo\u201D", fn: () => {
-          localStorage.removeItem("drekz2_prog");
+        TV() ? linha({ ic: "trash", t: "Limpar \u201CContinuar assistindo\u201D", fn: () => {
+          progress.limpa();
           X.toast("Lista limpa");
-        } })
+        } }) : null
       ),
       TV() && !window.__DREKZ ? null : sec(TV() ? "CELULAR" : "CELULAR E TV", ctl),
       sec(
-        "SISTEMA",
+        "SUPORTE",
         upd,
-        linha({ ic: "bug", t: "Relat\xF3rios de erro", s: "Sem dados pessoais", sw: { on: X.trk.ligado(), fn: (v) => {
+        linha({ ic: "bug", t: "Copiar relat\xF3rio de erros", s: "Cole numa conversa para me mandar", fn: () => X.toast(copiaTexto(relatorioErros()) ? "Relat\xF3rio copiado." : "N\xE3o consegui copiar neste aparelho.") }),
+        linha({ ic: "bug", t: "Enviar relat\xF3rios autom\xE1ticos", s: "Sem dados pessoais", sw: { on: X.trk.ligado(), fn: (v) => {
           X.trk.set(v);
           if (v) X.envia();
         } } })
@@ -205,16 +206,6 @@
     const sobre = cartao(
       h("div", { class: "as-row" }, h("div", { class: "as-tx" }, h("b", null, "Drekz TV"), h("small", null, TV() ? X.VERSAO : "Pre-Alpha " + vApp + " \xB7 n\xFAcleo " + X.VERSAO.replace(/^Pre-Alpha /, "")))),
       h("div", { class: "as-row" }, h("div", { class: "as-tx" }, h("b", null, "Plataforma"), h("small", null, TV() ? window.tizen ? "Samsung (Tizen)" : window.Native ? "Android TV" : "Navegador" : "Android"))),
-      linha({ ic: "info", t: "Relat\u00f3rio de erros", s: "Copiar para me mandar quando algo der errado", fn: () => modal("Relat\u00f3rio de erros", [
-        { t: "Copiar relat\u00f3rio", s: "Cole numa conversa para enviar", fn: () => toast(copiaTexto(relatorioErros()) ? "Relat\u00f3rio copiado." : "N\u00e3o consegui copiar neste aparelho.") },
-        { t: "Limpar registro", s: "Apaga os erros guardados", fn: () => {
-          try {
-            localStorage.removeItem("drekz2_errlog");
-          } catch (e) {
-          }
-          toast("Registro limpo.");
-        } }
-      ]) }),
       linha({ ic: "info", t: "Cat\xE1logo", s: "Toque para contar filmes e s\xE9ries", fn: (r) => {
         const sm = r.querySelector("small");
         sm.textContent = "Contando\u2026";

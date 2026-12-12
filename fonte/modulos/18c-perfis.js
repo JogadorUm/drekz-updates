@@ -606,13 +606,25 @@
       h("div", { class: "as-sec" }, "Quem est\u00e1 assistindo"),
       quem,
       h("div", { style: "height:14px" }),
+      h("div", { class: "as-sec" }, "MINHA BIBLIOTECA"),
       cartao(
-        linha({ ic: "gente", t: "Gerenciar perfis", s: "Faixa et\u00e1ria e PIN", nav: 1, fn: () => abrePerfis({ fechavel: true, gerenciar: true }) }),
-        linha({ ic: "gente", t: "T\u00edtulos bloqueados", s: Object.keys(bloq.all()).length ? Object.keys(bloq.all()).length + " neste perfil" : "Esconder filmes e s\u00e9ries deste perfil", nav: 1, fn: () => X.go("bloqueados") }),
+        linha({ ic: "list", t: "Minha lista", s: "Filmes e s\u00e9ries favoritos", nav: 1, fn: () => X.go("minhalista") }),
         linha({ ic: "hist", t: "Hist\u00f3rico", s: "O que voc\u00ea j\u00e1 assistiu", nav: 1, fn: () => X.go("historico") }),
-        linha({ ic: "list", t: "Minhas listas (M3U)", nav: 1, fn: () => X.go("listas") }),
-        linha({ ic: "conta", t: "Conta", s: X.contaEstado ? X.contaEstado() : "", nav: 1, fn: () => X.go("conta") }),
-        linha({ ic: "engr", t: "Ajustes", nav: 1, fn: () => X.go("ajustes") })
+        favs.all().some((id) => !/^[fs]_/.test(id)) ? linha({ ic: "ch", t: "Canais favoritos", nav: 1, fn: () => X.go("tv", { cat: "\u2605 Favoritos" }) }) : null,
+        linha({ ic: "list", t: "Minhas listas (M3U)", s: "Listas e canais extras", nav: 1, fn: () => X.go("listas") })
+      ),
+      h("div", { class: "as-sec" }, "CONTROLE DOS PAIS"),
+      cartao(
+        linha({ ic: "gente", t: "Perfis e faixa et\u00e1ria", s: "Criar, editar e PIN", nav: 1, fn: () => abrePerfis({ fechavel: true, gerenciar: true }) }),
+        linha({ ic: "gente", t: "T\u00edtulos bloqueados", s: Object.keys(bloq.all()).length ? Object.keys(bloq.all()).length + " neste perfil" : "Esconder filmes e s\u00e9ries deste perfil", nav: 1, fn: () => X.go("bloqueados") })
+      ),
+      h("div", { class: "as-sec" }, "CONTA"),
+      cartao(
+        linha({ ic: "conta", t: "Conta", s: X.contaEstado ? X.contaEstado() : "", nav: 1, fn: () => X.go("conta") })
+      ),
+      h("div", { style: "height:10px" }),
+      cartao(
+        linha({ ic: "engr", t: "Ajustes", s: "Reprodu\u00e7\u00e3o, apar\u00eancia e suporte", nav: 1, fn: () => X.go("ajustes") })
       )
     );
   }

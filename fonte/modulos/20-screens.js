@@ -382,6 +382,18 @@
     perfil(m) {
       perfilMob(m);
     },
+    async minhalista(m) {
+      m.append(h("h1", null, "Minha lista"));
+      aguarda(m);
+      const l = await minhaLista();
+      m.innerHTML = "";
+      m.append(h("h1", null, "Minha lista"));
+      if (!l.length) return m.append(h("div", { class: "vazio" }, "Nada por aqui ainda. Abra um filme ou s\u00e9rie e toque em Minha lista."));
+      const g = h("div", { class: "grid" });
+      l.forEach((it) => g.append(card(it, () => abre(it))));
+      m.append(g);
+      focusFirst(m);
+    },
     bloqueados(m) {
       pinNaTela(m, () => {
         m.innerHTML = "";

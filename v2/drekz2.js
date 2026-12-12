@@ -2195,7 +2195,7 @@
   };
 
   // src/upd.js
-  var VER = "2.2.87";
+  var VER = "2.2.88";
   var D = () => window.__DREKZ || null;
   var nova = null;
   var mostrando = false;
@@ -4846,7 +4846,7 @@
         window.__ponte ? linha({ ic: "phone", t: "Sempre usar a ponte do celular", s: "Ajuda em canais que a TV n\xE3o abre", sw: { on: !!p().ponteSempre, fn: (v) => X.prefs.set({ ponteSempre: v }) } }) : null
       ),
       sec(
-        "INTERFACE",
+        "APAR\xCANCIA",
         linha({ ic: "anim", t: "Anima\xE7\xF5es", s: "Desligue em celular lento", sw: { on: p().anim !== false, fn: (v) => {
           X.prefs.set({ anim: v });
           document.documentElement.classList.toggle("anim", v);
@@ -4855,22 +4855,23 @@
       ),
       sec(
         "CONTE\xDADO",
-        linha({ ic: "list", t: "Perfis", s: "Quem est\xE1 assistindo e faixa et\xE1ria", val: perfilNome(), nav: 1, fn: () => X.perfis({ fechavel: true }) }),
-        linha({ ic: "list", t: "Minhas listas (M3U)", val: nl ? nl + (nl === 1 ? " lista" : " listas") : "", nav: 1, fn: () => X.go("listas") }),
+        TV() ? linha({ ic: "list", t: "Perfis", s: "Quem est\xE1 assistindo e faixa et\xE1ria", val: perfilNome(), nav: 1, fn: () => X.perfis({ fechavel: true }) }) : null,
+        TV() ? linha({ ic: "list", t: "Minhas listas (M3U)", val: nl ? nl + (nl === 1 ? " lista" : " listas") : "", nav: 1, fn: () => X.go("listas") }) : null,
         linha({ ic: "ch", t: "Canais extras", s: "Reserva e \u201CMais canais\u201D", sw: { on: p().extras !== false, fn: (v) => {
           X.prefs.set({ extras: v });
           X.D.recarregar && X.D.recarregar();
         } } }),
-        linha({ ic: "trash", t: "Limpar \u201CContinuar assistindo\u201D", fn: () => {
-          localStorage.removeItem("drekz2_prog");
+        TV() ? linha({ ic: "trash", t: "Limpar \u201CContinuar assistindo\u201D", fn: () => {
+          progress.limpa();
           X.toast("Lista limpa");
-        } })
+        } }) : null
       ),
       TV() && !window.__DREKZ ? null : sec(TV() ? "CELULAR" : "CELULAR E TV", ctl),
       sec(
-        "SISTEMA",
+        "SUPORTE",
         upd,
-        linha({ ic: "bug", t: "Relat\xF3rios de erro", s: "Sem dados pessoais", sw: { on: X.trk.ligado(), fn: (v) => {
+        linha({ ic: "bug", t: "Copiar relat\xF3rio de erros", s: "Cole numa conversa para me mandar", fn: () => X.toast(copiaTexto(relatorioErros()) ? "Relat\xF3rio copiado." : "N\xE3o consegui copiar neste aparelho.") }),
+        linha({ ic: "bug", t: "Enviar relat\xF3rios autom\xE1ticos", s: "Sem dados pessoais", sw: { on: X.trk.ligado(), fn: (v) => {
           X.trk.set(v);
           if (v) X.envia();
         } } })
@@ -4954,16 +4955,6 @@
     const sobre = cartao(
       h("div", { class: "as-row" }, h("div", { class: "as-tx" }, h("b", null, "Drekz TV"), h("small", null, TV() ? X.VERSAO : "Pre-Alpha " + vApp + " \xB7 n\xFAcleo " + X.VERSAO.replace(/^Pre-Alpha /, "")))),
       h("div", { class: "as-row" }, h("div", { class: "as-tx" }, h("b", null, "Plataforma"), h("small", null, TV() ? window.tizen ? "Samsung (Tizen)" : window.Native ? "Android TV" : "Navegador" : "Android"))),
-      linha({ ic: "info", t: "Relat\u00f3rio de erros", s: "Copiar para me mandar quando algo der errado", fn: () => modal("Relat\u00f3rio de erros", [
-        { t: "Copiar relat\u00f3rio", s: "Cole numa conversa para enviar", fn: () => toast(copiaTexto(relatorioErros()) ? "Relat\u00f3rio copiado." : "N\u00e3o consegui copiar neste aparelho.") },
-        { t: "Limpar registro", s: "Apaga os erros guardados", fn: () => {
-          try {
-            localStorage.removeItem("drekz2_errlog");
-          } catch (e) {
-          }
-          toast("Registro limpo.");
-        } }
-      ]) }),
       linha({ ic: "info", t: "Cat\xE1logo", s: "Toque para contar filmes e s\xE9ries", fn: (r) => {
         const sm = r.querySelector("small");
         sm.textContent = "Contando\u2026";
@@ -5854,13 +5845,25 @@
       h("div", { class: "as-sec" }, "Quem est\u00e1 assistindo"),
       quem,
       h("div", { style: "height:14px" }),
+      h("div", { class: "as-sec" }, "MINHA BIBLIOTECA"),
       cartao(
-        linha({ ic: "gente", t: "Gerenciar perfis", s: "Faixa et\u00e1ria e PIN", nav: 1, fn: () => abrePerfis({ fechavel: true, gerenciar: true }) }),
-        linha({ ic: "gente", t: "T\u00edtulos bloqueados", s: Object.keys(bloq.all()).length ? Object.keys(bloq.all()).length + " neste perfil" : "Esconder filmes e s\u00e9ries deste perfil", nav: 1, fn: () => X.go("bloqueados") }),
+        linha({ ic: "list", t: "Minha lista", s: "Filmes e s\u00e9ries favoritos", nav: 1, fn: () => X.go("minhalista") }),
         linha({ ic: "hist", t: "Hist\u00f3rico", s: "O que voc\u00ea j\u00e1 assistiu", nav: 1, fn: () => X.go("historico") }),
-        linha({ ic: "list", t: "Minhas listas (M3U)", nav: 1, fn: () => X.go("listas") }),
-        linha({ ic: "conta", t: "Conta", s: X.contaEstado ? X.contaEstado() : "", nav: 1, fn: () => X.go("conta") }),
-        linha({ ic: "engr", t: "Ajustes", nav: 1, fn: () => X.go("ajustes") })
+        favs.all().some((id) => !/^[fs]_/.test(id)) ? linha({ ic: "ch", t: "Canais favoritos", nav: 1, fn: () => X.go("tv", { cat: "\u2605 Favoritos" }) }) : null,
+        linha({ ic: "list", t: "Minhas listas (M3U)", s: "Listas e canais extras", nav: 1, fn: () => X.go("listas") })
+      ),
+      h("div", { class: "as-sec" }, "CONTROLE DOS PAIS"),
+      cartao(
+        linha({ ic: "gente", t: "Perfis e faixa et\u00e1ria", s: "Criar, editar e PIN", nav: 1, fn: () => abrePerfis({ fechavel: true, gerenciar: true }) }),
+        linha({ ic: "gente", t: "T\u00edtulos bloqueados", s: Object.keys(bloq.all()).length ? Object.keys(bloq.all()).length + " neste perfil" : "Esconder filmes e s\u00e9ries deste perfil", nav: 1, fn: () => X.go("bloqueados") })
+      ),
+      h("div", { class: "as-sec" }, "CONTA"),
+      cartao(
+        linha({ ic: "conta", t: "Conta", s: X.contaEstado ? X.contaEstado() : "", nav: 1, fn: () => X.go("conta") })
+      ),
+      h("div", { style: "height:10px" }),
+      cartao(
+        linha({ ic: "engr", t: "Ajustes", s: "Reprodu\u00e7\u00e3o, apar\u00eancia e suporte", nav: 1, fn: () => X.go("ajustes") })
       )
     );
   }
@@ -7069,6 +7072,18 @@
     },
     perfil(m) {
       perfilMob(m);
+    },
+    async minhalista(m) {
+      m.append(h("h1", null, "Minha lista"));
+      aguarda(m);
+      const l = await minhaLista();
+      m.innerHTML = "";
+      m.append(h("h1", null, "Minha lista"));
+      if (!l.length) return m.append(h("div", { class: "vazio" }, "Nada por aqui ainda. Abra um filme ou s\u00e9rie e toque em Minha lista."));
+      const g = h("div", { class: "grid" });
+      l.forEach((it) => g.append(card(it, () => abre(it))));
+      m.append(g);
+      focusFirst(m);
     },
     bloqueados(m) {
       pinNaTela(m, () => {
