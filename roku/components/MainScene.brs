@@ -31,6 +31,11 @@ sub init()
     m.video.observeField("state", "aoEstado")
     m.top.findNode("tFaixa").observeField("fire", "escondeFaixa")
 
+    m.intro = m.top.findNode("intro")
+    m.anim = m.top.findNode("animIntro")
+    m.anim.observeField("state", "aoFimIntro")
+    m.anim.control = "start"
+
     m.msg.text = "Carregando canais..."
     b = m.top.findNode("busca")
     b.url = "https://canais-saimo.pages.dev/"
@@ -44,6 +49,10 @@ sub fonte(no as object, uri as string, tam as integer)
     f.uri = "font:" + uri
     f.size = tam
     no.font = f
+end sub
+
+sub aoFimIntro()
+    if m.anim.state = "stopped" then m.intro.visible = false
 end sub
 
 sub aoErro()

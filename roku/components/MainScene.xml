@@ -6,7 +6,7 @@
     <Label id="titulo" translation="[80,100]" width="700" height="70" text="Ao vivo" color="0xeef1f6FF" />
     <Label id="contagem" translation="[330,118]" width="700" height="40" color="0x9aa3b5FF" />
     <Label id="filtro" translation="[80,176]" width="1000" height="48" color="0xFFFFFFFF" />
-    <MarkupList id="lista" translation="[80,240]" itemComponentName="ChItem" itemSize="[1000,92]" itemSpacing="[0,8]" numRows="8" drawFocusFeedback="false" vertFocusAnimationStyle="floatingFocus" />
+    <MarkupList id="lista" translation="[80,240]" itemComponentName="ChItem" itemSize="[1000,92]" itemSpacing="[0,8]" numRows="7" drawFocusFeedback="false" vertFocusAnimationStyle="floatingFocus" />
     <Rectangle id="painel" translation="[1160,100]" width="680" height="820" color="0x141a29FF">
       <Rectangle id="chip" translation="[40,40]" width="170" height="44" color="0xff4d5eFF">
         <Label id="chipTxt" width="170" height="44" horizAlign="center" vertAlign="center" text="AO VIVO" color="0xFFFFFFFF" />
@@ -18,7 +18,7 @@
       <Label id="pCat" translation="[40,290]" width="600" height="44" color="0x9aa3b5FF" />
       <Label id="pDica" translation="[40,700]" width="600" height="100" wrap="true" color="0x7c869cFF" text="OK para assistir  ·  Esquerda/Direita muda a categoria" />
     </Rectangle>
-    <Label id="msg" translation="[80,960]" width="1760" height="50" color="0x9aa3b5FF" />
+    <Label id="msg" translation="[80,990]" width="1760" height="50" color="0x9aa3b5FF" />
     <Video id="video" width="1920" height="1080" visible="false" enableUI="false" />
     <Rectangle id="faixa" translation="[60,860]" width="1200" height="150" color="0x0e121fEE" visible="false">
       <Rectangle id="fSig" translation="[28,28]" width="94" height="94" color="0x2a3350FF">
@@ -30,6 +30,14 @@
       <Label id="fNome" translation="[320,28]" width="860" height="48" color="0xFFFFFFFF" />
       <Label id="fCat" translation="[150,84]" width="1000" height="40" color="0xc3cadbFF" />
     </Rectangle>
+    <Group id="intro" visible="true">
+      <Rectangle id="introFundo" width="1920" height="1080" color="0x0b0e16FF" />
+      <Poster id="introLogo" uri="pkg:/images/splash.jpg" width="1920" height="1080" opacity="0" />
+    </Group>
+    <Animation id="animIntro" duration="2.6" repeat="false" easeFunction="linear">
+      <FloatFieldInterpolator id="intA" fieldToInterp="introLogo.opacity" key="[0.0,0.3,0.75,1.0]" keyValue="[0.0,1.0,1.0,0.0]" />
+      <FloatFieldInterpolator id="intB" fieldToInterp="introFundo.opacity" key="[0.0,0.75,1.0]" keyValue="[1.0,1.0,0.0]" />
+    </Animation>
     <Timer id="tFaixa" duration="4" repeat="false" />
     <FetchTask id="busca" />
   </children>
