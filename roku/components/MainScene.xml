@@ -2,21 +2,23 @@
 <component name="MainScene" extends="Scene">
   <children>
     <Rectangle id="fundo" width="1920" height="1080" color="0x0b0e16FF" />
-    <Label id="marca" translation="[80,44]" text="DREKZ" color="0x8d73ffFF" />
-    <Label id="titulo" translation="[80,100]" width="700" height="70" text="Ao vivo" color="0xeef1f6FF" />
-    <Label id="contagem" translation="[330,118]" width="700" height="40" color="0x9aa3b5FF" />
-    <Label id="filtro" translation="[80,176]" width="1000" height="48" color="0xFFFFFFFF" />
-    <MarkupList id="lista" translation="[80,240]" itemComponentName="ChItem" itemSize="[1000,92]" itemSpacing="[0,8]" numRows="7" drawFocusFeedback="false" vertFocusAnimationStyle="floatingFocus" />
-    <Rectangle id="painel" translation="[1160,100]" width="680" height="820" color="0x141a29FF">
-      <Rectangle id="chip" translation="[40,40]" width="170" height="44" color="0xff4d5eFF">
+    <Rectangle id="topo" width="1920" height="150" color="0x0f1422FF" />
+    <Label id="marca" translation="[80,42]" width="300" height="50" text="DREKZ TV" color="0x8d73ffFF" />
+    <Label id="titulo" translation="[80,92]" width="500" height="50" text="Ao vivo" color="0xeef1f6FF" />
+    <Label id="filtro" translation="[640,56]" width="800" height="60" horizAlign="center" vertAlign="center" color="0xFFFFFFFF" />
+    <Label id="contagem" translation="[1440,56]" width="400" height="60" horizAlign="right" vertAlign="center" color="0x9aa3b5FF" />
+    <MarkupList id="lista" translation="[80,190]" itemComponentName="ChItem" itemSize="[1000,96]" itemSpacing="[0,10]" numRows="7" drawFocusFeedback="false" vertFocusAnimationStyle="floatingFocus" />
+    <Rectangle id="painel" translation="[1160,190]" width="680" height="750" color="0x141a29FF">
+      <Rectangle id="pSig" translation="[40,40]" width="200" height="200" color="0x2a3350FF">
+        <Label id="pSigla" width="200" height="200" horizAlign="center" vertAlign="center" color="0xFFFFFFFF" />
+        <Poster id="pLogo" width="200" height="200" loadDisplayMode="scaleToFit" />
+      </Rectangle>
+      <Rectangle id="chip" translation="[270,48]" width="170" height="44" color="0xff4d5eFF">
         <Label id="chipTxt" width="170" height="44" horizAlign="center" vertAlign="center" text="AO VIVO" color="0xFFFFFFFF" />
       </Rectangle>
-      <Rectangle id="pSig" translation="[40,120]" width="130" height="130" color="0x2a3350FF">
-        <Label id="pSigla" width="130" height="130" horizAlign="center" vertAlign="center" color="0xFFFFFFFF" />
-      </Rectangle>
-      <Label id="pNome" translation="[200,130]" width="440" height="110" vertAlign="center" wrap="true" color="0xFFFFFFFF" />
-      <Label id="pCat" translation="[40,290]" width="600" height="44" color="0x9aa3b5FF" />
-      <Label id="pDica" translation="[40,700]" width="600" height="100" wrap="true" color="0x7c869cFF" text="OK para assistir  ·  Esquerda/Direita muda a categoria" />
+      <Label id="pNome" translation="[270,110]" width="380" height="130" vertAlign="top" wrap="true" color="0xFFFFFFFF" />
+      <Label id="pCat" translation="[40,280]" width="600" height="44" color="0x9aa3b5FF" />
+      <Label id="pDica" translation="[40,610]" width="600" height="100" wrap="true" color="0x7c869cFF" text="OK para assistir  ·  Esquerda/Direita muda a categoria" />
     </Rectangle>
     <Label id="msg" translation="[80,990]" width="1760" height="50" color="0x9aa3b5FF" />
     <Video id="video" width="1920" height="1080" visible="false" enableUI="false" />

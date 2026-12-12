@@ -93,6 +93,7 @@ sub aplicaFiltro()
         no = raiz.CreateChild("ContentNode")
         no.title = c.title
         no.shortDescriptionLine1 = n.ToStr()
+        no.HDPosterUrl = c.logo
     end for
     m.lista.content = raiz
     m.lista.jumpToItem = 0
@@ -108,6 +109,7 @@ sub painel(i as integer)
     m.top.findNode("pCat").text = c.cat
     m.top.findNode("pSigla").text = siglaDe(c.title)
     m.top.findNode("pSig").color = corDe(c.title)
+    m.top.findNode("pLogo").uri = c.logo
 end sub
 
 sub aoMudarItem()

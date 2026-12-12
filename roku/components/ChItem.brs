@@ -25,6 +25,7 @@ sub mostra()
     m.num.text = c.shortDescriptionLine1
     m.sigla.text = siglaDe(c.title)
     m.sig.color = corDe(c.title)
+    m.top.findNode("logo").uri = c.HDPosterUrl
 end sub
 
 sub foco()
