@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<component name="PosterItem" extends="Group">
+  <interface>
+    <field id="itemContent" type="node" onChange="mostra" />
+    <field id="width" type="float" />
+    <field id="height" type="float" />
+    <field id="rowListHasFocus" type="boolean" />
+    <field id="rowHasFocus" type="boolean" />
+    <field id="focusPercent" type="float" />
+  </interface>
+  <children>
+    <Rectangle id="fundo" width="200" height="300" color="0x1a2038FF" />
+    <Label id="txt" translation="[10,100]" width="180" height="120" wrap="true" horizAlign="center" vertAlign="center" color="0xc3cadbFF" />
+    <Poster id="img" width="200" height="300" loadDisplayMode="scaleToFill" />
+  </children>
+  <script type="text/brightscript" uri="pkg:/components/PosterItem.brs" />
+</component>

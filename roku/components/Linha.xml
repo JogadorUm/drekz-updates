@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<component name="Linha" extends="Group">
+  <interface>
+    <field id="itemContent" type="node" onChange="mostra" />
+    <field id="itemHasFocus" type="boolean" onChange="foco" />
+    <field id="width" type="float" onChange="ajusta" />
+    <field id="height" type="float" onChange="ajusta" />
+  </interface>
+  <children>
+    <Rectangle id="borda" width="400" height="70" color="0x2ee6a6FF" visible="false" />
+    <Rectangle id="fundo" translation="[3,3]" width="394" height="64" color="0x141a29FF" />
+    <Label id="txt" translation="[24,0]" width="360" height="70" vertAlign="center" color="0xFFFFFFFF" />
+  </children>
+  <script type="text/brightscript" uri="pkg:/components/Linha.brs" />
+</component>

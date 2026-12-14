@@ -7,12 +7,12 @@
     <field id="height" type="float" />
   </interface>
   <children>
-    <Rectangle id="borda" width="940" height="92" color="0x2ee6a6FF" visible="false" />
-    <Rectangle id="fundo" translation="[4,4]" width="932" height="84" color="0x141a29FF" />
+    <Rectangle id="borda" width="860" height="92" color="0x2ee6a6FF" visible="false" />
+    <Rectangle id="fundo" translation="[4,4]" width="852" height="84" color="0x141a29FF" />
     <Label id="num" translation="[20,0]" width="60" height="92" horizAlign="center" vertAlign="center" color="0x7c869cFF" />
     <Rectangle id="sig" translation="[96,16]" width="60" height="60" color="0x2a3350FF" />
     <Label id="sigla" translation="[96,16]" width="60" height="60" horizAlign="center" vertAlign="center" color="0xFFFFFFFF" />
-    <Label id="nome" translation="[180,0]" width="720" height="92" vertAlign="center" color="0xFFFFFFFF" />
+    <Label id="nome" translation="[180,0]" width="640" height="92" vertAlign="center" color="0xFFFFFFFF" />
   </children>
   <script type="text/brightscript" uri="pkg:/components/ChItem.brs" />
 </component>

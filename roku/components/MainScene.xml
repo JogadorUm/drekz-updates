@@ -2,26 +2,62 @@
 <component name="MainScene" extends="Scene">
   <children>
     <Rectangle id="fundo" width="1920" height="1080" color="0x0b0e16FF" />
-    <Rectangle id="trilho" width="110" height="1080" color="0x111729FF" />
-    <Label id="marca" translation="[0,60]" width="110" height="40" horizAlign="center" text="DREKZ" color="0x8d73ffFF" />
-    <Rectangle id="barra" translation="[0,320]" width="6" height="56" color="0x2ee6a6FF" />
-    <Rectangle id="tvFundo" translation="[12,297]" width="86" height="86" color="0x1c2540FF" />
-    <Label id="tvTxt" translation="[12,297]" width="86" height="86" horizAlign="center" vertAlign="center" text="TV" color="0xFFFFFFFF" />
-    <Label id="titulo" translation="[166,40]" width="300" height="70" vertAlign="center" text="Ao vivo" color="0xFFFFFFFF" />
-    <Label id="contagem" translation="[380,40]" width="400" height="70" vertAlign="center" color="0x9aa3b5FF" />
-    <Label id="filtro" translation="[166,116]" width="940" height="50" vertAlign="center" color="0xc3cadbFF" />
-    <MarkupList id="lista" translation="[166,190]" itemComponentName="ChItem" itemSize="[940,92]" itemSpacing="[0,10]" numRows="8" drawFocusFeedback="false" />
-    <Rectangle id="painel" translation="[1144,40]" width="720" height="820" color="0x141a29FF" />
-    <Rectangle id="chip" translation="[1184,78]" width="132" height="34" color="0xff6b78FF" />
-    <Label id="chipTxt" translation="[1184,78]" width="132" height="34" horizAlign="center" vertAlign="center" text="AO VIVO" color="0x2b0a0eFF" />
-    <Label id="pCat" translation="[1332,78]" width="500" height="34" vertAlign="center" color="0xc3cadbFF" />
-    <Rectangle id="pSig" translation="[1184,138]" width="96" height="96" color="0x2a3350FF" />
-    <Label id="pSigla" translation="[1184,138]" width="96" height="96" horizAlign="center" vertAlign="center" color="0xFFFFFFFF" />
-    <Label id="pNome" translation="[1304,138]" width="520" height="96" vertAlign="center" color="0xFFFFFFFF" />
-    <Label id="pDesc" translation="[1184,266]" width="640" height="44" color="0xc3cadbFF" text="Pressione OK para assistir" />
-    <Rectangle id="btn" translation="[1184,760]" width="230" height="64" color="0x8d73ffFF" />
-    <Label id="btnTxt" translation="[1184,760]" width="230" height="64" horizAlign="center" vertAlign="center" text="OK  Assistir" color="0xFFFFFFFF" />
-    <Label id="msg" translation="[166,1020]" width="1700" height="44" color="0x9aa3b5FF" />
+
+    <Group id="tvG" visible="true">
+      <Label id="titulo" translation="[300,40]" width="360" height="70" vertAlign="center" text="Ao vivo" color="0xFFFFFFFF" />
+      <Label id="contagem" translation="[520,40]" width="400" height="70" vertAlign="center" color="0x9aa3b5FF" />
+      <Label id="filtro" translation="[300,116]" width="860" height="50" vertAlign="center" color="0xc3cadbFF" />
+      <MarkupList id="lista" translation="[300,190]" itemComponentName="ChItem" itemSize="[860,92]" itemSpacing="[0,10]" numRows="8" drawFocusFeedback="false" />
+      <Rectangle id="painel" translation="[1220,40]" width="640" height="820" color="0x141a29FF" />
+      <Rectangle id="chip" translation="[1250,78]" width="132" height="34" color="0xff6b78FF" />
+      <Label id="chipTxt" translation="[1250,78]" width="132" height="34" horizAlign="center" vertAlign="center" text="AO VIVO" color="0x2b0a0eFF" />
+      <Label id="pCat" translation="[1396,78]" width="450" height="34" vertAlign="center" color="0xc3cadbFF" />
+      <Rectangle id="pSig" translation="[1250,138]" width="96" height="96" color="0x2a3350FF" />
+      <Label id="pSigla" translation="[1250,138]" width="96" height="96" horizAlign="center" vertAlign="center" color="0xFFFFFFFF" />
+      <Label id="pNome" translation="[1366,138]" width="470" height="96" vertAlign="center" color="0xFFFFFFFF" />
+      <Label id="pDesc" translation="[1250,266]" width="580" height="44" color="0xc3cadbFF" text="Pressione OK para assistir" />
+      <Label id="pDica" translation="[1250,740]" width="580" height="80" wrap="true" color="0x7c869cFF" text="Esquerda e direita trocam a categoria" />
+    </Group>
+
+    <Group id="catG" visible="false">
+      <Label id="catTitulo" translation="[300,40]" width="1000" height="70" vertAlign="center" color="0xFFFFFFFF" />
+      <Label id="catInfo" translation="[300,112]" width="1500" height="40" color="0x9aa3b5FF" />
+      <RowList id="rows" translation="[300,170]" itemSize="[1560,400]" numRows="2" rowItemSize="[[200,300]]" rowItemSpacing="[[18,0]]" rowLabelOffset="[[0,12]]" showRowLabel="[true]" rowHeights="[300]" rowSpacings="[70]" focusXOffset="[0]" rowFocusAnimationStyle="floatingFocus" itemComponentName="PosterItem" />
+    </Group>
+
+    <Group id="detG" visible="false">
+      <Poster id="dFundo" translation="[0,0]" width="1920" height="1080" opacity="0.18" loadDisplayMode="scaleToZoom" />
+      <Rectangle id="dPFundo" translation="[300,100]" width="340" height="510" color="0x1a2038FF" />
+      <Poster id="dPoster" translation="[300,100]" width="340" height="510" loadDisplayMode="scaleToFill" />
+      <Label id="dTitulo" translation="[700,100]" width="1100" height="80" vertAlign="center" color="0xFFFFFFFF" />
+      <Label id="dMeta" translation="[700,184]" width="1100" height="40" color="0x9aa3b5FF" />
+      <Label id="dSinopse" translation="[700,240]" width="1100" height="260" wrap="true" color="0xc3cadbFF" />
+      <MarkupList id="dAcoes" translation="[700,540]" itemComponentName="Linha" itemSize="[520,72]" itemSpacing="[0,10]" numRows="4" drawFocusFeedback="false" />
+    </Group>
+
+    <Group id="epsG" visible="false">
+      <Label id="eTitulo" translation="[300,40]" width="1400" height="70" vertAlign="center" color="0xFFFFFFFF" />
+      <MarkupList id="temps" translation="[300,140]" itemComponentName="Linha" itemSize="[360,70]" itemSpacing="[0,8]" numRows="11" drawFocusFeedback="false" />
+      <MarkupList id="eps" translation="[700,140]" itemComponentName="Linha" itemSize="[1100,70]" itemSpacing="[0,8]" numRows="11" drawFocusFeedback="false" />
+    </Group>
+
+    <Group id="contaG" visible="false">
+      <Label id="cT1" translation="[300,60]" width="1300" height="80" vertAlign="center" color="0xFFFFFFFF" />
+      <Label id="cT2" translation="[300,140]" width="1300" height="50" color="0x9aa3b5FF" />
+      <Rectangle id="qrFundo" translation="[300,230]" width="400" height="400" color="0xFFFFFFFF" visible="false" />
+      <Poster id="qr" translation="[310,240]" width="380" height="380" visible="false" />
+      <Label id="cPas" translation="[760,230]" width="1050" height="200" wrap="true" color="0xc3cadbFF" />
+      <Label id="cCod" translation="[760,440]" width="1050" height="100" color="0xFFFFFFFF" />
+      <Label id="cSite" translation="[760,550]" width="1050" height="80" wrap="true" color="0x8d73ffFF" />
+      <MarkupList id="cAcoes" translation="[300,700]" itemComponentName="Linha" itemSize="[520,72]" itemSpacing="[0,10]" numRows="3" drawFocusFeedback="false" />
+    </Group>
+
+    <Rectangle id="trilho" width="260" height="1080" color="0x111729FF" />
+    <Label id="marca" translation="[0,48]" width="260" height="50" horizAlign="center" text="DREKZ TV" color="0x8d73ffFF" />
+    <MarkupList id="menu" translation="[20,170]" itemComponentName="Linha" itemSize="[220,70]" itemSpacing="[0,8]" numRows="7" drawFocusFeedback="false" />
+    <Label id="menuUser" translation="[20,960]" width="230" height="80" wrap="true" color="0x7c869cFF" />
+
+    <Label id="msg" translation="[300,1020]" width="1560" height="44" color="0x9aa3b5FF" />
     <Video id="video" width="1920" height="1080" visible="false" enableUI="false" />
     <Rectangle id="faixa" translation="[60,860]" width="1200" height="150" color="0x0e121fEE" visible="false">
       <Label id="fNome" translation="[30,24]" width="1140" height="48" color="0xFFFFFFFF" />
@@ -32,7 +68,8 @@
     </Rectangle>
     <Timer id="tIntro" duration="2" repeat="false" />
     <Timer id="tFaixa" duration="4" repeat="false" />
-    <FetchTask id="busca" />
+    <Timer id="tProg" duration="30" repeat="true" />
+    <Timer id="tVinc" duration="3" repeat="true" />
   </children>
   <script type="text/brightscript" uri="pkg:/components/MainScene.brs" />
 </component>
