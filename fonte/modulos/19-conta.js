@@ -185,10 +185,16 @@
     const c = conta();
     if (!c.token || ocupado3) return false;
     ocupado3 = true;
+    const pid0 = perfilId();
     try {
       const prog = {}, p = progress.all();
       for (const k in p) if (/^[fs]_/.test(k) && p[k] && p[k].title) prog[k] = p[k];
       const r = await api("/sync", { token: c.token, prog, fav: favs.mapa(), lst: listasMapa(), pid: perfilId(), pft: pfLer().t || 0, avh: (() => { try { return localStorage.getItem("drekz2_avh") || ""; } catch (e) { return ""; } })() });
+      if (perfilId() !== pid0) {
+        ocupado3 = false;
+        setTimeout(() => sincroniza(false), 300);
+        return false;
+      }
       const a = progress.mergeIn(r.prog), b = favs.mergeIn(r.fav), l = listasMerge(r.lst);
       if (l) recarregar();
       salva2({ ult: Date.now() });
