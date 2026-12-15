@@ -2195,7 +2195,7 @@
   };
 
   // src/upd.js
-  var VER = "2.2.88";
+  var VER = "2.2.96";
   var D = () => window.__DREKZ || null;
   var nova = null;
   var mostrando = false;
@@ -7620,6 +7620,14 @@
             } catch (x) {
             }
           }, 60);
+        } else if (d.t === "contaPede") {
+          enviaContaCx();
+        } else if (d.t === "contaSet") {
+          const c0 = conta();
+          if (d.token && d.token !== c0.token) {
+            salva2({ u: d.u, token: d.token, ult: 0 });
+            sincroniza(true);
+          } else if (d.sair && c0.token) salva2(null);
         } else if (d.t === "info") {
           window.__tvsN = d.tvs;
           window.__tvsCb && window.__tvsCb(d.tvs);
@@ -7628,6 +7636,15 @@
           window.__updFn && window.__updFn(d);
         }
       });
+      const enviaContaCx = () => {
+        try {
+          const c0 = conta();
+          fr2.contentWindow.postMessage({ t: "conta", u: c0.u || "", token: c0.token || "", sair: !c0.token }, "*");
+        } catch (x) {
+        }
+      };
+      fr2.addEventListener("load", enviaContaCx);
+      addEventListener("drekz-conta", enviaContaCx);
       ["onWs", "onQr", "onApk", "onVolKey", "onVolta"].forEach((fn) => {
         window[fn] = (...a) => {
           try {
