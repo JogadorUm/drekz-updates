@@ -306,7 +306,14 @@
       }
       corpo.innerHTML = "";
     };
-    const foco = () => focus(corpo.querySelector("[data-first]") || corpo.querySelector(".f"));
+    const foco = () => {
+      const f0 = corpo.querySelector("[data-first]") || corpo.querySelector(".f");
+      focus(f0);
+      [250, 900, 2200, 4500].forEach((ms) => setTimeout(() => {
+        const c = document.querySelector(".f.on");
+        if (f0 && f0.isConnected && (!c || !m.contains(c))) focus(f0);
+      }, ms));
+    };
     async function inicio() {
       limpa2();
       aviso3("");
