@@ -178,6 +178,11 @@ export async function trata(req, env) {
       if (ativos.length && !conta.st) {
         const ap = await env.DREKZ_SYNC.get("ap:" + u, "json");
         if (!b.ap) {
+          // já existe um código pendente enviado há pouco: não manda outro e-mail (evita receber vários códigos seguidos)
+          if (ap && ap.t && Date.now() - ap.t < 120000 && !b.novo) {
+            const m0 = ap.m || "";
+            return R({ ok: true, st: "aprovar", em: m0 });
+          }
           const cod = String(crypto.getRandomValues(new Uint32Array(1))[0] % 1000000).padStart(6, "0");
           const dev = String(b.dev || "Aparelho novo").slice(0, 30);
           const rec = { c: await sha(cod + u), n: dev, t: Date.now(), x: 0 };
@@ -186,8 +191,9 @@ export async function trata(req, env) {
             enviado = await enviaEmail(env, conta.e, "Código de acesso do Drekz TV", "Alguém está entrando na sua conta Drekz TV em: " + dev + ".\n\nCódigo de confirmação: " + cod + "\n\nEle vale por 5 minutos. Se não foi você, ignore este e-mail e troque sua senha.");
           }
           if (!enviado) rec.cod = cod; // sem e-mail (ou falhou): o código aparece no aparelho já logado, como antes
-          await env.DREKZ_SYNC.put("ap:" + u, JSON.stringify(rec), { expirationTtl: 300 });
           const m = enviado ? conta.e.replace(/^(.{1,2})[^@]*(@.*)$/, "$1***$2") : "";
+          rec.m = m;
+          await env.DREKZ_SYNC.put("ap:" + u, JSON.stringify(rec), { expirationTtl: 300 });
           return R({ ok: true, st: "aprovar", em: m });
         }
         if (!ap) return ERR("O código expirou. Entre de novo para gerar outro.", 410);
