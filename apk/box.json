@@ -1,1 +1,1 @@
-{"codigo": 224, "versao": "2.3.00", "notas": "Nova numeracao: 2.3.00 (mesmo conteudo da 2.2.100)", "arquivo": "apk/DrekzTV-Box.apk", "tamanho": 6559933}
+{"codigo": 225, "versao": "2.3.01", "notas": "Login: nao desloga logo apos entrar se o servidor ainda nao viu a sessao; guarda o motivo no relatorio de erros; libera espaco se a memoria do app encher", "arquivo": "apk/DrekzTV-Box.apk", "tamanho": 6560408}

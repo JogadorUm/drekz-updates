@@ -33,11 +33,33 @@
       return d;
     }
   }
-  function wr(k, v) {
+  var VITAIS = /^drekz2_(conta|perfis|pid|dono|conta_ativa|prog|favs|favt|marc|ap|listas|listas2|av|avh|blq|p\d_.*)$/;
+  function liberaEspaco() {
     try {
-      localStorage.setItem(P + kp(k), JSON.stringify(v));
+      const ks = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (!k || VITAIS.test(k)) continue;
+        ks.push([k, (localStorage.getItem(k) || "").length]);
+      }
+      ks.sort((a, b) => b[1] - a[1]);
+      ks.slice(0, 4).forEach((x) => localStorage.removeItem(x[0]));
+      return ks.length > 0;
     } catch (e) {
+      return false;
     }
+  }
+  function wr(k, v) {
+    const s = JSON.stringify(v), kk = P + kp(k);
+    for (let t = 0; t < 4; t++) {
+      try {
+        localStorage.setItem(kk, s);
+        return true;
+      } catch (e) {
+        if (!liberaEspaco()) break;
+      }
+    }
+    return false;
   }
   var DEF = {
     urlCanais: "https://canais-saimo.pages.dev/",

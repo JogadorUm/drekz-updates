@@ -275,11 +275,33 @@
       return d;
     }
   }
-  function wr(k, v) {
+  var VITAIS = /^drekz2_(conta|perfis|pid|dono|conta_ativa|prog|favs|favt|marc|ap|listas|listas2|av|avh|blq|p\d_.*)$/;
+  function liberaEspaco() {
     try {
-      localStorage.setItem(P + kp(k), JSON.stringify(v));
+      const ks = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (!k || VITAIS.test(k)) continue;
+        ks.push([k, (localStorage.getItem(k) || "").length]);
+      }
+      ks.sort((a, b) => b[1] - a[1]);
+      ks.slice(0, 4).forEach((x) => localStorage.removeItem(x[0]));
+      return ks.length > 0;
     } catch (e) {
+      return false;
     }
+  }
+  function wr(k, v) {
+    const s = JSON.stringify(v), kk = P + kp(k);
+    for (let t = 0; t < 4; t++) {
+      try {
+        localStorage.setItem(kk, s);
+        return true;
+      } catch (e) {
+        if (!liberaEspaco()) break;
+      }
+    }
+    return false;
   }
   var DEF = {
     urlCanais: "https://canais-saimo.pages.dev/",
@@ -2195,7 +2217,7 @@
   };
 
   // src/upd.js
-  var VER = "2.3.00";
+  var VER = "2.3.01";
   var D = () => window.__DREKZ || null;
   var nova = null;
   var mostrando = false;
@@ -6178,7 +6200,20 @@
       }
       return true;
     } catch (e) {
+      try {
+        errLog("sync: " + (e && e.st || "?") + " " + (e && e.message || ""));
+      } catch (x) {
+      }
+      if (e.st === 401 && !manual && Date.now() - (c.tIn || 0) < 3e5 && (sincroniza._r = (sincroniza._r || 0) + 1) <= 6) {
+        // login acabou de acontecer: o servidor pode ainda nao enxergar a sessao nova. Tenta de novo sem deslogar.
+        setTimeout(() => sincroniza(false), 8e3);
+        return false;
+      }
       if (e.st === 401) {
+        try {
+          errLog("sessao removida (401)");
+        } catch (x) {
+        }
         salva2(null);
         toast(e.cs ? e.message : "Sua sess\xE3o expirou. Entre na conta de novo.", 8e3);
         setTimeout(() => exigeConta(), 400);
@@ -6397,7 +6432,7 @@
           const v = await api("/vinc/ver", { c: r.c, s: seg });
           if (v.st === "ok") {
             try {
-              salva2({ u: v.u, token: v.token, ult: 0 });
+              salva2({ u: v.u, token: v.token, ult: 0, tIn: Date.now() });
               toast("Conectado como " + v.u, 3500);
               try {
                 const ev2 = new Event("drekz-conta-vinc");
@@ -6504,12 +6539,12 @@
           } else if (modo === "criar") {
             const r = await api("/registrar", { u: v("u").trim().toLowerCase(), p: v("p"), e: v("e").trim() });
             trocaDono(r.u);
-            salva2({ u: r.u, token: r.token, ult: 0 });
+            salva2({ u: r.u, token: r.token, ult: 0, tIn: Date.now() });
             codigoRec(r.recuperacao);
           } else if (modo === "recuperar") {
             const r = await api("/recuperar", { u: v("u").trim(), p: v("r"), n: v("n") });
             trocaDono(r.u);
-            salva2({ u: r.u, token: r.token, ult: 0 });
+            salva2({ u: r.u, token: r.token, ult: 0, tIn: Date.now() });
             toast("Senha alterada. Conectado como " + r.u, 4e3);
             await sincroniza(true);
             inicio();
@@ -6537,7 +6572,7 @@
           } else if (modo === "redefinir") {
             const r = await api("/senha/redefinir", { u: ctx.id, c: v("c").trim(), n: v("n") });
             trocaDono(r.u);
-            salva2({ u: r.u, token: r.token, ult: 0 });
+            salva2({ u: r.u, token: r.token, ult: 0, tIn: Date.now() });
             toast("Senha alterada. Conectado como " + r.u, 4e3);
             await sincroniza(true);
             inicio();
@@ -6599,7 +6634,7 @@
     }
     async function entrou(r) {
       trocaDono(r.u);
-      salva2({ u: r.u, token: r.token, ult: 0 });
+      salva2({ u: r.u, token: r.token, ult: 0, tIn: Date.now() });
       toast("Conectado como " + r.u, 3500);
       await sincroniza(true);
       inicio();
@@ -7638,7 +7673,7 @@
         } else if (d.t === "contaSet") {
           const c0 = conta();
           if (d.token && d.token !== c0.token) {
-            salva2({ u: d.u, token: d.token, ult: 0 });
+            salva2({ u: d.u, token: d.token, ult: 0, tIn: Date.now() });
             sincroniza(true);
           } else if (d.sair && c0.token) salva2(null);
         } else if (d.t === "info") {

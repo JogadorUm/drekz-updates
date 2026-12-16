@@ -220,7 +220,20 @@
       }
       return true;
     } catch (e) {
+      try {
+        errLog("sync: " + (e && e.st || "?") + " " + (e && e.message || ""));
+      } catch (x) {
+      }
+      if (e.st === 401 && !manual && Date.now() - (c.tIn || 0) < 3e5 && (sincroniza._r = (sincroniza._r || 0) + 1) <= 6) {
+        // login acabou de acontecer: o servidor pode ainda nao enxergar a sessao nova. Tenta de novo sem deslogar.
+        setTimeout(() => sincroniza(false), 8e3);
+        return false;
+      }
       if (e.st === 401) {
+        try {
+          errLog("sessao removida (401)");
+        } catch (x) {
+        }
         salva2(null);
         toast(e.cs ? e.message : "Sua sess\xE3o expirou. Entre na conta de novo.", 8e3);
         setTimeout(() => exigeConta(), 400);
@@ -439,7 +452,7 @@
           const v = await api("/vinc/ver", { c: r.c, s: seg });
           if (v.st === "ok") {
             try {
-              salva2({ u: v.u, token: v.token, ult: 0 });
+              salva2({ u: v.u, token: v.token, ult: 0, tIn: Date.now() });
               toast("Conectado como " + v.u, 3500);
               try {
                 const ev2 = new Event("drekz-conta-vinc");
@@ -546,12 +559,12 @@
           } else if (modo === "criar") {
             const r = await api("/registrar", { u: v("u").trim().toLowerCase(), p: v("p"), e: v("e").trim() });
             trocaDono(r.u);
-            salva2({ u: r.u, token: r.token, ult: 0 });
+            salva2({ u: r.u, token: r.token, ult: 0, tIn: Date.now() });
             codigoRec(r.recuperacao);
           } else if (modo === "recuperar") {
             const r = await api("/recuperar", { u: v("u").trim(), p: v("r"), n: v("n") });
             trocaDono(r.u);
-            salva2({ u: r.u, token: r.token, ult: 0 });
+            salva2({ u: r.u, token: r.token, ult: 0, tIn: Date.now() });
             toast("Senha alterada. Conectado como " + r.u, 4e3);
             await sincroniza(true);
             inicio();
@@ -579,7 +592,7 @@
           } else if (modo === "redefinir") {
             const r = await api("/senha/redefinir", { u: ctx.id, c: v("c").trim(), n: v("n") });
             trocaDono(r.u);
-            salva2({ u: r.u, token: r.token, ult: 0 });
+            salva2({ u: r.u, token: r.token, ult: 0, tIn: Date.now() });
             toast("Senha alterada. Conectado como " + r.u, 4e3);
             await sincroniza(true);
             inicio();
@@ -641,7 +654,7 @@
     }
     async function entrou(r) {
       trocaDono(r.u);
-      salva2({ u: r.u, token: r.token, ult: 0 });
+      salva2({ u: r.u, token: r.token, ult: 0, tIn: Date.now() });
       toast("Conectado como " + r.u, 3500);
       await sincroniza(true);
       inicio();

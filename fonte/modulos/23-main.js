@@ -107,7 +107,7 @@
         } else if (d.t === "contaSet") {
           const c0 = conta();
           if (d.token && d.token !== c0.token) {
-            salva2({ u: d.u, token: d.token, ult: 0 });
+            salva2({ u: d.u, token: d.token, ult: 0, tIn: Date.now() });
             sincroniza(true);
           } else if (d.sair && c0.token) salva2(null);
         } else if (d.t === "info") {
