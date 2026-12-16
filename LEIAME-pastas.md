@@ -6,3 +6,4 @@
 - `testes/` — scripts Playwright de captura de tela/teste da TV (harness.js tem os mocks)
 - `telas/` — capturas de tela da 2.2.45 para referência
 - `samsung/` — config.xml e index.html usados para montar o .wgt
+- `baixar/` — instaladores prontos: `baixar/tv/` (Samsung .wgt, Android TV/Box .apk, Roku .zip; gerados por `fonte/tools/pacotes.py` a cada release) e `baixar/pc/` (link do instalador Windows)

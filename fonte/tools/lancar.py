@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Uso: python3 fonte/tools/lancar.py VERSAO BUILD "notas"   (ex.: 2.2.47 164 "Correcoes")
 Monta o nucleo, sobe a versao, publica a atualizacao (OTA), atualiza celular/Box, espera os APKs e publica os manifestos.
+Tambem gera os instaladores de TV em baixar/tv/ (pacotes.py).
 Espera as pastas drekz-connect e drekz-tv-box ao lado de drekz-updates (clones do GitHub)."""
 import os, re, sys, json, subprocess, time
 ver, build, notas = sys.argv[1], int(sys.argv[2]), sys.argv[3] if len(sys.argv) > 3 else ""
@@ -55,5 +56,6 @@ for repo, arq, scr in (("drekz-connect", "apk/DrekzConnect.apk", "publicar_apk.p
     aid = sh("gh api repos/JogadorUm/%s/releases/tags/pre-alpha --jq '.assets[0].id'" % repo)
     sh('gh api -H "Accept: application/octet-stream" repos/JogadorUm/%s/releases/assets/%s > %s' % (repo, aid, arq), U)
     sh('python3 %s %d %s "%s"' % (scr, nums[repo] + 100, ver, notas), U)
+sh('python3 fonte/tools/pacotes.py %s %d' % (ver, build), U)
 sh('git add -A && git commit -qm "Release %s%s" && git push -q' % (ver, TR), U)
 print("Lancado", ver, "build", build, "- APKs em", os.path.join(U, "apk"))
