@@ -1,1 +1,1 @@
-{"codigo": 224, "versao": "2.3.01", "notas": "Login: nao desloga logo apos entrar se o servidor ainda nao viu a sessao; guarda o motivo no relatorio de erros; libera espaco se a memoria do app encher", "arquivo": "apk/DrekzConnect.apk", "tamanho": 7637856}
+{"codigo": 225, "versao": "2.3.02", "notas": "Controle: leitor de QR code de volta na aba TVs (sem janela de login)", "arquivo": "apk/DrekzConnect.apk", "tamanho": 7638037}
