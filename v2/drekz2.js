@@ -2217,7 +2217,7 @@
   };
 
   // src/upd.js
-  var VER = "2.3.02";
+  var VER = "2.3.03";
   var D = () => window.__DREKZ || null;
   var nova = null;
   var mostrando = false;

@@ -1,4 +1,4 @@
-<?xml version="2.3.02" encoding="UTF-8"?>
+<?xml version="2.3.03" encoding="UTF-8"?>
 <widget xmlns="http://www.w3.org/ns/widgets" xmlns:tizen="http://tizen.org/ns/widgets"
         id="https://saimo-tv.pages.dev/" version="2.2.99" viewmodes="maximized">
   <tizen:application id="SaimoTV001.SaimoTV" package="SaimoTV001" required_version="5.5"/>
