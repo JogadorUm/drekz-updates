@@ -48,8 +48,8 @@
     const x = fill ? 0 : (w - 1920 * s) / 2, y = fill ? 0 : (hh - 1080 * s) / 2;
     app.style.transform = "translate(" + x + "px," + y + "px) scale(" + s + ")";
   }
-  var MENU = [["inicio", "In\xEDcio", "home"], ["tv", "TV", "tv"], ["filmes", "Filmes", "movie"], ["series", "S\xE9ries", "serie"], ["busca", "Busca", "search"], ["ajustes", "Ajustes", "cfg"]];
-  var MENU_M = [["inicio", "Assistir", "tv"], ["controle", "Controle", "remote"], ["busca", "Buscar", "search"], ["perfil", "Perfil", "cfg"]];
+  var MENU = [["inicio", "In\xEDcio", "home"], ["tv", "Ao vivo", "tv"], ["filmes", "Filmes", "movie"], ["series", "S\xE9ries", "serie"], ["biblioteca", "Biblioteca", "lib"], ["busca", "Busca", "search"], ["ajustes", "Ajustes", "cfg"]];
+  var MENU_M = [["inicio", "In\xEDcio", "home"], ["tv", "Ao vivo", "tv"], ["controle", "Controle", "remote"], ["biblioteca", "Biblioteca", "lib"], ["perfil", "Perfil", "user"]];
   var MARKUP = '<div id="app"><div id="vl"><video id="v" playsinline></video></div><div id="ui"><nav id="rail"></nav><main id="main"></main></div><div id="pl"></div><div id="toast"></div><div id="modal"></div></div>';
   function dom() {
     if (!document.getElementById("d2css")) {

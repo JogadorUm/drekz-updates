@@ -606,13 +606,6 @@
       h("div", { class: "as-sec" }, "Quem est\u00e1 assistindo"),
       quem,
       h("div", { style: "height:14px" }),
-      h("div", { class: "as-sec" }, "MINHA BIBLIOTECA"),
-      cartao(
-        linha({ ic: "list", t: "Minha lista", s: "Filmes e s\u00e9ries favoritos", nav: 1, fn: () => X.go("minhalista") }),
-        linha({ ic: "hist", t: "Hist\u00f3rico", s: "O que voc\u00ea j\u00e1 assistiu", nav: 1, fn: () => X.go("historico") }),
-        favs.all().some((id) => !/^[fs]_/.test(id)) ? linha({ ic: "ch", t: "Canais favoritos", nav: 1, fn: () => X.go("tv", { cat: "\u2605 Favoritos" }) }) : null,
-        linha({ ic: "list", t: "Minhas listas (M3U)", s: "Listas e canais extras", nav: 1, fn: () => X.go("listas") })
-      ),
       h("div", { class: "as-sec" }, "CONTROLE DOS PAIS"),
       cartao(
         linha({ ic: "gente", t: "Perfis e faixa et\u00e1ria", s: "Criar, editar e PIN", nav: 1, fn: () => abrePerfis({ fechavel: true, gerenciar: true }) }),

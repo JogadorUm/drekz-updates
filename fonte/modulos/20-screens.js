@@ -12,7 +12,7 @@
     if (push && cur) hist.push(cur);
     cur = { nome, arg };
     document.documentElement.setAttribute("data-tela", nome);
-    const alvo = window.DrekzMob ? /^(inicio|tv|filmes|series|detalhe)$/.test(nome) ? "inicio" : nome === "controle" ? "controle" : nome === "busca" ? "busca" : "perfil" : nome === "detalhe" ? arg && arg.serie ? "series" : "filmes" : nome;
+    const alvo = window.DrekzMob ? /^(inicio|filmes|series|detalhe|busca)$/.test(nome) ? "inicio" : nome === "tv" ? "tv" : nome === "controle" ? "controle" : /^(biblioteca|minhalista|historico|listas)$/.test(nome) ? "biblioteca" : "perfil" : nome === "detalhe" ? arg && arg.serie ? "series" : "filmes" : /^(minhalista|historico|listas)$/.test(nome) ? "biblioteca" : nome;
     document.querySelectorAll(".nb").forEach((b) => b.classList.toggle("sel", b.dataset.n === alvo));
     const cx = document.getElementById("cx");
     if (cx) {
@@ -44,7 +44,7 @@
   var telaAtual = () => cur && cur.nome;
   var reabrir = () => cur && go(cur.nome, cur.arg, { push: false });
   var aguarda = (m) => m.append(h("div", { class: "sk-grid" }, [1, 2, 3, 4, 5, 6, 7, 8].map(() => h("div", { class: "sk" }))));
-  var abasAssistir = (sel) => window.DrekzMob ? h("div", { class: "chips" }, [["inicio", "Tudo"], ["filmes", "Filmes"], ["series", "S\xE9ries"], ["tv", "Ao vivo"]].map(([n, t]) => h("div", { class: "chip f" + (n === sel ? " sel" : ""), onclick: () => n !== sel && go(n, null, { push: false }) }, t))) : document.createDocumentFragment();
+  var abasAssistir = (sel) => window.DrekzMob ? h("div", { class: "chips" }, [["inicio", "Tudo"], ["filmes", "Filmes"], ["series", "S\xE9ries"], ["busca", "Buscar"]].map(([n, t]) => h("div", { class: "chip f" + (n === sel ? " sel" : ""), onclick: () => n !== sel && go(n, null, { push: false }) }, t))) : document.createDocumentFragment();
   function rail(titulo, itens, fn, pctFn) {
     const R = h("div", { class: "rail" }), P3 = 14;
     let n = 0;
@@ -381,6 +381,27 @@
     },
     perfil(m) {
       perfilMob(m);
+    },
+    async biblioteca(m) {
+      m.append(h("h1", null, "Biblioteca"));
+      const rec = progress.recentes();
+      if (rec.length) m.append(rail("Continuar assistindo", rec.map((r) => ({ id: r.id, title: r.title + (r.serie && r.s ? " \xB7 T" + r.s + "E" + r.e : ""), poster: r.poster, serie: r.serie, letra: r.letra, tmdb: r.tmdb })), abre, (x) => {
+        const p = progress.get(x.id);
+        return p && p.d ? p.t / p.d : null;
+      }));
+      const ml = await minhaLista();
+      if (ml.length) m.append(rail("Minha lista", ml.slice(0, 40), abre));
+      const nl = (XA().listasUsuario() || []).length;
+      m.append(
+        h("div", { style: "height:10px" }),
+        cartao(
+          linha({ ic: "list", t: "Minha lista", s: "Filmes e s\u00e9ries favoritos", nav: 1, fn: () => go("minhalista") }),
+          linha({ ic: "hist", t: "Hist\u00f3rico", s: "O que voc\u00ea j\u00e1 assistiu", nav: 1, fn: () => go("historico") }),
+          favs.all().some((id) => !/^[fs]_/.test(id)) ? linha({ ic: "ch", t: "Canais favoritos", nav: 1, fn: () => go("tv", { cat: "\u2605 Favoritos" }) }) : null,
+          linha({ ic: "list", t: "Minhas listas (M3U)", s: "Listas e canais extras", val: nl ? String(nl) : "", nav: 1, fn: () => go("listas") })
+        )
+      );
+      focusFirst(m);
     },
     async minhalista(m) {
       m.append(h("h1", null, "Minha lista"));
