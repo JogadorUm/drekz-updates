@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <component name="MainScene" extends="Scene">
   <children>
-    <Rectangle id="fundo" width="1920" height="1080" color="0x0b0e16FF" />
+    <Rectangle id="fundo" width="1920" height="1080" color="0x0D0E12FF" />
 
     <Group id="tvG" visible="true">
       <Label id="titulo" translation="[300,40]" width="360" height="70" vertAlign="center" text="Ao vivo" color="0xFFFFFFFF" />
       <Label id="contagem" translation="[520,40]" width="400" height="70" vertAlign="center" color="0x9aa3b5FF" />
       <Label id="filtro" translation="[300,116]" width="860" height="50" vertAlign="center" color="0xc3cadbFF" />
       <MarkupList id="lista" translation="[300,190]" itemComponentName="ChItem" itemSize="[860,92]" itemSpacing="[0,10]" numRows="8" drawFocusFeedback="false" />
-      <Rectangle id="painel" translation="[1220,40]" width="640" height="820" color="0x141a29FF" />
+      <Rectangle id="painel" translation="[1220,40]" width="640" height="820" color="0x171922FF" />
       <Rectangle id="chip" translation="[1250,78]" width="132" height="34" color="0xff6b78FF" />
       <Label id="chipTxt" translation="[1250,78]" width="132" height="34" horizAlign="center" vertAlign="center" text="AO VIVO" color="0x2b0a0eFF" />
       <Label id="pCat" translation="[1396,78]" width="450" height="34" vertAlign="center" color="0xc3cadbFF" />
@@ -48,12 +48,12 @@
       <Poster id="qr" translation="[310,240]" width="380" height="380" visible="false" />
       <Label id="cPas" translation="[760,230]" width="1050" height="200" wrap="true" color="0xc3cadbFF" />
       <Label id="cCod" translation="[760,440]" width="1050" height="100" color="0xFFFFFFFF" />
-      <Label id="cSite" translation="[760,550]" width="1050" height="80" wrap="true" color="0x8d73ffFF" />
+      <Label id="cSite" translation="[760,550]" width="1050" height="80" wrap="true" color="0xFF6B4AFF" />
       <MarkupList id="cAcoes" translation="[300,700]" itemComponentName="Linha" itemSize="[520,72]" itemSpacing="[0,10]" numRows="3" drawFocusFeedback="false" />
     </Group>
 
     <Rectangle id="trilho" width="260" height="1080" color="0x111729FF" />
-    <Label id="marca" translation="[0,48]" width="260" height="50" horizAlign="center" text="DREKZ TV" color="0x8d73ffFF" />
+    <Label id="marca" translation="[0,48]" width="260" height="50" horizAlign="center" text="DREKZ TV" color="0xFF6B4AFF" />
     <MarkupList id="menu" translation="[20,170]" itemComponentName="Linha" itemSize="[220,70]" itemSpacing="[0,8]" numRows="7" drawFocusFeedback="false" />
     <Label id="menuUser" translation="[20,960]" width="230" height="80" wrap="true" color="0x7c869cFF" />
 
@@ -63,7 +63,7 @@
       <Label id="fNome" translation="[30,24]" width="1140" height="48" color="0xFFFFFFFF" />
       <Label id="fCat" translation="[30,84]" width="1140" height="40" color="0xc3cadbFF" />
     </Rectangle>
-    <Rectangle id="intro" width="1920" height="1080" color="0x0b0e16FF" visible="true">
+    <Rectangle id="intro" width="1920" height="1080" color="0x0D0E12FF" visible="true">
       <Poster id="introLogo" uri="pkg:/images/splash.jpg" width="1920" height="1080" />
     </Rectangle>
     <Timer id="tIntro" duration="2" repeat="false" />

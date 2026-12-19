@@ -375,7 +375,7 @@
           rec.start();
         } catch (x) { window.__voz("", "indisponivel"); }
       };
-      const vozBtn = vozOk ? h("div", { class: "k f vz", style: "width:518px;height:76px;margin-bottom:14px;gap:12px;background:#141a29;border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:600;border:3px solid transparent;cursor:pointer", onclick: falar }, "\u{1F3A4} Falar") : null;
+      const vozBtn = vozOk ? h("div", { class: "k f vz", style: "width:518px;height:76px;margin-bottom:14px;gap:12px;background:#171922;border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:600;border:3px solid transparent;cursor:pointer", onclick: falar }, "\u{1F3A4} Falar") : null;
       m.append(h("h1", null, "Busca"), h("div", { class: "sb" }, h("div", null, vozBtn, h("div", { class: "kb" }, [...letras, "\u2423", "\u232B"].map(k))), h("div", { style: "flex:1;min-width:0" }, inp, vzst, res)));
       focus(m.querySelector(".k"));
     },
@@ -549,7 +549,7 @@
     const pinta = (c) => {
       cur2 = c;
       const a = agora(c.name), nx = proximos(c.name, 5).filter((x) => !a || x.i >= a.cur.f).slice(0, 3), cor = corCanal(c.name);
-      pv.style.background = "linear-gradient(150deg," + cor + " 0%,#141a29 62%)";
+      pv.style.background = "linear-gradient(150deg," + cor + " 0%,#171922 62%)";
       dyn.innerHTML = "";
       dyn.append(...[
         h("div", { class: "av-top" }, h("span", { class: "av-live" }, "AO VIVO"), h("span", null, "Canal " + c.num + " \xB7 " + c.cat)),
@@ -735,21 +735,21 @@
     if (!todos.length && !tmOn) return m.append(h("div", { class: "vazio" }, "Cat\xE1logo n\xE3o carregou. Confira a internet."));
     const cat = arg && arg.cat || "Tudo", gn = arg && arg.gen || "Todos", lt = arg && arg.letra || "";
     const re = (a) => go(serie ? "series" : "filmes", __spreadValues({ cat, gen: gn, letra: lt }, a), { push: false });
-    const cats = [{ n: "Tudo" }, ...tmOn ? [{ n: "Populares", tm: "popular" }, { n: "Mais bem avaliados", tm: "top" }, { n: serie ? "No ar" : "Em cartaz", tm: "now" }, { n: "Infantil", tm: "kids", c: "#2ee6a6" }] : [], { n: "Animes", k: "anime", c: "#a995ff" }, { n: "Doramas", k: "dorama", c: "#a995ff" }, ...PROV.filter((p) => !(tmOn && p.n === "Crunchyroll"))];
+    const cats = [{ n: "Tudo" }, ...tmOn ? [{ n: "Populares", tm: "popular" }, { n: "Mais bem avaliados", tm: "top" }, { n: serie ? "No ar" : "Em cartaz", tm: "now" }, { n: "Infantil", tm: "kids", c: "#4ADE80" }] : [], { n: "Animes", k: "anime", c: "#FF8A70" }, { n: "Doramas", k: "dorama", c: "#FF8A70" }, ...PROV.filter((p) => !(tmOn && p.n === "Crunchyroll"))];
     const P = TVL ? h("div", { class: "gl-body" }) : m, cnt = h("small", null, "");
     if (TVL) {
-      const dot = { Tudo: "#9aa3b8", Populares: "#8d73ff", "Mais bem avaliados": "#2ee6a6", "Em cartaz": "#a995ff", "No ar": "#a995ff" };
+      const dot = { Tudo: "#A4A9B8", Populares: "#FF6B4A", "Mais bem avaliados": "#4ADE80", "Em cartaz": "#FF8A70", "No ar": "#FF8A70" };
       const grp = (t, ns) => ns.length ? h("div", { class: "gl-g" }, h("div", { class: "gl-t" }, t), ns.map((c) => h(
         "div",
         { class: "gl-i f" + (c.n === cat ? " sel" : ""), onclick: () => c.n === cat ? null : re({ cat: c.n, gen: "Todos", letra: "" }) },
-        h("span", { class: "gl-d", style: "background:" + (c.c || dot[c.n] || "#9aa3b8") }),
+        h("span", { class: "gl-d", style: "background:" + (c.c || dot[c.n] || "#A4A9B8") }),
         c.n
       ))) : null;
       m.append(h("div", { class: "gl" }, h("div", { class: "gl-cat" }, h("div", { class: "gl-h1" }, serie ? "S\xE9ries" : "Filmes"), grp("Explorar", cats.filter((c) => !c.k && !PROV.includes(c))), grp("Tipos", cats.filter((c) => c.k)), grp("Plataformas", cats.filter((c) => PROV.includes(c)))), P));
       P.append(h("div", { class: "gl-h" }, h("span", null, cat === "Tudo" ? "Todos os t\xEDtulos" : cat), cnt));
     } else m.append(h("div", { class: "chips" }, cats.map((c) => h(
       "div",
-      { class: "chip f" + (c.n === cat ? " sel" : ""), style: c.n === cat && c.c ? "background:" + c.c + ";color:#0b0e16" : "", onclick: () => c.n === cat ? null : re({ cat: c.n, gen: "Todos", letra: "" }) },
+      { class: "chip f" + (c.n === cat ? " sel" : ""), style: c.n === cat && c.c ? "background:" + c.c + ";color:#0D0E12" : "", onclick: () => c.n === cat ? null : re({ cat: c.n, gen: "Todos", letra: "" }) },
       c.c && c.n !== cat ? h("span", { style: "display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:10px;background:" + c.c }) : null,
       c.n
     ))));

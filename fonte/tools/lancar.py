@@ -13,6 +13,7 @@ def sh(c, cwd=None, ok=False):
     if r.returncode and not ok: sys.exit("ERRO: %s\n%s%s" % (c, r.stdout, r.stderr))
     return r.stdout.strip()
 sh("python3 fonte/tools/montar.py", U)
+sh("node fonte/tools/verifica.js", U)
 p = os.path.join(U, 'v2', 'drekz2.js'); s = open(p, encoding='utf-8').read()
 s = re.sub(r'var VER = "[^"]+"', 'var VER = "%s"' % ver, s, 1); open(p, 'w', encoding='utf-8', newline='').write(s)
 # o numero de versao fica tambem nos modulos (cabecalho/onde estiver)

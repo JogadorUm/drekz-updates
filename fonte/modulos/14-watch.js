@@ -385,7 +385,7 @@
         vaiEp(1);
       } }), no = h("button", { onclick: () => cancelaCont(true) }, estatico ? "Fechar" : "Cancelar");
       const pinta2 = () => {
-        go2.innerHTML = estatico ? '<svg class="pl" viewBox="0 0 24 24" fill="currentColor"><path d="M8 4.5l12 7.5-12 7.5z"/></svg>Reproduzir' : '<svg viewBox="0 0 26 26"><circle cx="13" cy="13" r="10" fill="none" stroke="#cdd3ea" stroke-width="3"/><circle class="rg" cx="13" cy="13" r="10" fill="none" stroke="#0b0e16" stroke-width="3" stroke-dasharray="' + R + '" stroke-dashoffset="' + Math.round(R * (1 - n / 5)) + '" stroke-linecap="round" transform="rotate(-90 13 13)"/></svg>Em ' + n + " s";
+        go2.innerHTML = estatico ? '<svg class="pl" viewBox="0 0 24 24" fill="currentColor"><path d="M8 4.5l12 7.5-12 7.5z"/></svg>Reproduzir' : '<svg viewBox="0 0 26 26"><circle cx="13" cy="13" r="10" fill="none" stroke="#cdd3ea" stroke-width="3"/><circle class="rg" cx="13" cy="13" r="10" fill="none" stroke="#0D0E12" stroke-width="3" stroke-dasharray="' + R + '" stroke-dashoffset="' + Math.round(R * (1 - n / 5)) + '" stroke-linecap="round" transform="rotate(-90 13 13)"/></svg>Em ' + n + " s";
       };
       pinta2();
       el3.querySelector(".r2").append(go2, no);
@@ -481,7 +481,7 @@
     next: sv('<path d="M5 5l9 7-9 7zM17 5v14"/>', ' stroke-width="2.2"'),
     x: sv('<path d="M6 6l12 12M18 6L6 18"/>', ' stroke-width="2.2"'),
     down: sv('<path d="M6 9l6 6 6-6"/>', ' stroke-width="2.4"'),
-    ok: sv('<path d="M5 12l5 5 9-10"/>', ' stroke="#2ee6a6" stroke-width="2.6"'),
+    ok: sv('<path d="M5 12l5 5 9-10"/>', ' stroke="#4ADE80" stroke-width="2.6"'),
     vol: sv('<path d="M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6"/>'),
     sun: sv('<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/>'),
     ll: sv('<path d="M11 6l-6 6 6 6M19 6l-6 6 6 6"/>'),
@@ -494,7 +494,7 @@
     return h2 ? h2 + ":" + String(m).padStart(2, "0") + ":" + x : m + ":" + x;
   };
   var esc = (x) => String(x == null ? "" : x).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-  var GR = [["#16204a", "#33276f"], ["#33276f", "#7a2f66"], ["#1c2540", "#33276f"], ["#16204a", "#7a2f66"], ["#141a29", "#33276f"], ["#33276f", "#16204a"]];
+  var GR = [["#171922", "#22263A"], ["#22263A", "#2A2E3B"], ["#20232E", "#22263A"], ["#171922", "#2A2E3B"], ["#171922", "#22263A"], ["#22263A", "#171922"]];
   function thumbCss(i, still) {
     const g = GR[(+i || 0) % GR.length], p = still || S && S.it && (S.it.fundo || S.it.poster);
     return "background:" + (p && /^https?:/.test(p) ? "url('" + String(p).replace(/['"()\s]/g, (c) => "%" + c.charCodeAt(0).toString(16)) + "') center 22%/cover no-repeat," : "") + "linear-gradient(135deg," + g[0] + "," + g[1] + ")";

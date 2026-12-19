@@ -7,7 +7,7 @@
   "title": "Drekz TV",
   "icon": "icon.png",
   "largeIcon": "largeIcon.png",
-  "bgColor": "#0b0e16",
+  "bgColor": "#0D0E12",
   "resolution": "1920x1080",
   "disableBackHistoryAPI": true,
   "requiredPermissions": []

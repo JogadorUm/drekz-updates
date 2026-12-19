@@ -2219,7 +2219,7 @@
   };
 
   // src/upd.js
-  var VER = "2.3.04";
+  var VER = "2.3.05";
   var D = () => window.__DREKZ || null;
   var nova = null;
   var mostrando = false;
@@ -3132,7 +3132,7 @@
         vaiEp(1);
       } }), no = h("button", { onclick: () => cancelaCont(true) }, estatico ? "Fechar" : "Cancelar");
       const pinta2 = () => {
-        go2.innerHTML = estatico ? '<svg class="pl" viewBox="0 0 24 24" fill="currentColor"><path d="M8 4.5l12 7.5-12 7.5z"/></svg>Reproduzir' : '<svg viewBox="0 0 26 26"><circle cx="13" cy="13" r="10" fill="none" stroke="#cdd3ea" stroke-width="3"/><circle class="rg" cx="13" cy="13" r="10" fill="none" stroke="#0b0e16" stroke-width="3" stroke-dasharray="' + R + '" stroke-dashoffset="' + Math.round(R * (1 - n / 5)) + '" stroke-linecap="round" transform="rotate(-90 13 13)"/></svg>Em ' + n + " s";
+        go2.innerHTML = estatico ? '<svg class="pl" viewBox="0 0 24 24" fill="currentColor"><path d="M8 4.5l12 7.5-12 7.5z"/></svg>Reproduzir' : '<svg viewBox="0 0 26 26"><circle cx="13" cy="13" r="10" fill="none" stroke="#cdd3ea" stroke-width="3"/><circle class="rg" cx="13" cy="13" r="10" fill="none" stroke="#0D0E12" stroke-width="3" stroke-dasharray="' + R + '" stroke-dashoffset="' + Math.round(R * (1 - n / 5)) + '" stroke-linecap="round" transform="rotate(-90 13 13)"/></svg>Em ' + n + " s";
       };
       pinta2();
       el3.querySelector(".r2").append(go2, no);
@@ -3228,7 +3228,7 @@
     next: sv('<path d="M5 5l9 7-9 7zM17 5v14"/>', ' stroke-width="2.2"'),
     x: sv('<path d="M6 6l12 12M18 6L6 18"/>', ' stroke-width="2.2"'),
     down: sv('<path d="M6 9l6 6 6-6"/>', ' stroke-width="2.4"'),
-    ok: sv('<path d="M5 12l5 5 9-10"/>', ' stroke="#2ee6a6" stroke-width="2.6"'),
+    ok: sv('<path d="M5 12l5 5 9-10"/>', ' stroke="#4ADE80" stroke-width="2.6"'),
     vol: sv('<path d="M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6"/>'),
     sun: sv('<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/>'),
     ll: sv('<path d="M11 6l-6 6 6 6M19 6l-6 6 6 6"/>'),
@@ -3241,7 +3241,7 @@
     return h2 ? h2 + ":" + String(m).padStart(2, "0") + ":" + x : m + ":" + x;
   };
   var esc = (x) => String(x == null ? "" : x).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-  var GR = [["#16204a", "#33276f"], ["#33276f", "#7a2f66"], ["#1c2540", "#33276f"], ["#16204a", "#7a2f66"], ["#141a29", "#33276f"], ["#33276f", "#16204a"]];
+  var GR = [["#171922", "#22263A"], ["#22263A", "#2A2E3B"], ["#20232E", "#22263A"], ["#171922", "#2A2E3B"], ["#171922", "#22263A"], ["#22263A", "#171922"]];
   function thumbCss(i, still) {
     const g = GR[(+i || 0) % GR.length], p = still || S && S.it && (S.it.fundo || S.it.poster);
     return "background:" + (p && /^https?:/.test(p) ? "url('" + String(p).replace(/['"()\s]/g, (c) => "%" + c.charCodeAt(0).toString(16)) + "') center 22%/cover no-repeat," : "") + "linear-gradient(135deg," + g[0] + "," + g[1] + ")";
@@ -7109,7 +7109,7 @@
           rec.start();
         } catch (x) { window.__voz("", "indisponivel"); }
       };
-      const vozBtn = vozOk ? h("div", { class: "k f vz", style: "width:518px;height:76px;margin-bottom:14px;gap:12px;background:#141a29;border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:600;border:3px solid transparent;cursor:pointer", onclick: falar }, "\u{1F3A4} Falar") : null;
+      const vozBtn = vozOk ? h("div", { class: "k f vz", style: "width:518px;height:76px;margin-bottom:14px;gap:12px;background:#171922;border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:600;border:3px solid transparent;cursor:pointer", onclick: falar }, "\u{1F3A4} Falar") : null;
       m.append(h("h1", null, "Busca"), h("div", { class: "sb" }, h("div", null, vozBtn, h("div", { class: "kb" }, [...letras, "\u2423", "\u232B"].map(k))), h("div", { style: "flex:1;min-width:0" }, inp, vzst, res)));
       focus(m.querySelector(".k"));
     },
@@ -7283,7 +7283,7 @@
     const pinta = (c) => {
       cur2 = c;
       const a = agora(c.name), nx = proximos(c.name, 5).filter((x) => !a || x.i >= a.cur.f).slice(0, 3), cor = corCanal(c.name);
-      pv.style.background = "linear-gradient(150deg," + cor + " 0%,#141a29 62%)";
+      pv.style.background = "linear-gradient(150deg," + cor + " 0%,#171922 62%)";
       dyn.innerHTML = "";
       dyn.append(...[
         h("div", { class: "av-top" }, h("span", { class: "av-live" }, "AO VIVO"), h("span", null, "Canal " + c.num + " \xB7 " + c.cat)),
@@ -7469,21 +7469,21 @@
     if (!todos.length && !tmOn) return m.append(h("div", { class: "vazio" }, "Cat\xE1logo n\xE3o carregou. Confira a internet."));
     const cat = arg && arg.cat || "Tudo", gn = arg && arg.gen || "Todos", lt = arg && arg.letra || "";
     const re = (a) => go(serie ? "series" : "filmes", __spreadValues({ cat, gen: gn, letra: lt }, a), { push: false });
-    const cats = [{ n: "Tudo" }, ...tmOn ? [{ n: "Populares", tm: "popular" }, { n: "Mais bem avaliados", tm: "top" }, { n: serie ? "No ar" : "Em cartaz", tm: "now" }, { n: "Infantil", tm: "kids", c: "#2ee6a6" }] : [], { n: "Animes", k: "anime", c: "#a995ff" }, { n: "Doramas", k: "dorama", c: "#a995ff" }, ...PROV.filter((p) => !(tmOn && p.n === "Crunchyroll"))];
+    const cats = [{ n: "Tudo" }, ...tmOn ? [{ n: "Populares", tm: "popular" }, { n: "Mais bem avaliados", tm: "top" }, { n: serie ? "No ar" : "Em cartaz", tm: "now" }, { n: "Infantil", tm: "kids", c: "#4ADE80" }] : [], { n: "Animes", k: "anime", c: "#FF8A70" }, { n: "Doramas", k: "dorama", c: "#FF8A70" }, ...PROV.filter((p) => !(tmOn && p.n === "Crunchyroll"))];
     const P = TVL ? h("div", { class: "gl-body" }) : m, cnt = h("small", null, "");
     if (TVL) {
-      const dot = { Tudo: "#9aa3b8", Populares: "#8d73ff", "Mais bem avaliados": "#2ee6a6", "Em cartaz": "#a995ff", "No ar": "#a995ff" };
+      const dot = { Tudo: "#A4A9B8", Populares: "#FF6B4A", "Mais bem avaliados": "#4ADE80", "Em cartaz": "#FF8A70", "No ar": "#FF8A70" };
       const grp = (t, ns) => ns.length ? h("div", { class: "gl-g" }, h("div", { class: "gl-t" }, t), ns.map((c) => h(
         "div",
         { class: "gl-i f" + (c.n === cat ? " sel" : ""), onclick: () => c.n === cat ? null : re({ cat: c.n, gen: "Todos", letra: "" }) },
-        h("span", { class: "gl-d", style: "background:" + (c.c || dot[c.n] || "#9aa3b8") }),
+        h("span", { class: "gl-d", style: "background:" + (c.c || dot[c.n] || "#A4A9B8") }),
         c.n
       ))) : null;
       m.append(h("div", { class: "gl" }, h("div", { class: "gl-cat" }, h("div", { class: "gl-h1" }, serie ? "S\xE9ries" : "Filmes"), grp("Explorar", cats.filter((c) => !c.k && !PROV.includes(c))), grp("Tipos", cats.filter((c) => c.k)), grp("Plataformas", cats.filter((c) => PROV.includes(c)))), P));
       P.append(h("div", { class: "gl-h" }, h("span", null, cat === "Tudo" ? "Todos os t\xEDtulos" : cat), cnt));
     } else m.append(h("div", { class: "chips" }, cats.map((c) => h(
       "div",
-      { class: "chip f" + (c.n === cat ? " sel" : ""), style: c.n === cat && c.c ? "background:" + c.c + ";color:#0b0e16" : "", onclick: () => c.n === cat ? null : re({ cat: c.n, gen: "Todos", letra: "" }) },
+      { class: "chip f" + (c.n === cat ? " sel" : ""), style: c.n === cat && c.c ? "background:" + c.c + ";color:#0D0E12" : "", onclick: () => c.n === cat ? null : re({ cat: c.n, gen: "Todos", letra: "" }) },
       c.c && c.n !== cat ? h("span", { style: "display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:10px;background:" + c.c }) : null,
       c.n
     ))));
@@ -7540,16 +7540,15 @@
 
   // src/splash.js
   var D2 = "M123 87H255C350 87 420 150 420 256C420 362 350 425 255 425H123Z M215 185L337 256L215 327Z";
-  var CSS = "#d2sp{position:fixed;left:0;top:0;right:0;bottom:0;z-index:99999;background:#0b0e16;display:flex;align-items:center;justify-content:center;opacity:1;transition:opacity .4s ease}#d2sp.out{opacity:0}#d2sp .in{position:relative;display:flex;flex-direction:column;align-items:center}#d2sp .gl{position:absolute;left:50%;top:0;width:46vmin;height:46vmin;margin:-6vmin 0 0 -23vmin;border-radius:50%;background:radial-gradient(circle,rgba(110,120,255,.55),rgba(110,120,255,0) 70%);opacity:0;animation:d2g 3.3s ease-out forwards}#d2sp svg{position:relative;width:26vmin;height:26vmin;opacity:0;animation:d2m 1s ease-out forwards}#d2sp .sw{animation:d2w 1.1s ease-in-out 1.5s both}#d2sp .wd{display:flex;margin-top:3vmin;font-family:Inter,'Segoe UI',Roboto,Arial,sans-serif;font-weight:800;font-size:8vmin;letter-spacing:.1vmin;color:#fff}#d2sp .wd span{display:inline-block;opacity:0;animation:d2l .75s ease-out forwards}#d2sp .wd .s{width:2.4vmin}@keyframes d2m{0%{opacity:0;transform:scale(.6)}70%{opacity:1;transform:scale(1.04)}100%{opacity:1;transform:scale(1)}}@keyframes d2l{0%{opacity:0;transform:translateY(3vmin)}100%{opacity:1;transform:translateY(0)}}@keyframes d2g{0%{opacity:0;transform:scale(.5)}35%{opacity:1;transform:scale(1)}100%{opacity:.5;transform:scale(1)}}@keyframes d2w{0%{transform:translateX(-200px)}100%{transform:translateX(620px)}}";
+  var CSS = "#d2sp{position:fixed;left:0;top:0;right:0;bottom:0;z-index:99999;background:#0D0E12;display:flex;align-items:center;justify-content:center;opacity:1;transition:opacity .45s ease}#d2sp.out{opacity:0}#d2sp .in{position:relative;display:flex;flex-direction:column;align-items:center}#d2sp .rg{position:absolute;left:50%;top:13vmin;width:30vmin;height:30vmin;margin:-15vmin 0 0 -15vmin;border-radius:50%;border:.5vmin solid #FF6B4A;opacity:0;animation:d2r 1.6s ease-out .35s forwards}#d2sp svg{position:relative;width:24vmin;height:24vmin;overflow:visible}#d2sp .ln{fill:none;stroke:#FF6B4A;stroke-width:5;stroke-linejoin:round;stroke-dasharray:2000;stroke-dashoffset:2000;animation:d2d 1s cubic-bezier(.6,0,.2,1) .1s forwards}#d2sp .fl{fill:#FF6B4A;fill-rule:evenodd;opacity:0;animation:d2f .5s ease-out .95s forwards}#d2sp .wd{display:flex;align-items:baseline;gap:2vmin;margin-top:4vmin;font-family:Inter,'Segoe UI',Roboto,Arial,sans-serif;font-weight:800;font-size:7.5vmin;color:#F3F4F7;letter-spacing:-.02em;overflow:hidden;padding-bottom:1vmin}#d2sp .wd b{display:inline-block;transform:translateY(110%);animation:d2u .6s cubic-bezier(.2,.8,.2,1) 1.15s forwards}#d2sp .wd b.tv{color:#FF6B4A;animation-delay:1.3s}#d2sp .tg{margin-top:1vmin;font-family:Inter,'Segoe UI',Roboto,Arial,sans-serif;font-size:2.4vmin;letter-spacing:.5vmin;color:#A4A9B8;opacity:0;animation:d2t .6s ease-out 1.7s forwards}#d2sp .br{position:absolute;left:50%;top:calc(100% + 7vmin);width:30vmin;height:.5vmin;margin-left:-15vmin;border-radius:1vmin;background:#2A2E3B;overflow:hidden}#d2sp .br i{display:block;height:100%;width:100%;background:#FF6B4A;transform:translateX(-100%);animation:d2b 2.1s cubic-bezier(.4,0,.2,1) .2s forwards}@keyframes d2d{to{stroke-dashoffset:0}}@keyframes d2f{to{opacity:1}}@keyframes d2u{to{transform:translateY(0)}}@keyframes d2t{to{opacity:1}}@keyframes d2r{0%{opacity:.8;transform:scale(.4)}100%{opacity:0;transform:scale(1.6)}}@keyframes d2b{to{transform:translateX(0)}}@media (prefers-reduced-motion:reduce){#d2sp .ln,#d2sp .fl,#d2sp .wd b,#d2sp .tg,#d2sp .rg,#d2sp .br i{animation-duration:.01s;animation-delay:0s}}";
   function splash() {
     if (prefs.get().splash === false || document.getElementById("d2sp")) return;
     const st = document.createElement("style");
     st.textContent = CSS;
     document.head.appendChild(st);
-    const L = "Drekz TV".split("").map((c, i) => c === " " ? '<span class="s"></span>' : '<span style="animation-delay:' + (0.45 + i * 0.1).toFixed(2) + 's">' + c + "</span>").join("");
     const el2 = document.createElement("div");
     el2.id = "d2sp";
-    el2.innerHTML = '<div class="in"><div class="gl"></div><svg viewBox="0 0 512 512" aria-hidden="true"><defs><linearGradient id="d2gr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2ee6a6"/><stop offset="1" stop-color="#8d73ff"/></linearGradient><linearGradient id="d2sh" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><clipPath id="d2cp"><path clip-rule="evenodd" d="' + D2 + '"/></clipPath></defs><path fill-rule="evenodd" fill="url(#d2gr)" d="' + D2 + '"/><g clip-path="url(#d2cp)"><rect class="sw" x="0" y="60" width="90" height="400" fill="url(#d2sh)" transform="skewX(-20)"/></g></svg><div class="wd">' + L + "</div></div>";
+    el2.innerHTML = '<div class="in"><div class="rg"></div><svg viewBox="0 0 512 512" aria-hidden="true"><path class="ln" d="' + D2 + '"/><path class="fl" d="' + D2 + '"/></svg><div class="wd"><b>Drekz</b><b class="tv">TV</b></div><div class="tg">TV \u00b7 FILMES \u00b7 S\u00c9RIES</div><div class="br"><i></i></div></div>';
     document.body.appendChild(el2);
     let fim = false;
     const sai = () => {
@@ -7572,7 +7571,7 @@
     document.addEventListener("keydown", tecla2, true);
     el2.addEventListener("click", sai);
     el2.addEventListener("touchstart", sai);
-    setTimeout(sai, 3500);
+    setTimeout(sai, 3000);
   }
 
   // src/style.css
