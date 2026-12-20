@@ -59,7 +59,7 @@
     const c = h(
       "div",
       { class: "card f", onclick: () => abreAnim(c, it, fn) },
-      h("div", { class: "pi", style: it.poster ? "background-image:url('" + it.poster + "')" : "" }),
+      h("div", { class: "pi", style: it.poster ? (imgSonda(it.poster), "background-image:url('" + imgFix(it.poster) + "')") : "" }),
       pct != null ? h("div", { class: "bar" }, h("i", { style: "width:" + Math.round(pct * 100) + "%" })) : null,
       h("div", { class: "ti" }, it.title)
     );

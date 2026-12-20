@@ -118,7 +118,7 @@
       m.append(hero);
       detalhes(it).then(() => {
         if (!hero.isConnected) return;
-        if (it.fundo) bg.style.backgroundImage = "url('" + it.fundo + "')";
+        if (it.fundo) bg.style.backgroundImage = "url('" + imgFix(it.fundo) + "')";
         sn.textContent = it.sinopse || "";
         if (it.ano) mt.textContent = [it.ano, mt.textContent].join("  \xB7  ");
       }).catch(() => {
@@ -223,9 +223,9 @@
         if (!metaEl.isConnected) return;
         metaEl.textContent = metaTxt();
         sinEl.textContent = it.sinopse || "";
-        if (it.fundo) bg.style.backgroundImage = "url('" + it.fundo + "')";
+        if (it.fundo) bg.style.backgroundImage = "url('" + imgFix(it.fundo) + "')";
         const po = m.querySelector(".po");
-        if (po && it.poster && !po.style.backgroundImage) po.style.backgroundImage = "url('" + it.poster + "')";
+        if (po && it.poster && !po.style.backgroundImage) po.style.backgroundImage = "url('" + imgFix(it.poster) + "')";
       }).catch(() => {
       });
       if (!it.serie) fontesFilme(it).catch(() => {
@@ -617,8 +617,8 @@
       if (!hero.isConnected) return;
       pinta0();
       sin.textContent = it.sinopse || "";
-      if (it.fundo) bg.style.backgroundImage = "url('" + it.fundo + "')";
-      if (it.poster && !po.style.backgroundImage) po.style.backgroundImage = "url('" + it.poster + "')";
+      if (it.fundo) bg.style.backgroundImage = "url('" + imgFix(it.fundo) + "')";
+      if (it.poster && !po.style.backgroundImage) po.style.backgroundImage = "url('" + imgFix(it.poster) + "')";
     }).catch(() => {
     });
     const fav = h("div", { class: "btn f", onclick: () => {

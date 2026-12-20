@@ -144,7 +144,14 @@
       setScope(escopoAntes);
     }
     const msg = h("div", { class: "pk-msg" });
-    const foco2 = () => setTimeout(() => focusFirst(el2), 30);
+    const focoGarante = (m) => {
+      [30, 250, 900, 2200].forEach((ms) => setTimeout(() => {
+        if (!m.isConnected) return;
+        const c = document.querySelector(".f.on");
+        if (!c || !m.contains(c)) focusFirst(m);
+      }, ms));
+    };
+    const foco2 = () => focoGarante(el2);
     function avatarEl(p, cls, edita) {
       const a = h("div", { class: "pk-av " + (cls || "") });
       avatarFill(a, avatarDe(p), perfilNomeDe(p));
@@ -698,7 +705,11 @@
     };
     m.append(h("div", { class: "pk-w pk-sm pk-in2" }, h("div", { class: "pk-t" }, "Digite o PIN"), h("div", { class: "pk-s" }, "Esta \u00e1rea \u00e9 protegida neste perfil."), pts, info, h("div", { class: "pk-pad" }, ["1", "2", "3", "4", "5", "6", "7", "8", "9", "\u2039", "0", "\u232b"].map((t) => h("div", { class: "k f", onclick: () => tecla(t) }, t)))));
     pinta();
-    setTimeout(() => focusFirst(m), 30);
+    [30, 250, 900, 2200].forEach((ms) => setTimeout(() => {
+      if (!m.isConnected) return;
+      const c = document.querySelector(".f.on");
+      if (!c || !m.contains(c)) focusFirst(m);
+    }, ms));
   }
   function iniciaPerfis() {
     const o = pfLer();

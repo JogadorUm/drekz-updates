@@ -1,7 +1,35 @@
   // src/data.js
   var TMDB = "https://api.themoviedb.org/3";
   var KEY2 = "15d2ea6d0dc1d476efbca3eba2b9bbfb";
-  var IMG = "https://image.tmdb.org/t/p/";
+  var IMG0 = "https://image.tmdb.org/t/p/";
+  var IMGFB = "https://wsrv.nl/?url=image.tmdb.org/t/p/";
+  var imgT = cache.get("imgfb", 0);
+  var IMG = imgT && Date.now() - imgT < 216e5 ? IMGFB : IMG0;
+  function imgFix(u) {
+    return u && IMG !== IMG0 && String(u).indexOf(IMG0) === 0 ? IMGFB + String(u).slice(IMG0.length) : u;
+  }
+  var imgSondado = false;
+  function imgSonda(u) {
+    if (imgSondado || IMG !== IMG0 || !u || String(u).indexOf(IMG0) !== 0) return;
+    imgSondado = true;
+    let fim = false;
+    const im = new Image();
+    const mau = () => {
+      if (fim) return;
+      fim = true;
+      IMG = IMGFB;
+      cache.set("imgfb", Date.now());
+      try { errLog("imagens do TMDB nao carregam; usando rota alternativa"); } catch (e) {}
+      document.querySelectorAll(".pi,.po,.dt-po,.bg,.dt-bg").forEach((e) => {
+        const m = /url\(["']?([^"')]+)/.exec(e.style.backgroundImage || "");
+        if (m) e.style.backgroundImage = "url('" + imgFix(m[1]) + "')";
+      });
+    };
+    im.onload = () => { fim = true; };
+    im.onerror = mau;
+    setTimeout(() => { if (!fim && !im.complete) mau(); }, 8000);
+    im.src = u;
+  }
   var base = (k) => {
     const p = prefs.get();
     return (k === "c" ? p.urlCanais : p.urlFilmes) || (k === "c" ? "https://canais-saimo.pages.dev/" : "https://filmes-saimo.pages.dev/");

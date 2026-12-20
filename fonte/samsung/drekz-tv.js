@@ -791,7 +791,35 @@
   // src/data.js
   var TMDB = "https://api.themoviedb.org/3";
   var KEY2 = "15d2ea6d0dc1d476efbca3eba2b9bbfb";
-  var IMG = "https://image.tmdb.org/t/p/";
+  var IMG0 = "https://image.tmdb.org/t/p/";
+  var IMGFB = "https://wsrv.nl/?url=image.tmdb.org/t/p/";
+  var imgT = cache.get("imgfb", 0);
+  var IMG = imgT && Date.now() - imgT < 216e5 ? IMGFB : IMG0;
+  function imgFix(u) {
+    return u && IMG !== IMG0 && String(u).indexOf(IMG0) === 0 ? IMGFB + String(u).slice(IMG0.length) : u;
+  }
+  var imgSondado = false;
+  function imgSonda(u) {
+    if (imgSondado || IMG !== IMG0 || !u || String(u).indexOf(IMG0) !== 0) return;
+    imgSondado = true;
+    let fim = false;
+    const im = new Image();
+    const mau = () => {
+      if (fim) return;
+      fim = true;
+      IMG = IMGFB;
+      cache.set("imgfb", Date.now());
+      try { errLog("imagens do TMDB nao carregam; usando rota alternativa"); } catch (e) {}
+      document.querySelectorAll(".pi,.po,.dt-po,.bg,.dt-bg").forEach((e) => {
+        const m = /url\(["']?([^"')]+)/.exec(e.style.backgroundImage || "");
+        if (m) e.style.backgroundImage = "url('" + imgFix(m[1]) + "')";
+      });
+    };
+    im.onload = () => { fim = true; };
+    im.onerror = mau;
+    setTimeout(() => { if (!fim && !im.complete) mau(); }, 8000);
+    im.src = u;
+  }
   var base = (k) => {
     const p = prefs.get();
     return (k === "c" ? p.urlCanais : p.urlFilmes) || (k === "c" ? "https://canais-saimo.pages.dev/" : "https://filmes-saimo.pages.dev/");
@@ -1628,7 +1656,7 @@
     const c = h(
       "div",
       { class: "card f", onclick: () => abreAnim(c, it, fn) },
-      h("div", { class: "pi", style: it.poster ? "background-image:url('" + it.poster + "')" : "" }),
+      h("div", { class: "pi", style: it.poster ? (imgSonda(it.poster), "background-image:url('" + imgFix(it.poster) + "')") : "" }),
       pct != null ? h("div", { class: "bar" }, h("i", { style: "width:" + Math.round(pct * 100) + "%" })) : null,
       h("div", { class: "ti" }, it.title)
     );
@@ -2219,7 +2247,7 @@
   };
 
   // src/upd.js
-  var VER = "2.3.07";
+  var VER = "2.3.08";
   var D = () => window.__DREKZ || null;
   var nova = null;
   var mostrando = false;
@@ -5407,7 +5435,14 @@
       setScope(escopoAntes);
     }
     const msg = h("div", { class: "pk-msg" });
-    const foco2 = () => setTimeout(() => focusFirst(el2), 30);
+    const focoGarante = (m) => {
+      [30, 250, 900, 2200].forEach((ms) => setTimeout(() => {
+        if (!m.isConnected) return;
+        const c = document.querySelector(".f.on");
+        if (!c || !m.contains(c)) focusFirst(m);
+      }, ms));
+    };
+    const foco2 = () => focoGarante(el2);
     function avatarEl(p, cls, edita) {
       const a = h("div", { class: "pk-av " + (cls || "") });
       avatarFill(a, avatarDe(p), perfilNomeDe(p));
@@ -5961,7 +5996,11 @@
     };
     m.append(h("div", { class: "pk-w pk-sm pk-in2" }, h("div", { class: "pk-t" }, "Digite o PIN"), h("div", { class: "pk-s" }, "Esta \u00e1rea \u00e9 protegida neste perfil."), pts, info, h("div", { class: "pk-pad" }, ["1", "2", "3", "4", "5", "6", "7", "8", "9", "\u2039", "0", "\u232b"].map((t) => h("div", { class: "k f", onclick: () => tecla(t) }, t)))));
     pinta();
-    setTimeout(() => focusFirst(m), 30);
+    [30, 250, 900, 2200].forEach((ms) => setTimeout(() => {
+      if (!m.isConnected) return;
+      const c = document.querySelector(".f.on");
+      if (!c || !m.contains(c)) focusFirst(m);
+    }, ms));
   }
   function iniciaPerfis() {
     const o = pfLer();
@@ -6852,7 +6891,7 @@
       m.append(hero);
       detalhes(it).then(() => {
         if (!hero.isConnected) return;
-        if (it.fundo) bg.style.backgroundImage = "url('" + it.fundo + "')";
+        if (it.fundo) bg.style.backgroundImage = "url('" + imgFix(it.fundo) + "')";
         sn.textContent = it.sinopse || "";
         if (it.ano) mt.textContent = [it.ano, mt.textContent].join("  \xB7  ");
       }).catch(() => {
@@ -6957,9 +6996,9 @@
         if (!metaEl.isConnected) return;
         metaEl.textContent = metaTxt();
         sinEl.textContent = it.sinopse || "";
-        if (it.fundo) bg.style.backgroundImage = "url('" + it.fundo + "')";
+        if (it.fundo) bg.style.backgroundImage = "url('" + imgFix(it.fundo) + "')";
         const po = m.querySelector(".po");
-        if (po && it.poster && !po.style.backgroundImage) po.style.backgroundImage = "url('" + it.poster + "')";
+        if (po && it.poster && !po.style.backgroundImage) po.style.backgroundImage = "url('" + imgFix(it.poster) + "')";
       }).catch(() => {
       });
       if (!it.serie) fontesFilme(it).catch(() => {
@@ -7351,8 +7390,8 @@
       if (!hero.isConnected) return;
       pinta0();
       sin.textContent = it.sinopse || "";
-      if (it.fundo) bg.style.backgroundImage = "url('" + it.fundo + "')";
-      if (it.poster && !po.style.backgroundImage) po.style.backgroundImage = "url('" + it.poster + "')";
+      if (it.fundo) bg.style.backgroundImage = "url('" + imgFix(it.fundo) + "')";
+      if (it.poster && !po.style.backgroundImage) po.style.backgroundImage = "url('" + imgFix(it.poster) + "')";
     }).catch(() => {
     });
     const fav = h("div", { class: "btn f", onclick: () => {
