@@ -8,6 +8,8 @@ const falha=(m)=>{falhas.push(m);console.log('FALHA:',m)};
 (async()=>{
  // 1) sintaxe do núcleo
  try{cp.execSync('node --check v2/drekz2.js',{cwd:__dirname+'/../..'})}catch(e){falha('v2/drekz2.js com erro de sintaxe')}
+ // 1b) config.xml da Samsung precisa ser XML valido
+ try{cp.execSync('python3 -c "import xml.dom.minidom as m;d=m.parse(\'fonte/samsung/config.xml\');assert d.documentElement.getAttribute(\'version\')"',{cwd:__dirname+'/../..'})}catch(e){falha('fonte/samsung/config.xml invalido')}
  // 2) Controle: carrega nos dois modos e clica em todas as abas, sem erro de script
  const b=await chromium.launch();
  for(const q of ['?emb=1','']){

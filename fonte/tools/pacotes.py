@@ -10,7 +10,7 @@ S = os.path.join(U, 'fonte', 'samsung')
 def sub(path, pat, rep):
     t = open(path, encoding='utf-8', newline='').read(); n = re.sub(pat, rep, t, 1)
     open(path, 'w', encoding='utf-8', newline='').write(n)
-sub(os.path.join(S, 'config.xml'), r'version="[^"]+"', 'version="%s"' % ver)
+sub(os.path.join(S, 'config.xml'), r'(<widget[^>]*?\sversion=")[^"]+(")', r'\g<1>%s\g<2>' % ver)
 sub(os.path.join(S, 'index.html'), r'var EMB=\d+', 'var EMB=%s' % build)
 shutil.copy(os.path.join(U, 'v2', 'drekz2.js'), os.path.join(S, 'drekz-tv.js'))
 def zipdir(destino, pasta, itens=None):
