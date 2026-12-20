@@ -560,7 +560,7 @@
     { n: "Netflix", id: "8", c: "#e50914" },
     { n: "Prime Video", id: "119|9", c: "#00a8e1" },
     { n: "Disney+", id: "337", c: "#2b59ff" },
-    { n: "Max", id: "1899|384", c: "#8d73ff" },
+    { n: "Max", id: "1899|384", c: "#FF6B4A" },
     { n: "Paramount+", id: "531", c: "#1e7bff" },
     { n: "Apple TV+", id: "350|2", c: "#9aa3b8" },
     { n: "Globoplay", id: "307", c: "#ff5a1f" },
