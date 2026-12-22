@@ -1,1 +1,1 @@
-{"build": 218, "versao": "2.3.08", "notas": "Corrige seletor do PIN, cartazes com rota alternativa quando o TMDB bloqueia, tela de login com visual novo", "arquivo": "drekz2.js", "tamanho": 417255}
+{"build": 219, "versao": "2.3.09", "notas": "Transmitir para TV sem o app (DLNA) e espelhar a tela pelo celular", "arquivo": "drekz2.js", "tamanho": 419369}

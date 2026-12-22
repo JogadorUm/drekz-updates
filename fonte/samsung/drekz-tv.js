@@ -2247,7 +2247,7 @@
   };
 
   // src/upd.js
-  var VER = "2.3.08";
+  var VER = "2.3.09";
   var D = () => window.__DREKZ || null;
   var nova = null;
   var mostrando = false;
@@ -3251,6 +3251,7 @@
   var ICO = {
     chev: sv('<path d="M15 5l-7 7 7 7"/>', ' stroke-width="2.2"'),
     clock: sv('<path d="M12 6v6l4 2"/><circle cx="12" cy="12" r="9"/>'),
+    cast: sv('<path d="M3 8V6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6"/><path d="M3 12a8 8 0 0 1 8 8M3 16a4 4 0 0 1 4 4M3 20h.01"/>'),
     cc: sv('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 11h4M13 11h4M7 15h2M12 15h5"/>'),
     list: sv('<path d="M4 6h16M4 12h16M4 18h10"/>'),
     next: sv('<path d="M5 5l9 7-9 7zM17 5v14"/>', ' stroke-width="2.2"'),
@@ -3334,7 +3335,7 @@
     const ep = S.serie && S.seasons && (S.seasons.find((x) => x.n === S.s) || { eps: [] }).eps.find((x) => x.n === S.e);
     const sub = S.serie ? "Temporada " + S.s + " \xB7 Epis\xF3dio " + S.e + (ep && epNome(S.s, ep) ? " \xB7 " + epNome(S.s, ep) : "") : "";
     const w = h("div", { class: "pbw" }, h("div", { class: "pb" }, h("div", { class: "bf" }), h("i")), h("div", { class: "th" }), h("div", { class: "bub" }));
-    const left = h("div", { class: "g" }, bt(ICO.clock, "Velocidade (" + spd + "x)", speedMenu, "bsp"), bt(ICO.cc, "\xC1udio e legendas", audPanel)), right = h("div", { class: "g" });
+    const left = h("div", { class: "g" }, bt(ICO.clock, "Velocidade (" + spd + "x)", speedMenu, "bsp"), bt(ICO.cc, "\xC1udio e legendas", audPanel), window.DrekzExo && window.DrekzExo.dlnaBusca ? bt(ICO.cast, "Transmitir", transmitir) : null), right = h("div", { class: "g" });
     if (S.serie) {
       if (!TC()) {
         const sk2 = bt(ICO.next, "Pular abertura", () => {
@@ -3503,6 +3504,42 @@
         toast(e.message || "N\u00e3o consegui baixar a legenda.");
       }
     } })));
+  }
+  function transmitir() {
+    const E = window.DrekzExo;
+    if (!E || !E.dlnaBusca) return toast("Transmitir precisa do app Drekz Connect atualizado.");
+    let url = "", ua = "", ref = "";
+    if (S.kind === "live") {
+      const v = S.ch && S.ch.variants && S.ch.variants[S.vi];
+      if (v) { url = v.url; ua = v.userAgent || ""; ref = v.referer || ""; }
+    } else if (S.srcs) url = S.srcs[S.si] || "";
+    if (!url || /^embed:/.test(url)) return toast("Esta fonte n\u00e3o pode ser transmitida. Tente outra fonte.");
+    const titulo = (S.it && S.it.title) || S.titulo || (S.ch && S.ch.name) || "Drekz TV";
+    clearTimeout(osdT);
+    toast("Procurando TVs na sua rede Wi-Fi...");
+    try { E.dlnaBusca(); } catch (e) { return toast("N\u00e3o consegui procurar TVs."); }
+    setTimeout(() => {
+      let tvs = [];
+      try { tvs = JSON.parse(E.dlnaLista()).tvs || []; } catch (e) {}
+      const L = tvs.map((d) => ({
+        t: d.n,
+        s: "Toque para transmitir",
+        fn: () => {
+          toast("Enviando para " + d.n + "...");
+          setTimeout(() => {
+            let r = "Falhou";
+            try { r = E.dlnaEnviar(d.c, url, ua, ref, titulo); } catch (e) { r = String(e && e.message || e); }
+            if (r === "ok") {
+              try { pl.pause && pl.pause(); } catch (e) {}
+              toast("Tocando em " + d.n + ". O celular fica como ponte: mantenha-o ligado e no Wi-Fi.");
+            } else toast("N\u00e3o deu para transmitir: " + r);
+          }, 50);
+        }
+      }));
+      if (!L.length) L.push({ t: "Nenhuma TV encontrada", s: "O celular e a TV precisam estar no mesmo Wi-Fi e a TV ligada" });
+      L.push({ t: "Espelhar a tela do celular", s: "Miracast / Smart View / Chromecast: abre as configura\u00e7\u00f5es", fn: () => { try { E.espelhar(); } catch (e) {} } });
+      modal("Transmitir para a TV", L);
+    }, 4300);
   }
   function audPanel() {
     const p = h("div", { class: "pnl aud" });
