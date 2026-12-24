@@ -1,1 +1,1 @@
-{"build": 219, "versao": "2.3.09", "notas": "Transmitir para TV sem o app (DLNA) e espelhar a tela pelo celular", "arquivo": "drekz2.js", "tamanho": 419369}
+{"build": 220, "versao": "2.3.10", "notas": "Corrige erros de promessa do player (play interrompido, fonte sem endereco)", "arquivo": "drekz2.js", "tamanho": 419551}

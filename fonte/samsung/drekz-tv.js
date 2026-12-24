@@ -2008,6 +2008,7 @@
       const v = this.v;
       this.stop();
       const tk = ++this.tk;
+      if (!s || !s.url) throw new Error("Fonte sem endere\xE7o de v\xEDdeo");
       if (location.protocol === "https:" && /^http:/i.test(s.url)) s = __spreadProps(__spreadValues({}, s), { url: s.url.replace(/^http:/i, "https:") });
       try {
         v.muted = false;
@@ -2063,7 +2064,12 @@
       this.v.pause();
     }
     resume() {
-      this.v.play();
+      try {
+        const p = this.v.play();
+        p && p.catch && p.catch(() => {
+        });
+      } catch (e) {
+      }
     }
     seek(t) {
       try {
@@ -2247,7 +2253,7 @@
   };
 
   // src/upd.js
-  var VER = "2.3.09";
+  var VER = "2.3.10";
   var D = () => window.__DREKZ || null;
   var nova = null;
   var mostrando = false;
