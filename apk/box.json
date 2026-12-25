@@ -1,1 +1,1 @@
-{"codigo": 234, "versao": "2.3.10", "notas": "Corrige erros de promessa do player (play interrompido, fonte sem endereco)", "arquivo": "apk/DrekzTV-Box.apk", "tamanho": 6303230}
+{"codigo": 235, "versao": "2.3.11", "notas": "Ranking de fontes mais justo: dominio normalizado, decaimento de 7 dias, travas leves, ignora offline", "arquivo": "apk/DrekzTV-Box.apk", "tamanho": 6303696}

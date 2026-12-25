@@ -55,7 +55,7 @@
             } else if (S.srcs) {
               o.fonte = S.si + 1;
               o.host = host2(S.srcs[S.si]);
-              if (ms > 4e3) hostRep.marca(o.host, false);
+              if (ms > 8e3) hostRep.marca(o.host, false, 0.5);
             }
             track("trava", o);
           }
@@ -1231,7 +1231,7 @@
         if (!S || my !== S.tok) return;
         S.si = j;
         S.vok = true;
-        hostRep.marca(host2(S.srcs[j]), Date.now() - t0 < 9e3);
+        Date.now() - t0 < 9e3 ? hostRep.marca(host2(S.srcs[j]), true) : hostRep.marca(host2(S.srcs[j]), false, 0.5);
         fonteOk.set(fk, S.srcs[j]);
         track("vod_ok", { tipo: S.serie ? "serie" : "filme", fonte: j + 1, ms: Date.now() - t0, eng: pl.act === pl.nat ? "nativo" : "web", host: host2(S.srcs[j]) });
         $("#pl").classList.remove("buf");

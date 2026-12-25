@@ -474,23 +474,50 @@
     wr("fok", a);
   } };
   var hostRep = {
-    nota(h2) {
-      const a = rd("hrep", {})[h2] || [0, 0];
-      return (a[1] + 1) / (a[0] + a[1] + 2);
-    },
-    // 0 = ótima, 1 = péssima, 0.5 = sem dados
-    marca(h2, ok) {
-      if (!h2) return;
-      const a = rd("hrep", {}), x = a[h2] || [0, 0];
-      x[ok ? 0 : 1]++;
-      if (x[0] + x[1] > 24) {
-        x[0] = Math.floor(x[0] / 2);
-        x[1] = Math.floor(x[1] / 2);
+    // Reputacao por dominio (sem porta e sem subdominios com hash), com decaimento de 7 dias.
+    chave(h2) {
+      let h = String(h2 || "").toLowerCase().replace(/:\d+$/, "");
+      if (!h || h === "?") return "";
+      if (/^\d+\.\d+\.\d+\.\d+$/.test(h)) return h;
+      const p = h.split(".");
+      if (p.length > 2) {
+        const n = p.length >= 3 && p[p.length - 1].length === 2 && /^(com|net|org|co|gov|edu)$/.test(p[p.length - 2]) ? 3 : 2;
+        return p.slice(-n).join(".");
       }
-      a[h2] = x;
+      return h;
+    },
+    ler(k) {
+      const x = rd("hrep2", {})[k];
+      if (!x) return { g: 0, b: 0, t: 0 };
+      const f = Math.pow(0.5, (Date.now() - (x.t || 0)) / 6048e5);
+      return { g: x.g * f, b: x.b * f, t: x.t };
+    },
+    // 0 = otima, 1 = pessima, 0.5 = sem dados suficientes
+    nota(h2) {
+      const k = this.chave(h2);
+      if (!k) return 0.5;
+      const x = this.ler(k);
+      if (x.g + x.b < 3) return 0.5;
+      return (x.b + 1) / (x.g + x.b + 2);
+    },
+    marca(h2, ok, peso) {
+      const k = this.chave(h2);
+      if (!k) return;
+      try {
+        if (navigator.onLine === false) return;
+      } catch (e) {
+      }
+      const a = rd("hrep2", {}), x = this.ler(k);
+      if (ok) x.g += 1;
+      else x.b += peso || 1;
+      x.t = Date.now();
+      a[k] = { g: Math.round(x.g * 100) / 100, b: Math.round(x.b * 100) / 100, t: x.t };
       const ks = Object.keys(a);
-      if (ks.length > 150) delete a[ks[0]];
-      wr("hrep", a);
+      if (ks.length > 120) {
+        ks.sort((p, q) => (a[p].t || 0) - (a[q].t || 0));
+        for (let n = 0; n < ks.length - 120; n++) delete a[ks[n]];
+      }
+      wr("hrep2", a);
     }
   };
   var cache = { get: rd, set: wr };
@@ -2253,7 +2280,7 @@
   };
 
   // src/upd.js
-  var VER = "2.3.10";
+  var VER = "2.3.11";
   var D = () => window.__DREKZ || null;
   var nova = null;
   var mostrando = false;
@@ -2836,7 +2863,7 @@
             } else if (S.srcs) {
               o.fonte = S.si + 1;
               o.host = host2(S.srcs[S.si]);
-              if (ms > 4e3) hostRep.marca(o.host, false);
+              if (ms > 8e3) hostRep.marca(o.host, false, 0.5);
             }
             track("trava", o);
           }
@@ -4012,7 +4039,7 @@
         if (!S || my !== S.tok) return;
         S.si = j;
         S.vok = true;
-        hostRep.marca(host2(S.srcs[j]), Date.now() - t0 < 9e3);
+        Date.now() - t0 < 9e3 ? hostRep.marca(host2(S.srcs[j]), true) : hostRep.marca(host2(S.srcs[j]), false, 0.5);
         fonteOk.set(fk, S.srcs[j]);
         track("vod_ok", { tipo: S.serie ? "serie" : "filme", fonte: j + 1, ms: Date.now() - t0, eng: pl.act === pl.nat ? "nativo" : "web", host: host2(S.srcs[j]) });
         $("#pl").classList.remove("buf");
