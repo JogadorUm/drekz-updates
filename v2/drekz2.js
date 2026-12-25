@@ -2280,7 +2280,7 @@
   };
 
   // src/upd.js
-  var VER = "2.3.12";
+  var VER = "2.3.13";
   var D = () => window.__DREKZ || null;
   var nova = null;
   var mostrando = false;
@@ -4041,7 +4041,7 @@
         S.vok = true;
         Date.now() - t0 < 9e3 ? hostRep.marca(host2(S.srcs[j]), true) : hostRep.marca(host2(S.srcs[j]), false, 0.5);
         fonteOk.set(fk, S.srcs[j]);
-        track("vod_ok", { tipo: S.serie ? "serie" : "filme", fonte: j + 1, ms: Date.now() - t0, eng: pl.act === pl.nat ? "nativo" : "web", host: host2(S.srcs[j]) });
+        track("vod_ok", { sr: S.serie && S.it ? S.it.id : void 0, ep: S.serie ? "T" + S.s + "E" + S.e : void 0, tipo: S.serie ? "serie" : "filme", fonte: j + 1, ms: Date.now() - t0, eng: pl.act === pl.nat ? "nativo" : "web", host: host2(S.srcs[j]) });
         $("#pl").classList.remove("buf");
         if (spd !== 1) pl.speed(spd);
         aplicaSub();
@@ -4051,7 +4051,7 @@
       } catch (e) {
         if (!S || my !== S.tok || e.message === "cancelado") return;
         hostRep.marca(host2(S.srcs[j]), false);
-        track("vod_falha", { tipo: S.serie ? "serie" : "filme", fonte: j + 1, ms: Date.now() - t0, host: host2(S.srcs[j]), msg: e.message });
+        track("vod_falha", { sr: S.serie && S.it ? S.it.id : void 0, ep: S.serie ? "T" + S.s + "E" + S.e : void 0, tipo: S.serie ? "serie" : "filme", fonte: j + 1, ms: Date.now() - t0, host: host2(S.srcs[j]), msg: e.message });
         if (manual) {
           toast("Essa fonte n\xE3o abriu.");
           $("#pl").classList.remove("buf");
@@ -4065,7 +4065,7 @@
   }
   function erroVod(m) {
     if (!S || S.kind !== "vod" || S.restart) return;
-    track("vod_queda", { tipo: S.serie ? "serie" : "filme", fonte: S.si + 1, msg: m, pos: Math.round(S.t) });
+    track("vod_queda", { sr: S.serie && S.it ? S.it.id : void 0, ep: S.serie ? "T" + S.s + "E" + S.e : void 0, tipo: S.serie ? "serie" : "filme", fonte: S.si + 1, msg: m, pos: Math.round(S.t) });
     if (S.rt < 1) {
       S.rt++;
       S.restart = true;
