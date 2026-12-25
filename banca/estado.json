@@ -1,0 +1,56 @@
+{
+ "ciclos": 2,
+ "abertos": {
+  "js:promise: The play() request was interrupted by a call to pau": {
+   "txt": "Erro de codigo (1x, v2.3.09, versao antiga: pode ja estar corrigido): promise: The play() request was interrupted by a call to pause(). https://goo.gl/LdLk22",
+   "sev": 3,
+   "de": "logs",
+   "desde": "2026-12-25T05:05",
+   "ultimo": "2026-12-25T05:05",
+   "vezes": 2
+  }
+ },
+ "placar": {
+  "Vigia de Logs": {
+   "estrelas": 4,
+   "recentes": [
+    2,
+    2
+   ],
+   "presentes": 0
+  },
+  "Vigia de Interface e Versao": {
+   "estrelas": 4,
+   "recentes": [
+    2,
+    2
+   ],
+   "presentes": 0
+  },
+  "Supervisor": {
+   "estrelas": 2,
+   "recentes": [
+    1,
+    1
+   ],
+   "presentes": 0
+  },
+  "Gerente": {
+   "estrelas": 2,
+   "recentes": [
+    1,
+    1
+   ],
+   "presentes": 0
+  },
+  "Comunicador": {
+   "estrelas": 4,
+   "recentes": [
+    2,
+    2
+   ],
+   "presentes": 0
+  }
+ },
+ "ultimo_ciclo": "2026-12-25T05:05"
+}
