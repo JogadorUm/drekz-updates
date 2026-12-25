@@ -8,23 +8,26 @@ permissions:
 jobs:
   ciclo:
     runs-on: ubuntu-latest
+    env:
+      LOGS_TOKEN: ${{ secrets.LOGS_TOKEN }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 20 }
       - name: Logs (repositorio drekz-logs)
-        if: ${{ secrets.LOGS_TOKEN != '' }}
+        if: env.LOGS_TOKEN != ''
         uses: actions/checkout@v4
         with:
           repository: JogadorUm/drekz-logs
           token: ${{ secrets.LOGS_TOKEN }}
-          path: ../drekz-logs
+          path: drekz-logs
       - name: Rodar a banca
-        run: python3 banca/banca.py
+        run: LOGS_DIR="$GITHUB_WORKSPACE/drekz-logs" python3 banca/banca.py
       - name: Guardar relatorio
         run: |
           git config user.name "banca-drekz"
           git config user.email "banca@users.noreply.github.com"
           git add banca
           git diff --cached --quiet || git commit -m "banca: relatorio automatico"
+          git pull --rebase -q
           git push

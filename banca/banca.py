@@ -126,7 +126,7 @@ def main():
     ids = {x['id'] for x in todos}
     for x in todos:
         a = est['abertos'].get(x['id'])
-        if a: a['vezes'] += 1; a['ultimo'] = AGORA.isoformat()[:16]; a['txt'] = x['txt']
+        if a: a['vezes'] += 1; a['ultimo'] = AGORA.isoformat()[:16]; a['txt'] = x['txt']; a['sev'] = x['sev']
         else: est['abertos'][x['id']] = dict(txt=x['txt'], sev=x['sev'], de=x['de'], desde=AGORA.isoformat()[:16], ultimo=AGORA.isoformat()[:16], vezes=1)
     resolvidos = [k for k in list(est['abertos']) if k not in ids and logs_ok and not erros_papel]
     for k in resolvidos: est['abertos'].pop(k)
