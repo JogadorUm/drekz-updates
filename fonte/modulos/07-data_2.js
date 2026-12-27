@@ -362,6 +362,25 @@
       }
     } catch (e) {
     }
+    try {
+      const ids = new Set(out.map((x) => x.id));
+      const add = (L) => L.forEach((x) => {
+        if (!ids.has(x.id)) {
+          ids.add(x.id);
+          out.push(x);
+        }
+      });
+      const vp = vodListas();
+      const r = await Promise.race([vp, new Promise((ok) => setTimeout(() => ok(null), 8e3))]);
+      if (r) add(r);
+      else vp.then((L) => {
+        if (mem.fichas && mem.fichas === out) {
+          add(L);
+        }
+      }).catch(() => {
+      });
+    } catch (e) {
+    }
     if (out.length) {
       mem.fichas = out;
       return out;

@@ -134,20 +134,76 @@
     }
     return out;
   }
+  var plChave = "", plP = null;
+  function listasCarga() {
+    const L = lista(), ch = L.map((x) => x.id).join(",");
+    if (plP && ch === plChave) return plP;
+    plChave = ch;
+    return plP = (async () => {
+      const rs = await Promise.all(L.map(async (it) => {
+        let r = null;
+        try {
+          const t = await get(it.url, { timeout: 15e3 });
+          r = parseM3U(t, it.id);
+          if (r.length && r.length < 4e3) cache.set("ml_" + it.id, r);
+        } catch (e) {
+        }
+        if (!r || !r.length) r = cache.get("ml_" + it.id, []);
+        return r;
+      }));
+      const canais = [], vod = [];
+      rs.forEach((r) => r.forEach((c) => (ehVod(c) ? vod : canais).push(c)));
+      return { canais, itens: montaVod(vod) };
+    })();
+  }
   async function carregaListas() {
-    const out = [];
-    const rs = await Promise.all(lista().map(async (it) => {
-      let r = null;
-      try {
-        const t = await get(it.url, { timeout: 15e3 });
-        r = parseM3U(t, it.id);
-        if (r.length) cache.set("ml_" + it.id, r);
-      } catch (e) {
+    return (await listasCarga()).canais;
+  }
+  async function vodListas() {
+    return (await listasCarga()).itens;
+  }
+  var RE_SE = /^(.*?)[\s._\-\u2013]*\bS(\d{1,2})\s*[E\.x](\d{1,3})\b/i;
+  var RE_VOD = /(filme|movie|cinema|vod|lan[cç]amento|s[eé]rie|serie|dorama|anime|novela|temporada)/i;
+  var RE_LIVE = /(ao vivo|24 ?h|canais?\b|tv aberta|esporte|not[ií]cia)/i;
+  function ehVod(c) {
+    const g = c.grupo || "";
+    if (RE_SE.test(c.name || "")) return true;
+    const u = c.variants && c.variants[0] && c.variants[0].url || "";
+    return RE_VOD.test(g) && !RE_LIVE.test(g) && /(\.(mp4|mkv|avi|mov)(\?|$)|\/(movie|series)\/)/i.test(u);
+  }
+  var limpaT = (t) => String(t).replace(/\[[^\]]*\]|\([^)]*\)/g, " ").replace(/\b(dublado|legendado|dual|leg|dub|4k|fhd|hd|1080p|720p)\b/gi, " ").replace(/[\s._\-\u2013]+$/g, "").replace(/\s+/g, " ").trim();
+  function montaVod(L) {
+    const mp = new Map();
+    for (const c of L) {
+      const u = c.variants && c.variants[0] && c.variants[0].url;
+      if (!u) continue;
+      const m = RE_SE.exec(c.name || "");
+      const serie = !!m || /s[eé]rie|dorama|anime|novela/i.test(c.grupo || "");
+      let titulo = limpaT(m ? m[1] : c.name);
+      if (!titulo) continue;
+      const id = (m ? "s_" : "f_") + titulo;
+      let it = mp.get(id);
+      if (!it) {
+        const L1 = titulo[0].toUpperCase();
+        it = { id, title: titulo, serie: !!m, tmdb: 0, poster: c.logo || "", genres: c.grupo ? [c.grupo] : [], letra: /[A-Z]/.test(L1) ? L1 : "#", n: norm(titulo), m3u: 1, sources: [], _se: {} };
+        mp.set(id, it);
       }
-      if (!r || !r.length) r = cache.get("ml_" + it.id, []);
-      return r;
-    }));
-    rs.forEach((r) => out.push(...r));
+      if (!it.poster && c.logo) it.poster = c.logo;
+      if (m) {
+        const sn = +m[2], en = +m[3];
+        const se = it._se[sn] || (it._se[sn] = {});
+        (se[en] || (se[en] = [])).push(u);
+      } else it.sources.push(u);
+    }
+    const out = [];
+    mp.forEach((it) => {
+      if (it.serie) {
+        it.seasons = Object.keys(it._se).map(Number).sort((a, b) => a - b).map((sn) => ({ n: sn, eps: Object.keys(it._se[sn]).map(Number).sort((a, b) => a - b).map((en) => ({ n: en, title: "Epis\xF3dio " + en, sources: it._se[sn][en] })) }));
+        delete it.sources;
+      }
+      delete it._se;
+      out.push(it);
+    });
     return out;
   }
   var SUGERIDAS = [
