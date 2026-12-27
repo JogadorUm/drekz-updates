@@ -2280,7 +2280,7 @@
   };
 
   // src/upd.js
-  var VER = "2.3.14";
+  var VER = "2.3.15";
   var D = () => window.__DREKZ || null;
   var nova = null;
   var mostrando = false;
@@ -2641,7 +2641,7 @@
   function abrirEmbed(it, ctx) {
     limpa();
     const url3 = String(ctx.srcs[0]).replace(/^embed:/, ""), todos = [];
-    if (!/^https:\/\/jogadorum\.github\.io\//i.test(url3)) {
+    if (!/^https:\/\/(jogadorum\.github\.io|streambetter\.homes)\//i.test(url3)) {
       toast("Fonte n\xE3o permitida.");
       return;
     }
@@ -2653,7 +2653,7 @@
         toast(d > 0 ? "Esse \xE9 o \xFAltimo epis\xF3dio." : "Esse \xE9 o primeiro epis\xF3dio.");
         return;
       }
-      abrirEmbed(it, __spreadProps(__spreadValues({}, ctx), { srcs: n.ep.sources, titulo: it.title + " \xB7 T" + n.s + " E" + n.ep.n, s: n.s, e: n.ep.n }));
+      abrirEmbed(it, __spreadProps(__spreadValues({}, ctx), { srcs: ["embed:https://streambetter.homes/serie/" + it.tmdb + "/" + n.s + "/" + n.ep.n], titulo: it.title + " \xB7 T" + n.s + " E" + n.ep.n, s: n.s, e: n.ep.n }));
     };
     if (it.serie && ctx.s) {
       progress.set(it.id, { t: 0, d: 0, title: it.title, poster: it.poster, serie: true, s: ctx.s, e: ctx.e, season: ctx.s, episode: ctx.e, letra: it.letra, tmdb: it.tmdb });
@@ -3996,8 +3996,17 @@
     const cur2 = [...g.children].find((_, i) => S.lista[i].id === S.ch.id) || g.firstChild;
     focus(cur2);
   }
+  var sbUrl = () => S && S.serie && S.it && S.it.tmdb && S.s && S.e ? "https://streambetter.homes/serie/" + S.it.tmdb + "/" + S.s + "/" + S.e : "";
+  function abreSb() {
+    const u = sbUrl();
+    if (!u) return toast("Sem c\xF3digo TMDB para esta s\xE9rie.");
+    track("embed_sb", { sr: S.it.id, ep: "T" + S.s + "E" + S.e });
+    const it = S.it, ctx = { srcs: ["embed:" + u], titulo: S.titulo, s: S.s, e: S.e, seasons: S.seasons };
+    abrirEmbed(it, ctx);
+  }
   function fontes(oc) {
     const L = S.kind === "live" ? S.ch.variants.map((v, i) => ({ t: "Fonte " + (i + 1) + (v.quality ? " \xB7 " + v.quality : ""), s: v.url.split("/")[2], sel: i === S.vi, fn: () => sintoniza(S.ch, i, true) })) : S.srcs.map((u, i) => ({ t: "Fonte " + (i + 1), s: u.split("/")[2], sel: i === S.si, fn: () => abreVod(i, S.t, true) }));
+    if (S.kind !== "live" && sbUrl()) L.push({ t: "StreamBetter (iframe)", s: "abre em p\xE1gina embutida", fn: () => abreSb() });
     clearTimeout(osdT);
     modal("Fontes", L, oc ? { onClose: oc } : void 0);
   }
@@ -4064,7 +4073,10 @@
       }
     }
     $("#pl").classList.remove("buf");
-    toast("Nenhuma fonte abriu esse v\xEDdeo.");
+    if (sbUrl()) {
+      toast("Abrindo por p\xE1gina embutida...", 2500);
+      abreSb();
+    } else toast("Nenhuma fonte abriu esse v\xEDdeo.");
   }
   function erroVod(m) {
     if (!S || S.kind !== "vod" || S.restart) return;
