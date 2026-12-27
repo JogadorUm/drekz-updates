@@ -356,7 +356,7 @@
     }
     try {
       const ids = new Set(out.map((x) => x.id));
-      for (const x of (await catx()).itens) if (!ids.has(x.id)) {
+      for (const x of (await catx()).itens) if (!ids.has(x.id) && x.src) {
         ids.add(x.id);
         out.push(x);
       }
@@ -505,7 +505,7 @@
   async function fontesFilme(it) {
     if (it.sources && it.sources.length) return it.sources;
     await extDe(it);
-    if (it.ext) return it.sources = it.src ? [it.src] : it.ponte && it.tmdb ? ["embed:" + embedUrl(it)] : [];
+    if (it.ext) return it.sources = it.src ? [it.src] : [];
     const [B, t, M2] = await Promise.all([bases(), txt(base("f") + "filmes-" + letra(it) + ".txt"), marcas2()]);
     for (const l of t.split(/\r?\n/)) {
       const c = l.split("	");
@@ -541,7 +541,7 @@
         } catch (e) {
         }
       }
-      return it.seasons = eps.map((c, i) => ({ n: i + 1, eps: Array.from({ length: c }, (_, k2) => ({ n: k2 + 1, title: "Epis\xF3dio " + (k2 + 1), sources: it.ponte && it.tmdb ? ["embed:" + embedUrl(it, i + 1, k2 + 1)] : [] })) })).filter((s) => s.eps.length);
+      return it.seasons = eps.map((c, i) => ({ n: i + 1, eps: Array.from({ length: c }, (_, k2) => ({ n: k2 + 1, title: "Epis\xF3dio " + (k2 + 1), sources: [] })) })).filter((s) => s.eps.length);
     }
     const L = letra(it), bp = bases();
     const idx = await txt(base("f") + "series-" + L + ".txt");

@@ -1194,7 +1194,7 @@
     modal("Fontes", L, oc ? { onClose: oc } : void 0);
   }
   async function abrirVod(it, ctx) {
-    if (ctx.srcs && /^embed:/.test(ctx.srcs[0])) return abrirEmbed(it, ctx);
+    if (ctx.srcs && /^embed:/.test(ctx.srcs[0])) return toast("Fonte indispon\xEDvel.");
     S = { kind: "vod", it, serie: !!it.serie, srcs: (() => {
       const f = peneira(ctx.srcs);
       return f.length ? f : ctx.srcs;
