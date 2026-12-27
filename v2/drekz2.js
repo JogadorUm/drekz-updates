@@ -854,10 +854,19 @@
   var CATS = ["TV Aberta", "Filmes e S\xE9ries", "Esportes", "Not\xEDcias", "Infantil", "Document\xE1rios", "Pluto TV", "24 Horas", "Variedades", "Mais canais"];
   var mem = {};
   var tx = {};
+  var ESPELHOS = [["https://canais-saimo.pages.dev/", "https://mix-canais.pages.dev/"], ["https://filmes-saimo.pages.dev/", "https://mix-filmes.pages.dev/"]];
+  var espelho = (u) => {
+    for (const [a, b] of ESPELHOS) if (String(u).indexOf(a) === 0) return b + String(u).slice(a.length);
+    return "";
+  };
   function txt(u) {
     const e = tx[u];
     if (e && Date.now() - e.t < 18e5) return e.p;
-    const p = get(u, { timeout: 2e4 });
+    const p = get(u, { timeout: 2e4 }).catch((err) => {
+      const alt = espelho(u);
+      if (!alt) throw err;
+      return get(alt, { timeout: 2e4 });
+    });
     tx[u] = { t: Date.now(), p };
     p.catch(() => {
       delete tx[u];
@@ -970,7 +979,7 @@
     }).catch(() => {
     }) : mem.listas = []]);
     try {
-      const t = await get(base("c") + "catalogo.txt");
+      const t = await txt(base("c") + "catalogo.txt");
       const r = parseCanais(t);
       if (r.length) {
         cache.set("canais", r);
@@ -1139,7 +1148,7 @@
     if (mem.fichas) return mem.fichas;
     const out = [];
     try {
-      const t = await get(base("f") + "fichas.txt");
+      const t = await txt(base("f") + "fichas.txt");
       for (const l of t.split(/\r?\n/)) {
         const o = l.split("	");
         if (o.length < 5) continue;
@@ -1199,7 +1208,7 @@
   async function destaquesBruto() {
     if (mem.dest) return mem.dest;
     try {
-      const t = await get(base("f") + "destaques.txt");
+      const t = await txt(base("f") + "destaques.txt");
       const rails = [];
       let r = null, capa = IMG + "w342";
       for (let l of t.split(/\r?\n/)) {
@@ -2280,7 +2289,7 @@
   };
 
   // src/upd.js
-  var VER = "2.3.19";
+  var VER = "2.3.20";
   var D = () => window.__DREKZ || null;
   var nova = null;
   var mostrando = false;
