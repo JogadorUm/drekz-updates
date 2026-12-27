@@ -707,6 +707,20 @@
     }
     return out;
   }
+  var SUGERIDAS = [
+    ["IPTV Brasil (iptv-org)", "https://iptv-org.github.io/iptv/countries/br.m3u"],
+    ["Free-TV", "https://raw.githubusercontent.com/Free-TV/IPTV/master/playlist.m3u8"],
+    ["Pluto TV Brasil", "https://raw.githubusercontent.com/Llorchico/Pluto/refs/heads/main/pluto_br.m3u"],
+    ["Brazuka \xB7 Filmes e S\xE9ries", "https://raw.githubusercontent.com/xKzin/IPTV-Brazuka/refs/heads/main/Filmes%20e%20S%C3%A9ries.m3u"],
+    ["Brazuka \xB7 Canais", "https://raw.githubusercontent.com/xKzin/IPTV-Brazuka/refs/heads/main/IPTV-Brazuka.m3u"],
+    ["Brasil \xB7 Canais", "https://raw.githubusercontent.com/Ramys/Iptv-Brasil-2027/refs/heads/master/Canais.m3u8"],
+    ["Brasil \xB7 Filmes e S\xE9ries 1", "https://raw.githubusercontent.com/Ramys/Iptv-Brasil-2027/refs/heads/master/Filmes-Series.m3u8"],
+    ["Brasil \xB7 Filmes e S\xE9ries 2", "https://raw.githubusercontent.com/Ramys/Iptv-Brasil-2027/refs/heads/master/Filmes-Series-2.m3u8"],
+    ["Whale TV", "https://raw.githubusercontent.com/Llorchico/Whale_TV/refs/heads/main/whaletv.m3u"],
+    ["Lista IPTV", "https://raw.githubusercontent.com/Lu-a-png/Lista-IPTV/refs/heads/main/Canais.m3u"],
+    ["Doramas", "https://raw.githubusercontent.com/DEViana97/DEVianaFlix/refs/heads/main/listas/Filmes-Series/SERIES_DORAMA.m3u"],
+    ["Crunchyroll", "https://raw.githubusercontent.com/DEViana97/DEVianaFlix/refs/heads/main/listas/Filmes-Series/SERIES_CRUNCHYROLL.m3u"]
+  ];
   function telaListas(m) {
     const st = h("div", { class: "vazio", style: "padding:6px 8px 14px" }, "");
     const ls = h("div", { class: "ct-ls" });
@@ -747,6 +761,12 @@
       { class: "ct" },
       h("div", { class: "ct-h" }, h("div", { class: "ct-av" }, "M3U"), h("div", { class: "ct-hi" }, h("div", { class: "ct-n" }, "Minhas listas"), cnt)),
       h("div", { class: "ct-c" }, h("div", { class: "ct-ct" }, "Adicionar lista"), h("div", { class: "ct-tx" }, "Cole o endere\xE7o de uma lista M3U sua. Ela fica salva na sua conta e aparece nos seus outros aparelhos."), inp, btn2("Adicionar lista", add, 1), st),
+      h("div", { class: "ct-c" }, h("div", { class: "ct-ct" }, "Listas sugeridas"), h("div", { class: "ct-tx" }, "Listas p\xFAblicas indicadas pela equipe do Saimo. Toque para adicionar."), ...SUGERIDAS.map(([nm, u]) => h("div", { class: "ct-r f", onclick: async () => {
+        st.textContent = "Conferindo " + nm + "...";
+        const r = await adicionaLista(u);
+        st.textContent = r.msg;
+        if (r.ok) desenha();
+      } }, h("div", { class: "ct-rt" }, nm), h("div", { class: "ct-rm" }, "Adicionar")))),
       h("div", { class: "ct-c" }, h("div", { class: "ct-ct" }, "Suas listas"), ls),
       h("div", { class: "ct-tx ct-leg" }, "O Drekz n\xE3o fornece nem hospeda canais: voc\xEA \xE9 respons\xE1vel pelo conte\xFAdo das listas que adicionar."),
       h("div", { class: "ct-r f", onclick: () => window.__drekz.go("ajustes") }, h("div", { class: "ct-rt" }, "Voltar"), h("div", { class: "ct-ch" }, "\u2039"))
@@ -2290,7 +2310,7 @@
   };
 
   // src/upd.js
-  var VER = "2.3.21";
+  var VER = "2.3.22";
   var D = () => window.__DREKZ || null;
   var nova = null;
   var mostrando = false;
