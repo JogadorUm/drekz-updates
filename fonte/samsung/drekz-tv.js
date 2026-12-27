@@ -594,7 +594,24 @@
     } catch (e) {
     }
   };
+  var semeou = false;
+  function semeia() {
+    if (semeou) return;
+    semeou = true;
+    try {
+      if (localStorage.getItem("drekz2_sem1")) return;
+      const m = mapa();
+      SUGERIDAS.forEach(([nm, u]) => {
+        const id = hash(u);
+        if (!m[id]) m[id] = { t: 1, on: 1, url: u, nome: nm };
+      });
+      grava(m);
+      localStorage.setItem("drekz2_sem1", "1");
+    } catch (e) {
+    }
+  }
   var lista = () => {
+    semeia();
     const m = mapa();
     return Object.keys(m).filter((k) => m[k].on).map((k) => ({ id: k, url: m[k].url, nome: m[k].nome }));
   };
@@ -694,7 +711,7 @@
   }
   async function carregaListas() {
     const out = [];
-    for (const it of lista()) {
+    const rs = await Promise.all(lista().map(async (it) => {
       let r = null;
       try {
         const t = await get(it.url, { timeout: 15e3 });
@@ -703,8 +720,9 @@
       } catch (e) {
       }
       if (!r || !r.length) r = cache.get("ml_" + it.id, []);
-      out.push(...r);
-    }
+      return r;
+    }));
+    rs.forEach((r) => out.push(...r));
     return out;
   }
   var SUGERIDAS = [
@@ -761,7 +779,7 @@
       { class: "ct" },
       h("div", { class: "ct-h" }, h("div", { class: "ct-av" }, "M3U"), h("div", { class: "ct-hi" }, h("div", { class: "ct-n" }, "Minhas listas"), cnt)),
       h("div", { class: "ct-c" }, h("div", { class: "ct-ct" }, "Adicionar lista"), h("div", { class: "ct-tx" }, "Cole o endere\xE7o de uma lista M3U sua. Ela fica salva na sua conta e aparece nos seus outros aparelhos."), inp, btn2("Adicionar lista", add, 1), st),
-      h("div", { class: "ct-c" }, h("div", { class: "ct-ct" }, "Listas sugeridas"), h("div", { class: "ct-tx" }, "Listas p\xFAblicas indicadas pela equipe do Saimo. Toque para adicionar."), ...SUGERIDAS.map(([nm, u]) => h("div", { class: "ct-r f", onclick: async () => {
+      h("div", { class: "ct-c" }, h("div", { class: "ct-ct" }, "Listas sugeridas"), h("div", { class: "ct-tx" }, "Listas p\xFAblicas indicadas pela equipe do Saimo. J\xE1 v\xEAm ativas; se voc\xEA remover alguma, toque para adicionar de novo."), ...SUGERIDAS.map(([nm, u]) => h("div", { class: "ct-r f", onclick: async () => {
         st.textContent = "Conferindo " + nm + "...";
         const r = await adicionaLista(u);
         st.textContent = r.msg;
@@ -2314,7 +2332,7 @@
   };
 
   // src/upd.js
-  var VER = "2.3.27";
+  var VER = "2.3.28";
   var D = () => window.__DREKZ || null;
   var nova = null;
   var mostrando = false;
