@@ -34,7 +34,7 @@
         toast(d > 0 ? "Esse \xE9 o \xFAltimo epis\xF3dio." : "Esse \xE9 o primeiro epis\xF3dio.");
         return;
       }
-      abrirEmbed(it, __spreadProps(__spreadValues({}, ctx), { srcs: ["embed:https://streambetter.homes/serie/" + it.tmdb + "/" + n.s + "/" + n.ep.n], titulo: it.title + " \xB7 T" + n.s + " E" + n.ep.n, s: n.s, e: n.ep.n }));
+      abrirEmbed(it, __spreadProps(__spreadValues({}, ctx), { srcs: ["embed:https://streambetter.homes/serie/" + it.tmdb + "/" + n.s + "/" + n.ep.n + "/"], titulo: it.title + " \xB7 T" + n.s + " E" + n.ep.n, s: n.s, e: n.ep.n }));
     };
     if (it.serie && ctx.s) {
       progress.set(it.id, { t: 0, d: 0, title: it.title, poster: it.poster, serie: true, s: ctx.s, e: ctx.e, season: ctx.s, episode: ctx.e, letra: it.letra, tmdb: it.tmdb });

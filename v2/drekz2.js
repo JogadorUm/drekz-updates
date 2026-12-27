@@ -2314,7 +2314,7 @@
   };
 
   // src/upd.js
-  var VER = "2.3.23";
+  var VER = "2.3.24";
   var D = () => window.__DREKZ || null;
   var nova = null;
   var mostrando = false;
@@ -2687,7 +2687,7 @@
         toast(d > 0 ? "Esse \xE9 o \xFAltimo epis\xF3dio." : "Esse \xE9 o primeiro epis\xF3dio.");
         return;
       }
-      abrirEmbed(it, __spreadProps(__spreadValues({}, ctx), { srcs: ["embed:https://streambetter.homes/serie/" + it.tmdb + "/" + n.s + "/" + n.ep.n], titulo: it.title + " \xB7 T" + n.s + " E" + n.ep.n, s: n.s, e: n.ep.n }));
+      abrirEmbed(it, __spreadProps(__spreadValues({}, ctx), { srcs: ["embed:https://streambetter.homes/serie/" + it.tmdb + "/" + n.s + "/" + n.ep.n + "/"], titulo: it.title + " \xB7 T" + n.s + " E" + n.ep.n, s: n.s, e: n.ep.n }));
     };
     if (it.serie && ctx.s) {
       progress.set(it.id, { t: 0, d: 0, title: it.title, poster: it.poster, serie: true, s: ctx.s, e: ctx.e, season: ctx.s, episode: ctx.e, letra: it.letra, tmdb: it.tmdb });
@@ -4030,18 +4030,25 @@
     const cur2 = [...g.children].find((_, i) => S.lista[i].id === S.ch.id) || g.firstChild;
     focus(cur2);
   }
-  var sbUrl = (alt) => S && S.it && S.it.tmdb ? (S.serie ? S.s && S.e ? "https://streambetter.homes/serie/" + S.it.tmdb + "/" + S.s + "/" + S.e : "" : "https://streambetter.homes/filme/" + S.it.tmdb) + (alt ? "/" : "") : "";
+  var sbUrl = (alt) => {
+    if (!S || !S.it || !S.it.tmdb) return "";
+    const sr = !!S.serie;
+    if (sr && !(S.s && S.e)) return "";
+    const pre = alt === 2 ? sr ? "s" : "v" : sr ? "serie" : "filme";
+    return "https://streambetter.homes/" + pre + "/" + S.it.tmdb + (sr ? "/" + S.s + "/" + S.e : "") + (alt === 1 ? "" : "/");
+  };
   function abreSb(alt) {
     const u = sbUrl(alt);
     if (!u) return toast("Sem c\xF3digo TMDB para este t\xEDtulo.");
-    track("embed_sb", { sr: S.it.id, ep: S.serie ? "T" + S.s + "E" + S.e : void 0, alt: alt ? 1 : void 0 });
+    track("embed_sb", { sr: S.it.id, ep: S.serie ? "T" + S.s + "E" + S.e : void 0, alt: alt || void 0 });
     const it = S.it, ctx = { srcs: ["embed:" + u], titulo: S.titulo, s: S.s, e: S.e, seasons: S.seasons };
     abrirEmbed(it, ctx);
   }
   function fontes(oc) {
     const L = S.kind === "live" ? S.ch.variants.map((v, i) => ({ t: "Fonte " + (i + 1) + (v.quality ? " \xB7 " + v.quality : ""), s: v.url.split("/")[2], sel: i === S.vi, fn: () => sintoniza(S.ch, i, true) })) : S.srcs.map((u, i) => ({ t: "Fonte " + (i + 1), s: u.split("/")[2], sel: i === S.si, fn: () => abreVod(i, S.t, true) }));
     if (S.kind !== "live" && sbUrl()) L.push({ t: "StreamBetter (iframe)", s: "abre em p\xE1gina embutida", fn: () => abreSb() })
-    if (S.kind !== "live" && sbUrl()) L.push({ t: "StreamBetter (alternativo)", s: "se o outro n\xE3o abrir", fn: () => abreSb(true) });
+    if (S.kind !== "live" && sbUrl()) L.push({ t: "StreamBetter (sem barra)", s: "se o outro n\xE3o abrir", fn: () => abreSb(1) });
+    if (S.kind !== "live" && sbUrl()) L.push({ t: "StreamBetter (espelho)", s: "caminho alternativo", fn: () => abreSb(2) });
     clearTimeout(osdT);
     modal("Fontes", L, oc ? { onClose: oc } : void 0);
   }

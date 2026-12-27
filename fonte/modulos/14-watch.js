@@ -1188,18 +1188,25 @@
     const cur2 = [...g.children].find((_, i) => S.lista[i].id === S.ch.id) || g.firstChild;
     focus(cur2);
   }
-  var sbUrl = (alt) => S && S.it && S.it.tmdb ? (S.serie ? S.s && S.e ? "https://streambetter.homes/serie/" + S.it.tmdb + "/" + S.s + "/" + S.e : "" : "https://streambetter.homes/filme/" + S.it.tmdb) + (alt ? "/" : "") : "";
+  var sbUrl = (alt) => {
+    if (!S || !S.it || !S.it.tmdb) return "";
+    const sr = !!S.serie;
+    if (sr && !(S.s && S.e)) return "";
+    const pre = alt === 2 ? sr ? "s" : "v" : sr ? "serie" : "filme";
+    return "https://streambetter.homes/" + pre + "/" + S.it.tmdb + (sr ? "/" + S.s + "/" + S.e : "") + (alt === 1 ? "" : "/");
+  };
   function abreSb(alt) {
     const u = sbUrl(alt);
     if (!u) return toast("Sem c\xF3digo TMDB para este t\xEDtulo.");
-    track("embed_sb", { sr: S.it.id, ep: S.serie ? "T" + S.s + "E" + S.e : void 0, alt: alt ? 1 : void 0 });
+    track("embed_sb", { sr: S.it.id, ep: S.serie ? "T" + S.s + "E" + S.e : void 0, alt: alt || void 0 });
     const it = S.it, ctx = { srcs: ["embed:" + u], titulo: S.titulo, s: S.s, e: S.e, seasons: S.seasons };
     abrirEmbed(it, ctx);
   }
   function fontes(oc) {
     const L = S.kind === "live" ? S.ch.variants.map((v, i) => ({ t: "Fonte " + (i + 1) + (v.quality ? " \xB7 " + v.quality : ""), s: v.url.split("/")[2], sel: i === S.vi, fn: () => sintoniza(S.ch, i, true) })) : S.srcs.map((u, i) => ({ t: "Fonte " + (i + 1), s: u.split("/")[2], sel: i === S.si, fn: () => abreVod(i, S.t, true) }));
     if (S.kind !== "live" && sbUrl()) L.push({ t: "StreamBetter (iframe)", s: "abre em p\xE1gina embutida", fn: () => abreSb() })
-    if (S.kind !== "live" && sbUrl()) L.push({ t: "StreamBetter (alternativo)", s: "se o outro n\xE3o abrir", fn: () => abreSb(true) });
+    if (S.kind !== "live" && sbUrl()) L.push({ t: "StreamBetter (sem barra)", s: "se o outro n\xE3o abrir", fn: () => abreSb(1) });
+    if (S.kind !== "live" && sbUrl()) L.push({ t: "StreamBetter (espelho)", s: "caminho alternativo", fn: () => abreSb(2) });
     clearTimeout(osdT);
     modal("Fontes", L, oc ? { onClose: oc } : void 0);
   }
