@@ -39,7 +39,7 @@
     if (it.serie && ctx.s) {
       progress.set(it.id, { t: 0, d: 0, title: it.title, poster: it.poster, serie: true, s: ctx.s, e: ctx.e, season: ctx.s, episode: ctx.e, letra: it.letra, tmdb: it.tmdb });
     }
-    const fr2 = h("iframe", { src: url3, allow: "autoplay; encrypted-media; picture-in-picture; fullscreen", allowfullscreen: true, title: ctx.titulo || it.title });
+    const fr2 = h("iframe", { src: url3, allow: "autoplay; encrypted-media; picture-in-picture; fullscreen", allowfullscreen: true, sandbox: "allow-scripts allow-same-origin allow-forms allow-presentation", referrerpolicy: "no-referrer", title: ctx.titulo || it.title });
     fr2.addEventListener("load", () => {
       try {
         fr2.focus();
