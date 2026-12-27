@@ -62,8 +62,8 @@
     return false;
   }
   var DEF = {
-    urlCanais: "https://mix-canais.pages.dev/",
-    urlFilmes: "https://mix-filmes.pages.dev/",
+    urlCanais: "https://canais-saimo.pages.dev/",
+    urlFilmes: "https://filmes-saimo.pages.dev/",
     buffer: "normal",
     proximoAuto: false,
     abrAuto: false,
