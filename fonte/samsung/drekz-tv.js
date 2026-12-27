@@ -2407,7 +2407,7 @@
   };
 
   // src/upd.js
-  var VER = "2.3.31";
+  var VER = "2.3.32";
   var D = () => window.__DREKZ || null;
   var nova = null;
   var mostrando = false;
@@ -4144,9 +4144,51 @@
     if (!NM()) $("#pl .tt").textContent = S.titulo;
     await abreVod(0, S.t, false);
   }
+  var capaT = 0, logos = {};
+  function capaOn(it, titulo) {
+    capaOff();
+    const d = document.createElement("div");
+    d.id = "capa";
+    d.style.cssText = "position:fixed;inset:0;z-index:60;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px;pointer-events:none";
+    const lg = document.createElement("div");
+    lg.style.cssText = "max-width:46vw;max-height:22vh;display:flex;align-items:center;justify-content:center;color:#fff;font:600 clamp(22px,4vw,44px)/1.2 system-ui,sans-serif;text-align:center;letter-spacing:.08em;text-transform:uppercase";
+    lg.textContent = (it && it.title) || titulo || "";
+    const tx = document.createElement("div");
+    tx.style.cssText = "color:#fff;font:400 clamp(16px,2.4vw,26px) system-ui,sans-serif;opacity:.92";
+    tx.textContent = "Abrindo...";
+    d.append(lg, tx);
+    document.body.append(d);
+    capaT = setTimeout(capaOff, 45e3);
+    if (it && it.tmdb) {
+      const k = (it.serie ? "tv" : "movie") + it.tmdb;
+      const mostra = (u) => {
+        if (!u || !d.isConnected) return;
+        const im = new Image();
+        im.alt = it.title || "";
+        im.style.cssText = "max-width:46vw;max-height:22vh;object-fit:contain";
+        im.onload = () => {
+          if (d.isConnected) lg.replaceChildren(im);
+        };
+        im.src = imgFix(u);
+      };
+      if (k in logos) mostra(logos[k]);
+      else get(TMDB + "/" + (it.serie ? "tv" : "movie") + "/" + it.tmdb + "/images?api_key=" + KEY2 + "&include_image_language=pt,en,null", { text: false, timeout: 6e3 }).then((j) => {
+        const L = (j.logos || []).filter((x) => x.file_path && !/\.svg$/i.test(x.file_path)).sort((a, b) => (b.iso_639_1 === "pt") - (a.iso_639_1 === "pt") || (b.vote_average || 0) - (a.vote_average || 0));
+        logos[k] = L[0] ? "https://image.tmdb.org/t/p/w500" + L[0].file_path : "";
+        mostra(logos[k]);
+      }).catch(() => {
+      });
+    }
+  }
+  function capaOff() {
+    clearTimeout(capaT);
+    const e = document.getElementById("capa");
+    e && e.remove();
+  }
   async function abreVod(i, start, manual) {
     const my = ++S.tok;
     S.si = i;
+    if (i === 0 && !manual && !S.vok) capaOn(S.it, S.titulo);
     osd(true);
     $("#pl").classList.add("buf");
     const n = S.srcs.length, fk = "v:" + S.it.id + ":" + (S.s || 0) + ":" + (S.e || 0);
@@ -4168,6 +4210,7 @@
         if (!S || my !== S.tok) return;
         S.si = j;
         S.vok = true;
+        capaOff();
         Date.now() - t0 < 9e3 ? hostRep.marca(host2(S.srcs[j]), true) : hostRep.marca(host2(S.srcs[j]), false, 0.5);
         fonteOk.set(fk, S.srcs[j]);
         track("vod_ok", { sr: S.serie && S.it ? S.it.id : void 0, ep: S.serie ? "T" + S.s + "E" + S.e : void 0, tipo: S.serie ? "serie" : "filme", fonte: j + 1, ms: Date.now() - t0, eng: pl.act === pl.nat ? "nativo" : "web", host: host2(S.srcs[j]) });
@@ -4189,6 +4232,7 @@
         if (k < tot - 1) toast(n > 1 ? "Fonte " + (j + 1) + " falhou, tentando a pr\xF3xima..." : "Fonte lenta, tentando de novo...", 2e3);
       }
     }
+    capaOff();
     $("#pl").classList.remove("buf");
     toast("Nenhuma fonte abriu esse v\xEDdeo.");
   }
@@ -4255,6 +4299,7 @@
     }
   }
   function sair() {
+    capaOff();
     if (!S) return;
     if (S.kind === "vod") grava2();
     const off2 = S.off;
