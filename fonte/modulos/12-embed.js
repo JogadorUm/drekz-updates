@@ -22,7 +22,7 @@
   function abrirEmbed(it, ctx) {
     limpa();
     const url3 = String(ctx.srcs[0]).replace(/^embed:/, ""), todos = [];
-    if (!/^https:\/\/(jogadorum\.github\.io|streambetter\.homes)\//i.test(url3)) {
+    if (!/^https:\/\/(jogadorum\.github\.io)\//i.test(url3)) {
       toast("Fonte n\xE3o permitida.");
       return;
     }
@@ -34,7 +34,6 @@
         toast(d > 0 ? "Esse \xE9 o \xFAltimo epis\xF3dio." : "Esse \xE9 o primeiro epis\xF3dio.");
         return;
       }
-      abrirEmbed(it, __spreadProps(__spreadValues({}, ctx), { srcs: ["embed:https://streambetter.homes/serie/" + it.tmdb + "/" + n.s + "/" + n.ep.n + "/"], titulo: it.title + " \xB7 T" + n.s + " E" + n.ep.n, s: n.s, e: n.ep.n }));
     };
     if (it.serie && ctx.s) {
       progress.set(it.id, { t: 0, d: 0, title: it.title, poster: it.poster, serie: true, s: ctx.s, e: ctx.e, season: ctx.s, episode: ctx.e, letra: it.letra, tmdb: it.tmdb });
@@ -52,7 +51,7 @@
       { class: "emb-b" },
       bt("\u2039 Voltar", () => fechaEmbed(), "Voltar"),
       h("span", null, ctx.titulo || it.title),
-      it.serie && todos.length > 1 ? [bt("\u23EE", () => vai(-1), "Epis\xF3dio anterior"), bt("\u23ED", () => vai(1), "Pr\xF3ximo epis\xF3dio")] : null
+      null
     ), fr2);
     document.body.append(el);
     root().classList.add("embed");
