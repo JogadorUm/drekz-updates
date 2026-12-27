@@ -307,8 +307,8 @@
     urlCanais: "https://canais-saimo.pages.dev/",
     urlFilmes: "https://filmes-saimo.pages.dev/",
     buffer: "normal",
-    proximoAuto: true,
-    abrAuto: true,
+    proximoAuto: false,
+    abrAuto: false,
     splash: true,
     anim: true,
     extras: true,
@@ -2280,7 +2280,7 @@
   };
 
   // src/upd.js
-  var VER = "2.3.18";
+  var VER = "2.3.19";
   var D = () => window.__DREKZ || null;
   var nova = null;
   var mostrando = false;
