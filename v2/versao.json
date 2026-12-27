@@ -1,1 +1,1 @@
-{"build": 223, "versao": "2.3.13", "notas": "Logs passam a registrar serie e episodio nas falhas", "arquivo": "drekz2.js", "tamanho": 420944}
+{"build": 224, "versao": "2.3.14", "notas": "Reintenta fontes lentas (ex: Supernatural T7E5)", "arquivo": "drekz2.js", "tamanho": 421146}

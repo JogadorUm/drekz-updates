@@ -1224,8 +1224,11 @@
       const ix = S.srcs.indexOf(fonteOk.get(fk));
       i = ix > 0 && nt(ix) <= nt(b) + 0.15 ? ix : b;
     }
-    for (let k = 0; k < n; k++) {
+    const tot = n <= 2 ? n * 2 : n;
+    for (let k = 0; k < tot; k++) {
       const j = (i + k) % n, t0 = Date.now();
+      if (k > 0 && k % n === 0) await new Promise((r) => setTimeout(r, 1500));
+      if (!S || my !== S.tok) return;
       try {
         await pl.open({ url: S.srcs[j], live: false, manual: !!manual, start });
         if (!S || my !== S.tok) return;
@@ -1249,7 +1252,7 @@
           $("#pl").classList.remove("buf");
           return;
         }
-        if (k < n - 1) toast("Fonte " + (j + 1) + " falhou, tentando a pr\xF3xima...", 2e3);
+        if (k < tot - 1) toast(n > 1 ? "Fonte " + (j + 1) + " falhou, tentando a pr\xF3xima..." : "Fonte lenta, tentando de novo...", 2e3);
       }
     }
     $("#pl").classList.remove("buf");
