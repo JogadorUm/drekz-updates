@@ -46,10 +46,14 @@
   function txt(u) {
     const e = tx[u];
     if (e && Date.now() - e.t < 18e5) return e.p;
-    const p = get(u, { timeout: 2e4 }).catch((err) => {
+    const ok = (t) => {
+      if (typeof t !== "string" || !t.trim() || /^\s*</.test(t)) throw new Error("resposta vazia");
+      return t;
+    };
+    const p = get(u, { timeout: 2e4 }).then(ok).catch((err) => {
       const alt = espelho(u);
       if (!alt) throw err;
-      return get(alt, { timeout: 2e4 });
+      return get(alt, { timeout: 2e4 }).then(ok);
     });
     tx[u] = { t: Date.now(), p };
     p.catch(() => {
@@ -362,7 +366,7 @@
       mem.fichas = out;
       return out;
     }
-    return mem.fichas = [];
+    return [];
   }
   async function destaques() {
     const r = await destaques2();
