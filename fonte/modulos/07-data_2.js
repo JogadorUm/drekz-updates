@@ -506,7 +506,7 @@
     if (it.sources && it.sources.length) return it.sources;
     await extDe(it);
     if (it.ext) return it.sources = it.src ? [it.src] : [];
-    const [B, t, M2] = await Promise.all([bases(), txt(base("f") + "filmes-" + letra(it) + ".txt"), marcas2()]);
+    const [B, t, M2] = await Promise.all([bases(), txt(base("f") + "filmes-" + letra(it).replace("#", "%23") + ".txt"), marcas2()]);
     for (const l of t.split(/\r?\n/)) {
       const c = l.split("	");
       if (c.length < 2) continue;
@@ -544,7 +544,7 @@
       return it.seasons = eps.map((c, i) => ({ n: i + 1, eps: Array.from({ length: c }, (_, k2) => ({ n: k2 + 1, title: "Epis\xF3dio " + (k2 + 1), sources: [] })) })).filter((s) => s.eps.length);
     }
     const L = letra(it), bp = bases();
-    const idx = await txt(base("f") + "series-" + L + ".txt");
+    const idx = await txt(base("f") + "series-" + L.replace("#", "%23") + ".txt");
     let k = 0;
     for (const l of idx.split(/\r?\n/)) {
       const c = l.split("	");
@@ -553,7 +553,7 @@
         break;
       }
     }
-    const [B, t, M2] = await Promise.all([bp, txt(base("f") + "series-" + L + "-" + k + ".txt"), marcas2()]);
+    const [B, t, M2] = await Promise.all([bp, txt(base("f") + "series-" + L.replace("#", "%23") + "-" + k + ".txt"), marcas2()]);
     const map = /* @__PURE__ */ new Map();
     let on = false;
     for (const l of t.split(/\r?\n/)) {
