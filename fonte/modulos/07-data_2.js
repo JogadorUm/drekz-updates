@@ -31,13 +31,14 @@
     im.src = u;
   }
   var base = (k) => {
-    const p = prefs.get();
-    return (k === "c" ? p.urlCanais : p.urlFilmes) || (k === "c" ? "https://canais-saimo.pages.dev/" : "https://filmes-saimo.pages.dev/");
+    const p = prefs.get(), v = k === "c" ? p.urlCanais : p.urlFilmes;
+    if (!v || /^https:\/\/(canais|filmes)-saimo\.pages\.dev\/?$/.test(v)) return k === "c" ? "https://mix-canais.pages.dev/" : "https://mix-filmes.pages.dev/";
+    return v;
   };
   var CATS = ["TV Aberta", "Filmes e S\xE9ries", "Esportes", "Not\xEDcias", "Infantil", "Document\xE1rios", "Pluto TV", "24 Horas", "Variedades", "Mais canais"];
   var mem = {};
   var tx = {};
-  var ESPELHOS = [["https://canais-saimo.pages.dev/", "https://mix-canais.pages.dev/"], ["https://filmes-saimo.pages.dev/", "https://mix-filmes.pages.dev/"]];
+  var ESPELHOS = [["https://mix-canais.pages.dev/", "https://canais-saimo.pages.dev/"], ["https://mix-filmes.pages.dev/", "https://filmes-saimo.pages.dev/"]];
   var espelho = (u) => {
     for (const [a, b] of ESPELHOS) if (String(u).indexOf(a) === 0) return b + String(u).slice(a.length);
     return "";

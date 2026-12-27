@@ -1,1 +1,1 @@
-{"build": 11, "versao": "0.7.3", "notas": "Libera a volta ao Drekz TV 2", "arquivo": "drekz-tv.js", "tamanho": 784560, "v2": {"build": 230, "versao": "2.3.20", "notas": "Fontes de reserva mix-canais e mix-filmes", "arquivo": "drekz2.js", "tamanho": 422730}}
+{"build": 11, "versao": "0.7.3", "notas": "Libera a volta ao Drekz TV 2", "arquivo": "drekz-tv.js", "tamanho": 784560, "v2": {"build": 231, "versao": "2.3.21", "notas": "Fonte principal agora mix-canais/mix-filmes, saimo como reserva", "arquivo": "drekz2.js", "tamanho": 422755}}

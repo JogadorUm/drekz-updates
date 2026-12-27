@@ -47,7 +47,7 @@
     if (carregando) return;
     carregando = 1;
     try {
-      const base2 = prefs.get().urlCanais || "https://canais-saimo.pages.dev/";
+      const base2 = base("c");
       const q = (await get(base2 + "guia.txt", { timeout: 15e3 })).split(/\r?\n/).map((l) => l.trim().split("	")).filter((a) => a[0] === "meuguia" && a.length >= 3);
       const w = async () => {
         for (let a = q.shift(); a; a = q.shift()) {

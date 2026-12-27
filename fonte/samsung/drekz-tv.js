@@ -304,8 +304,8 @@
     return false;
   }
   var DEF = {
-    urlCanais: "https://canais-saimo.pages.dev/",
-    urlFilmes: "https://filmes-saimo.pages.dev/",
+    urlCanais: "https://mix-canais.pages.dev/",
+    urlFilmes: "https://mix-filmes.pages.dev/",
     buffer: "normal",
     proximoAuto: false,
     abrAuto: false,
@@ -848,13 +848,14 @@
     im.src = u;
   }
   var base = (k) => {
-    const p = prefs.get();
-    return (k === "c" ? p.urlCanais : p.urlFilmes) || (k === "c" ? "https://canais-saimo.pages.dev/" : "https://filmes-saimo.pages.dev/");
+    const p = prefs.get(), v = k === "c" ? p.urlCanais : p.urlFilmes;
+    if (!v || /^https:\/\/(canais|filmes)-saimo\.pages\.dev\/?$/.test(v)) return k === "c" ? "https://mix-canais.pages.dev/" : "https://mix-filmes.pages.dev/";
+    return v;
   };
   var CATS = ["TV Aberta", "Filmes e S\xE9ries", "Esportes", "Not\xEDcias", "Infantil", "Document\xE1rios", "Pluto TV", "24 Horas", "Variedades", "Mais canais"];
   var mem = {};
   var tx = {};
-  var ESPELHOS = [["https://canais-saimo.pages.dev/", "https://mix-canais.pages.dev/"], ["https://filmes-saimo.pages.dev/", "https://mix-filmes.pages.dev/"]];
+  var ESPELHOS = [["https://mix-canais.pages.dev/", "https://canais-saimo.pages.dev/"], ["https://mix-filmes.pages.dev/", "https://filmes-saimo.pages.dev/"]];
   var espelho = (u) => {
     for (const [a, b] of ESPELHOS) if (String(u).indexOf(a) === 0) return b + String(u).slice(a.length);
     return "";
@@ -2289,7 +2290,7 @@
   };
 
   // src/upd.js
-  var VER = "2.3.20";
+  var VER = "2.3.21";
   var D = () => window.__DREKZ || null;
   var nova = null;
   var mostrando = false;
@@ -2743,7 +2744,7 @@
     if (carregando) return;
     carregando = 1;
     try {
-      const base2 = prefs.get().urlCanais || "https://canais-saimo.pages.dev/";
+      const base2 = base("c");
       const q = (await get(base2 + "guia.txt", { timeout: 15e3 })).split(/\r?\n/).map((l) => l.trim().split("	")).filter((a) => a[0] === "meuguia" && a.length >= 3);
       const w = async () => {
         for (let a = q.shift(); a; a = q.shift()) {
