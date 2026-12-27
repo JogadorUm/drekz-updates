@@ -121,6 +121,7 @@
       sec(
         "SUPORTE",
         upd,
+        linha({ ic: "bug", t: "Testar cat\xE1logo", s: "Confere as fontes e copia o resultado", fn: () => testaCatalogo(X) }),
         linha({ ic: "bug", t: "Copiar relat\xF3rio de erros", s: "Cole numa conversa para me mandar", fn: () => X.toast(copiaTexto(relatorioErros()) ? "Relat\xF3rio copiado." : "N\xE3o consegui copiar neste aparelho.") }),
         linha({ ic: "bug", t: "Enviar relat\xF3rios autom\xE1ticos", s: "Sem dados pessoais", sw: { on: X.trk.ligado(), fn: (v) => {
           X.trk.set(v);
@@ -223,4 +224,30 @@
     const w = h("div", { class: "as-w" });
     m.append(w);
     w.append(topo, h("div", { class: "as-sec" }, "VERS\xC3O"), vcard, h("div", { class: "as-sec" }, "RELAT\xD3RIOS DE ERRO"), rel, h("div", { class: "as-nota" }, "ID do aparelho: " + X.trk.id()), h("div", { class: "as-sec" }, "SOBRE"), sobre);
+  }async function testaCatalogo(X) {
+    X.toast("Testando as fontes... aguarde uns segundos.", 4e3);
+    const hosts = ["https://filmes-saimo.pages.dev/", "https://mix-filmes.pages.dev/", "https://canais-saimo.pages.dev/", "https://mix-canais.pages.dev/"];
+    const arq = ["fichas.txt", "bases.txt", "indice.txt", "series-S.txt", "series-S-1.txt", "filmes-A.txt", "catalogo.txt", "destaques.txt"];
+    const lin = ["Drekz " + (typeof VER !== "undefined" ? VER : "") + " \xB7 teste de cat\xE1logo"];
+    const um = async (u) => {
+      const c = typeof AbortController !== "undefined" ? new AbortController() : null;
+      const t = setTimeout(() => c && c.abort(), 8e3);
+      try {
+        const r = await fetch(u, c ? { signal: c.signal, cache: "no-store" } : { cache: "no-store" });
+        const tx = await r.text();
+        return u.replace(/^https:\/\//, "") + " -> " + r.status + " " + tx.length + "B | " + tx.slice(0, 140).replace(/\s+/g, " ");
+      } catch (e) {
+        return u.replace(/^https:\/\//, "") + " -> ERRO " + (e && e.message || e);
+      } finally {
+        clearTimeout(t);
+      }
+    };
+    for (const h of hosts) {
+      const isC = /canais/.test(h);
+      const L = await Promise.all((isC ? ["catalogo.txt", ""] : arq).map((f) => um(h + f)));
+      L.forEach((x) => lin.push(x));
+    }
+    const txt = lin.join("\n");
+    X.toast(copiaTexto(txt) ? "Resultado copiado. Cole no chat." : "N\xE3o consegui copiar neste aparelho.", 5e3);
   }
+  
