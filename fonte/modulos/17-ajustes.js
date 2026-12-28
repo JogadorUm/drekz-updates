@@ -247,6 +247,23 @@
       const L = await Promise.all((isC ? ["catalogo.txt", ""] : arq).map((f) => um(h + f)));
       L.forEach((x) => lin.push(x));
     }
+    try {
+      const B = await bases();
+      lin.push("bases carregadas: " + Object.keys(B).length);
+      const F = await fichas();
+      lin.push("fichas: " + F.length);
+      const fm = F.filter((x) => !x.serie && !x.m3u).slice(0, 3), fs = F.filter((x) => x.serie && !x.m3u).slice(0, 2);
+      for (const it of fm) {
+        const r = await fontesFilme(it).catch((e) => ({ length: "erro " + (e && e.message) }));
+        lin.push("filme " + it.title + " -> fontes: " + r.length);
+      }
+      for (const it of fs) {
+        const r = await temporadas(it).catch((e) => ({ length: "erro " + (e && e.message) }));
+        lin.push("serie " + it.title + " -> temporadas: " + r.length + " eps com fonte: " + (r.length ? r[0].eps.filter((e) => e.sources.length).length + "/" + r[0].eps.length : 0));
+      }
+    } catch (e) {
+      lin.push("erro no teste: " + (e && e.message));
+    }
     const txt = lin.join("\n");
     X.toast(copiaTexto(txt) ? "Resultado copiado. Cole no chat." : "N\xE3o consegui copiar neste aparelho.", 5e3);
   }
