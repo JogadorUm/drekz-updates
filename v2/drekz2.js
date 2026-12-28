@@ -599,6 +599,19 @@
     if (semeou) return;
     semeou = true;
     try {
+      if (!localStorage.getItem("drekz2_sem2")) {
+        localStorage.setItem("drekz2_sem2", "1");
+        const m0 = mapa();
+        let ch = 0;
+        Object.keys(m0).forEach((id) => {
+          const x = m0[id];
+          if (x && x.on && /Iptv-Brasil-2027|IPTV-Brazuka\/refs\/heads\/main\/Filmes|DEVianaFlix/.test(x.url || "")) {
+            m0[id] = Object.assign({}, x, { on: 0, t: Date.now() });
+            ch = 1;
+          }
+        });
+        if (ch) grava(m0);
+      }
       if (localStorage.getItem("drekz2_sem1")) return;
       const m = mapa();
       SUGERIDAS.forEach(([nm, u]) => {
@@ -719,7 +732,7 @@
         let r = null;
         try {
           const t = await get(it.url, { timeout: 15e3 });
-          r = parseM3U(t, it.id);
+          r = t.length > 6e6 ? [] : parseM3U(t, it.id);
           if (r.length && r.length < 4e3) cache.set("ml_" + it.id, r);
         } catch (e) {
         }
@@ -785,15 +798,9 @@
     ["IPTV Brasil (iptv-org)", "https://iptv-org.github.io/iptv/countries/br.m3u"],
     ["Free-TV", "https://raw.githubusercontent.com/Free-TV/IPTV/master/playlist.m3u8"],
     ["Pluto TV Brasil", "https://raw.githubusercontent.com/Llorchico/Pluto/refs/heads/main/pluto_br.m3u"],
-    ["Brazuka \xB7 Filmes e S\xE9ries", "https://raw.githubusercontent.com/xKzin/IPTV-Brazuka/refs/heads/main/Filmes%20e%20S%C3%A9ries.m3u"],
     ["Brazuka \xB7 Canais", "https://raw.githubusercontent.com/xKzin/IPTV-Brazuka/refs/heads/main/IPTV-Brazuka.m3u"],
-    ["Brasil \xB7 Canais", "https://raw.githubusercontent.com/Ramys/Iptv-Brasil-2027/refs/heads/master/Canais.m3u8"],
-    ["Brasil \xB7 Filmes e S\xE9ries 1", "https://raw.githubusercontent.com/Ramys/Iptv-Brasil-2027/refs/heads/master/Filmes-Series.m3u8"],
-    ["Brasil \xB7 Filmes e S\xE9ries 2", "https://raw.githubusercontent.com/Ramys/Iptv-Brasil-2027/refs/heads/master/Filmes-Series-2.m3u8"],
     ["Whale TV", "https://raw.githubusercontent.com/Llorchico/Whale_TV/refs/heads/main/whaletv.m3u"],
-    ["Lista IPTV", "https://raw.githubusercontent.com/Lu-a-png/Lista-IPTV/refs/heads/main/Canais.m3u"],
-    ["Doramas", "https://raw.githubusercontent.com/DEViana97/DEVianaFlix/refs/heads/main/listas/Filmes-Series/SERIES_DORAMA.m3u"],
-    ["Crunchyroll", "https://raw.githubusercontent.com/DEViana97/DEVianaFlix/refs/heads/main/listas/Filmes-Series/SERIES_CRUNCHYROLL.m3u"]
+    ["Lista IPTV", "https://raw.githubusercontent.com/Lu-a-png/Lista-IPTV/refs/heads/main/Canais.m3u"]
   ];
   function telaListas(m) {
     const st = h("div", { class: "vazio", style: "padding:6px 8px 14px" }, "");
@@ -1281,6 +1288,7 @@
           out.push(x);
         }
       });
+      if (!window.__DREKZ_VOD) throw 0;
       const vp = vodListas();
       const r = await Promise.race([vp, new Promise((ok) => setTimeout(() => ok(null), 8e3))]);
       if (r) add(r);
@@ -2407,7 +2415,7 @@
   };
 
   // src/upd.js
-  var VER = "2.3.34";
+  var VER = "2.3.35";
   var D = () => window.__DREKZ || null;
   var nova = null;
   var mostrando = false;

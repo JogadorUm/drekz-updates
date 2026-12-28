@@ -370,6 +370,7 @@
           out.push(x);
         }
       });
+      if (!window.__DREKZ_VOD) throw 0;
       const vp = vodListas();
       const r = await Promise.race([vp, new Promise((ok) => setTimeout(() => ok(null), 8e3))]);
       if (r) add(r);

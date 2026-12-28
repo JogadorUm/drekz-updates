@@ -1,1 +1,1 @@
-{"build": 244, "versao": "2.3.34", "notas": "Testar catalogo mostra se titulos reais acham fontes", "arquivo": "drekz2.js", "tamanho": 431976}
+{"build": 245, "versao": "2.3.35", "notas": "Tira listas gigantes (36-88 MB) que travavam o catalogo", "arquivo": "drekz2.js", "tamanho": 431711}
