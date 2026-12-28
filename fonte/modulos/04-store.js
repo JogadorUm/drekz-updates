@@ -255,7 +255,7 @@
       const k = this.chave(h2);
       if (!k) return 0.5;
       const x = this.ler(k);
-      if (x.g + x.b < 3) return 0.5;
+      if (x.g + x.b < 3) return /(^|\.)nixplay\.lat$/.test(k) ? 0.95 : 0.5;
       return (x.b + 1) / (x.g + x.b + 2);
     },
     marca(h2, ok, peso) {

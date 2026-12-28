@@ -1266,9 +1266,10 @@
       const ix = S.srcs.indexOf(fonteOk.get(fk));
       i = ix > 0 && nt(ix) <= nt(b) + 0.15 ? ix : b;
     }
-    const tot = n <= 2 ? n * 2 : n;
+    const tot = n <= 2 ? n * 2 : n, mortos = new Set();
     for (let k = 0; k < tot; k++) {
       const j = (i + k) % n, t0 = Date.now();
+      if (!manual && mortos.has(host2(S.srcs[j]))) continue;
       if (k > 0 && k % n === 0) await new Promise((r) => setTimeout(r, 1500));
       if (!S || my !== S.tok) return;
       try {
@@ -1289,6 +1290,7 @@
       } catch (e) {
         if (!S || my !== S.tok || e.message === "cancelado") return;
         hostRep.marca(host2(S.srcs[j]), false);
+        if (/Erro de v/i.test(e.message || "")) mortos.add(host2(S.srcs[j]));
         track("vod_falha", { sr: S.serie && S.it ? S.it.id : void 0, ep: S.serie ? "T" + S.s + "E" + S.e : void 0, tipo: S.serie ? "serie" : "filme", fonte: j + 1, ms: Date.now() - t0, host: host2(S.srcs[j]), msg: e.message });
         if (manual) {
           toast("Essa fonte n\xE3o abriu.");

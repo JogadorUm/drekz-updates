@@ -1,1 +1,1 @@
-Drekz TV 2.3.32 (nucleo 242)
+Drekz TV 2.3.33 (nucleo 243)
