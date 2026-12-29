@@ -1194,7 +1194,8 @@
     modal("Fontes", L, oc ? { onClose: oc } : void 0);
   }
   async function abrirVod(it, ctx) {
-    if (ctx.srcs && /^embed:/.test(ctx.srcs[0])) return toast("Fonte indispon\xEDvel.");
+    if (ctx.srcs && ctx.srcs.some((u) => /^embed:/i.test(u))) return toast("Player externo removido. Esta mídia precisa de uma fonte direta.");
+    if (!ctx.srcs || !ctx.srcs.length) return toast("Este episódio ainda não tem uma fonte direta cadastrada.");
     S = { kind: "vod", it, serie: !!it.serie, srcs: (() => {
       const f = peneira(ctx.srcs);
       return f.length ? f : ctx.srcs;
