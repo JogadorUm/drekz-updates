@@ -143,7 +143,7 @@
     if (window.DrekzMob) {
       let ult = null;
       const gira = () => {
-        const v = document.documentElement.classList.contains("assistindo") || document.documentElement.classList.contains("embed");
+        const v = document.documentElement.classList.contains("assistindo");
         if (v === ult) return;
         ult = v;
         try {
