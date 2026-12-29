@@ -281,19 +281,13 @@
   }
   var CAT_URL = "https://raw.githubusercontent.com/JogadorUm/minha-lista/refs/heads/main/catalogo.txt";
   var API_OK = (u) => /^https:\/\/(mgeb\.space\/|raw\.githubusercontent\.com\/JogadorUm\/)[^\s]+$/i.test(String(u || ""));
-  var PONTE_OK = (u) => /^https:\/\/jogadorum\.github\.io\/[^\s]+$/i.test(String(u || ""));
   function parseCat(t) {
     const out = [];
-    let ponte = "", tm = false, apiF = "", apiS = "";
+    let tm = false, apiF = "", apiS = "";
     for (let l of String(t).split(/\r?\n/)) {
       l = l.trim();
       if (!l || l[0] === "#") continue;
-      let m = /^ponte\s*[:=]\s*(https?:\/\/\S+)/i.exec(l);
-      if (m) {
-        if (PONTE_OK(m[1])) ponte = m[1];
-        continue;
-      }
-      m = /^(filmes|series|séries)\s*[:=]\s*(https?:\/\/\S+)/i.exec(l);
+      let m = /^(filmes|series|séries)\s*[:=]\s*(https?:\/\/\S+)/i.exec(l);
       if (m) {
         if (API_OK(m[2])) {
           if (/^f/i.test(m[1])) apiF = m[2];
@@ -323,8 +317,7 @@
       else if (/^https?:\/\//i.test(ex)) it.src = ex;
       out.push(it);
     }
-    out.forEach((x) => x.ponte = ponte);
-    return { ponte, tmdb: tm, apiF, apiS, itens: out };
+    return { tmdb: tm, apiF, apiS, itens: out };
   }
   async function catalogoExterno() {
     let t = "";
