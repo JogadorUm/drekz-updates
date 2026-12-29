@@ -856,19 +856,13 @@
   }
   var CAT_URL = "https://raw.githubusercontent.com/JogadorUm/minha-lista/refs/heads/main/catalogo.txt";
   var API_OK = (u) => /^https:\/\/(mgeb\.space\/|raw\.githubusercontent\.com\/JogadorUm\/)[^\s]+$/i.test(String(u || ""));
-  var PONTE_OK = (u) => /^https:\/\/jogadorum\.github\.io\/[^\s]+$/i.test(String(u || ""));
   function parseCat(t) {
     const out = [];
-    let ponte = "", tm = false, apiF = "", apiS = "";
+    let tm = false, apiF = "", apiS = "";
     for (let l of String(t).split(/\r?\n/)) {
       l = l.trim();
       if (!l || l[0] === "#") continue;
-      let m = /^ponte\s*[:=]\s*(https?:\/\/\S+)/i.exec(l);
-      if (m) {
-        if (PONTE_OK(m[1])) ponte = m[1];
-        continue;
-      }
-      m = /^(filmes|series|séries)\s*[:=]\s*(https?:\/\/\S+)/i.exec(l);
+      let m = /^(filmes|series|séries)\s*[:=]\s*(https?:\/\/\S+)/i.exec(l);
       if (m) {
         if (API_OK(m[2])) {
           if (/^f/i.test(m[1])) apiF = m[2];
@@ -898,8 +892,7 @@
       else if (/^https?:\/\//i.test(ex)) it.src = ex;
       out.push(it);
     }
-    out.forEach((x) => x.ponte = ponte);
-    return { ponte, tmdb: tm, apiF, apiS, itens: out };
+    return { tmdb: tm, apiF, apiS, itens: out };
   }
   async function catalogoExterno() {
     let t = "";
@@ -1405,20 +1398,19 @@
     return mem.marcas = m;
   }
   var frente4k = (a, M2) => M2 ? [...a.filter((x) => M2[x.trim()] === "4k"), ...a.filter((x) => M2[x.trim()] !== "4k")] : a;
-  var embedUrl = (it, s, e) => it.ponte + (it.ponte.includes("?") ? "&" : "?") + "tipo=" + (it.serie ? "serie" : "filme") + "&id=" + it.tmdb + (it.serie ? "&t=" + s + "&e=" + e : "");
   async function extDe(it) {
     if (it.ext) return it;
     const f = (await fichas()).find((x) => x.id === it.id);
-    if (f && f.ext) Object.assign(it, { ext: 1, ponte: f.ponte, src: f.src, eps: f.eps, tmdb: it.tmdb || f.tmdb });
+    if (f && f.ext) Object.assign(it, { ext: 1, src: f.src, eps: f.eps, tmdb: it.tmdb || f.tmdb });
     else if (!f && it.tmdb) {
       const X = await catx();
-      if (X.tmdb && X.ponte) Object.assign(it, { ext: 1, ponte: X.ponte });
+      if (X.tmdb) Object.assign(it, { ext: 1 });
     }
     return it;
   }
   async function origem(it) {
     await extDe(it);
-    return it.ext ? it.src ? "Link direto (seu cat\xE1logo)" : "Drekz \xB7 sua ponte (jogadorum.github.io)" : "Saimo";
+    return it.ext ? it.src ? "Fonte direta (catálogo)" : "Sem fonte direta cadastrada" : "Saimo";
   }
   async function fontesFilme(it) {
     if (it.sources && it.sources.length) return it.sources;
@@ -1631,7 +1623,7 @@
   var TMGEN = (serie, tm) => Object.keys(gmapa(tm, serie));
   async function tmdbAtivo() {
     const X = await catx();
-    return !!(X.tmdb && X.ponte);
+    return !!X.tmdb;
   }
   function idsDe(j) {
     const a = Array.isArray(j) ? j : j && (j.data || j.results || j.ids || j.items) || [];
@@ -1680,7 +1672,6 @@
         letra: /[A-Z]/.test(r.title[0].toUpperCase()) ? r.title[0].toUpperCase() : "#",
         n: norm(r.title),
         ext: 1,
-        ponte: X.ponte
       });
     }
     return out;
@@ -2752,71 +2743,9 @@
   }
 
   // src/embed.js
-  var el = null;
-  var off = null;
-  var root = () => document.documentElement;
-  function limpa() {
-    if (el) {
-      el.remove();
-      el = null;
-    }
-    if (off) {
-      off();
-      off = null;
-    }
-  }
-  function fechaEmbed() {
-    if (!el) return;
-    limpa();
-    root().classList.remove("embed");
-    setScope(() => $("#ui"));
-    window.dispatchEvent(new Event("drekz-voltou"));
-  }
-  function abrirEmbed(it, ctx) {
-    limpa();
-    const url3 = String(ctx.srcs[0]).replace(/^embed:/, ""), todos = [];
-    if (!/^https:\/\/(jogadorum\.github\.io)\//i.test(url3)) {
-      toast("Fonte n\xE3o permitida.");
-      return;
-    }
-    (ctx.seasons || []).forEach((se) => se.eps.forEach((ep) => todos.push({ s: se.n, ep })));
-    const i = todos.findIndex((x) => x.s === ctx.s && x.ep.n === ctx.e);
-    const vai = (d) => {
-      const n = todos[i + d];
-      if (!n) {
-        toast(d > 0 ? "Esse \xE9 o \xFAltimo epis\xF3dio." : "Esse \xE9 o primeiro epis\xF3dio.");
-        return;
-      }
-    };
-    if (it.serie && ctx.s) {
-      progress.set(it.id, { t: 0, d: 0, title: it.title, poster: it.poster, serie: true, s: ctx.s, e: ctx.e, season: ctx.s, episode: ctx.e, letra: it.letra, tmdb: it.tmdb });
-    }
-    const fr2 = h("iframe", { src: url3, allow: "autoplay; encrypted-media; picture-in-picture; fullscreen", allowfullscreen: true, sandbox: "allow-scripts allow-same-origin allow-forms allow-presentation", referrerpolicy: "no-referrer", title: ctx.titulo || it.title });
-    fr2.addEventListener("load", () => {
-      try {
-        fr2.focus();
-      } catch (e) {
-      }
-    });
-    const bt = (t, fn, lb) => h("div", { class: "f emb-btn", role: "button", "aria-label": lb || t, onclick: fn }, t);
-    el = h("div", { class: "emb" }, h(
-      "div",
-      { class: "emb-b" },
-      bt("\u2039 Voltar", () => fechaEmbed(), "Voltar"),
-      h("span", null, ctx.titulo || it.title),
-      null
-    ), fr2);
-    document.body.append(el);
-    root().classList.add("embed");
-    setScope(() => el);
-    off = onBack(() => fechaEmbed());
-    setTimeout(() => {
-      try {
-        fr2.focus();
-      } catch (e) {
-      }
-    }, 300);
-  }
+  // Player incorporado de terceiros removido; somente o player interno aceita URLs diretas.
+  function abrirEmbed(it, ctx) { toast("Player externo removido. Esta mídia precisa de uma fonte direta para o player Drekz."); }
+  function fechaEmbed() {}
 
   // src/guia.js
   var M = /* @__PURE__ */ new Map();
@@ -8060,7 +7989,7 @@
     if (window.DrekzMob) {
       let ult = null;
       const gira = () => {
-        const v = document.documentElement.classList.contains("assistindo") || document.documentElement.classList.contains("embed");
+        const v = document.documentElement.classList.contains("assistindo");
         if (v === ult) return;
         ult = v;
         try {
