@@ -675,11 +675,14 @@
     if (m[id] && m[id].on) return { ok: false, msg: "Essa lista j\xE1 foi adicionada." };
     let r;
     try {
-      r = parseM3U(await get(u, { timeout: 15e3 }), "x");
+      const texto = await get(u, { timeout: 25e3 });
+      if (texto.length > 20e6) return { ok: false, msg: "Essa lista ultrapassa 20 MB. Use uma versão menor para evitar travamentos no aparelho." };
+      r = parseM3U(texto, id);
+      if (r.length) plDados[id] = r;
     } catch (e) {
-      return { ok: false, msg: "N\xE3o consegui abrir esse endere\xE7o (sem acesso, bloqueado ou fora do ar)." };
+      return { ok: false, msg: "N\\xE3o consegui abrir esse endere\\xE7o (sem acesso, bloqueado ou fora do ar)." };
     }
-    if (!r.length) return { ok: false, msg: "N\xE3o encontrei canais nesse endere\xE7o. Confira se \xE9 uma lista M3U." };
+    if (!r.length) return { ok: false, msg: "N\\xE3o encontrei canais nesse endere\\xE7o. Confira se \\xE9 uma lista M3U." };
     let nm = "";
     try {
       nm = u.split("/")[2] || "";
@@ -698,8 +701,15 @@
   };
   function parseM3U(t, id) {
     const out = [];
-    let nome = "", logo = "", grupo = "", ref = "", ua = "", n = 0;
-    for (let l of String(t).split(/\r?\n/)) {
+    const texto = String(t);
+    let nome = "", logo = "", grupo = "", ref = "", ua = "", n = 0, inicio = 0;
+    // Percorre o texto linha a linha sem criar um array gigante com split().
+    while (inicio < texto.length) {
+      let fim = texto.indexOf("\\n", inicio);
+      if (fim < 0) fim = texto.length;
+      let l = texto.slice(inicio, fim);
+      inicio = fim + 1;
+      if (l.charCodeAt(l.length - 1) === 13) l = l.slice(0, -1);
       l = l.trim();
       if (!l) continue;
       if (l.startsWith("#EXTINF")) {
@@ -710,40 +720,51 @@
         logo = lg ? lg[1] : "";
         ref = "";
         ua = "";
-      } else if (/^#EXTVLCOPT:http-referrer=/i.test(l)) ref = l.split("=").slice(1).join("=");
-      else if (/^#EXTVLCOPT:http-user-agent=/i.test(l)) ua = l.split("=").slice(1).join("=");
-      else if (l[0] !== "#" && /^https?:\/\//i.test(l) && nome) {
+      } else if (/^#EXTVLCOPT:http-referrer=/i.test(l)) ref = l.slice(l.indexOf("=") + 1);
+      else if (/^#EXTVLCOPT:http-user-agent=/i.test(l)) ua = l.slice(l.indexOf("=") + 1);
+      else if (l[0] !== "#" && /^https?:\\/\\//i.test(l) && nome) {
         const v = { url: l };
         if (ref) v.referer = ref;
         if (ua) v.userAgent = ua;
-        out.push({ id: "ml_" + id + "_" + n++, name: nome, cat: "\u2605 Minhas listas", grupo: grupo || "", logo, variants: [v] });
+        out.push({ id: "ml_" + id + "_" + n++, name: nome, cat: "\\u2605 Minhas listas", grupo: grupo || "", logo, variants: [v] });
         nome = "";
       }
     }
     return out;
   }
+  // Reutiliza o resultado da validação para evitar baixar e analisar a mesma lista duas vezes.
+  var plDados = Object.create(null);
   var plChave = "", plP = null;
   function listasCarga() {
     const L = lista(), ch = L.map((x) => x.id).join(",");
     if (plP && ch === plChave) return plP;
     plChave = ch;
     return plP = (async () => {
-      const rs = await Promise.all(L.map(async (it) => {
-        let r = null;
-        try {
-          const t = await get(it.url, { timeout: 15e3 });
-          r = t.length > 6e6 ? [] : parseM3U(t, it.id);
-          if (r.length && r.length < 4e3) cache.set("ml_" + it.id, r);
-        } catch (e) {
+      const rs = new Array(L.length);
+      let proximo = 0;
+      // Limita a duas listas simultâneas para reduzir picos de memória em aparelhos modestos.
+      const worker = async () => {
+        while (proximo < L.length) {
+          const i = proximo++, it = L[i];
+          let r = plDados[it.id] || null;
+          if (!r) {
+            try {
+              const t = await get(it.url, { timeout: 25e3 });
+              r = t.length > 20e6 ? [] : parseM3U(t, it.id);
+              if (r.length) plDados[it.id] = r;
+              if (r.length && r.length < 4e3) cache.set("ml_" + it.id, r);
+            } catch (e) {
+            }
+          }
+          if (!r || !r.length) r = cache.get("ml_" + it.id, []);
+          rs[i] = r;
         }
-        if (!r || !r.length) r = cache.get("ml_" + it.id, []);
-        return r;
-      }));
+      };
+      await Promise.all(Array.from({ length: Math.min(2, L.length) }, worker));
       const canais = [], vod = [];
       rs.forEach((r) => r.forEach((c) => (ehVod(c) ? vod : canais).push(c)));
       return { canais, itens: montaVod(vod) };
-    })();
-  }
+    })();  }
   async function carregaListas() {
     return (await listasCarga()).canais;
   }
