@@ -258,6 +258,12 @@
         desenha();
       }
     };
+    inp.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        add();
+      }
+    });
     st.className = "ct-tx";
     st.style.cssText = "min-height:0";
     inp.style.cssText = "";
@@ -266,6 +272,13 @@
       "div",
       { class: "ct" },
       h("div", { class: "ct-h" }, h("div", { class: "ct-av" }, "M3U"), h("div", { class: "ct-hi" }, h("div", { class: "ct-n" }, "Minhas listas"), cnt)),
+      h("div", { class: "ct-c" },
+        h("div", { class: "ct-ct" }, "Adicionar lista M3U"),
+        h("div", { class: "ct-tx" }, "Cole o endereço direto de uma lista M3U ou M3U8. Também funciona com links Raw do GitHub."),
+        inp,
+        btn2("Adicionar lista", add, true),
+        st
+      ),
       h("div", { class: "ct-c" }, h("div", { class: "ct-ct" }, "Listas sugeridas"), h("div", { class: "ct-tx" }, "Listas p\xFAblicas indicadas pela equipe do Saimo. J\xE1 v\xEAm ativas; se voc\xEA remover alguma, toque para adicionar de novo."), ...SUGERIDAS.map(([nm, u]) => h("div", { class: "ct-r f", onclick: async () => {
         st.textContent = "Conferindo " + nm + "...";
         const r = await adicionaLista(u);
