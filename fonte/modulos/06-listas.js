@@ -247,7 +247,7 @@
         h("div", { class: "ct-rt", style: "min-width:0" }, h("div", { style: "overflow:hidden;text-overflow:ellipsis;white-space:nowrap" }, it.nome), h("small", { class: "ct-sm" }, it.url)),
         h("div", { class: "ct-rm" }, "Remover")
       )));
-      if (!lista().length) ls.append(h("div", { class: "ct-tx" }, "Quando voc\xEA adicionar uma lista, ela aparece aqui."));
+      if (!lista().length) ls.append(h("div", { class: "ct-tx" }, "Nenhuma lista ativa. Toque em uma sugerida para ativar."));
     };
     const add = async () => {
       st.textContent = "Conferindo a lista...";
@@ -266,7 +266,6 @@
       "div",
       { class: "ct" },
       h("div", { class: "ct-h" }, h("div", { class: "ct-av" }, "M3U"), h("div", { class: "ct-hi" }, h("div", { class: "ct-n" }, "Minhas listas"), cnt)),
-      h("div", { class: "ct-c" }, h("div", { class: "ct-ct" }, "Adicionar lista"), h("div", { class: "ct-tx" }, "Cole o endere\xE7o de uma lista M3U sua. Ela fica salva na sua conta e aparece nos seus outros aparelhos."), inp, btn2("Adicionar lista", add, 1), st),
       h("div", { class: "ct-c" }, h("div", { class: "ct-ct" }, "Listas sugeridas"), h("div", { class: "ct-tx" }, "Listas p\xFAblicas indicadas pela equipe do Saimo. J\xE1 v\xEAm ativas; se voc\xEA remover alguma, toque para adicionar de novo."), ...SUGERIDAS.map(([nm, u]) => h("div", { class: "ct-r f", onclick: async () => {
         st.textContent = "Conferindo " + nm + "...";
         const r = await adicionaLista(u);
