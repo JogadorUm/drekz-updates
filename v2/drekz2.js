@@ -680,9 +680,9 @@
       r = parseM3U(texto, id);
       if (r.length) plDados[id] = r;
     } catch (e) {
-      return { ok: false, msg: "N\\xE3o consegui abrir esse endere\\xE7o (sem acesso, bloqueado ou fora do ar)." };
+      return { ok: false, msg: "Não consegui abrir esse endereço (sem acesso, bloqueado ou fora do ar)." };
     }
-    if (!r.length) return { ok: false, msg: "N\\xE3o encontrei canais nesse endere\\xE7o. Confira se \\xE9 uma lista M3U." };
+    if (!r.length) return { ok: false, msg: "Não encontrei canais nesse endereço. Confira se é uma lista M3U." };
     let nm = "";
     try {
       nm = u.split("/")[2] || "";
@@ -705,7 +705,7 @@
     let nome = "", logo = "", grupo = "", ref = "", ua = "", n = 0, inicio = 0;
     // Percorre o texto linha a linha sem criar um array gigante com split().
     while (inicio < texto.length) {
-      let fim = texto.indexOf("\\n", inicio);
+      let fim = texto.indexOf("\n", inicio);
       if (fim < 0) fim = texto.length;
       let l = texto.slice(inicio, fim);
       inicio = fim + 1;
@@ -720,13 +720,13 @@
         logo = lg ? lg[1] : "";
         ref = "";
         ua = "";
-      } else if (/^#EXTVLCOPT:http-referrer=/i.test(l)) ref = l.slice(l.indexOf("=") + 1);
-      else if (/^#EXTVLCOPT:http-user-agent=/i.test(l)) ua = l.slice(l.indexOf("=") + 1);
-      else if (l[0] !== "#" && /^https?:\\/\\//i.test(l) && nome) {
+      } else if (l.startsWith("#EXTVLCOPT:http-referrer=")) ref = l.slice(l.indexOf("=") + 1);
+      else if (l.startsWith("#EXTVLCOPT:http-user-agent=")) ua = l.slice(l.indexOf("=") + 1);
+      else if (l[0] !== "#" && (l.startsWith("http://") || l.startsWith("https://")) && nome) {
         const v = { url: l };
         if (ref) v.referer = ref;
         if (ua) v.userAgent = ua;
-        out.push({ id: "ml_" + id + "_" + n++, name: nome, cat: "\\u2605 Minhas listas", grupo: grupo || "", logo, variants: [v] });
+        out.push({ id: "ml_" + id + "_" + n++, name: nome, cat: "★ Minhas listas", grupo: grupo || "", logo, variants: [v] });
         nome = "";
       }
     }
