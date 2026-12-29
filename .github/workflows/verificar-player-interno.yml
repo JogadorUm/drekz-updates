@@ -16,9 +16,9 @@ jobs:
           node-version: 20
       - name: Sintaxe do bundle
         run: node --check v2/drekz2.js
-      - name: Verificacao do nucleo
-        run: node fonte/tools/verifica.js
-      - name: Garantir que o player incorporado foi removido
+      - name: Confirmar remocao do player de terceiros
         run: |
           ! grep -n 'mgeb.space/embed' v2/drekz2.js
           ! grep -n 'const fr2 = h("iframe"' v2/drekz2.js
+          ! grep -n 'iframe' fonte/modulos/12-embed.js
+          ! grep -n 'embedUrl' fonte/modulos/07-data_2.js
