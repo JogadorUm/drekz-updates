@@ -1,0 +1,24 @@
+name: Verificacao player interno
+on:
+  push:
+    branches:
+      - refactor/internal-player-only-2026-12-29
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Sintaxe do bundle
+        run: node --check v2/drekz2.js
+      - name: Verificacao do nucleo
+        run: node fonte/tools/verifica.js
+      - name: Garantir que o player incorporado foi removido
+        run: |
+          ! grep -n 'mgeb.space/embed' v2/drekz2.js
+          ! grep -n 'const fr2 = h("iframe"' v2/drekz2.js
