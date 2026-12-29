@@ -488,14 +488,13 @@
     return mem.marcas = m;
   }
   var frente4k = (a, M2) => M2 ? [...a.filter((x) => M2[x.trim()] === "4k"), ...a.filter((x) => M2[x.trim()] !== "4k")] : a;
-  var embedUrl = (it, s, e) => it.ponte + (it.ponte.includes("?") ? "&" : "?") + "tipo=" + (it.serie ? "serie" : "filme") + "&id=" + it.tmdb + (it.serie ? "&t=" + s + "&e=" + e : "");
   async function extDe(it) {
     if (it.ext) return it;
     const f = (await fichas()).find((x) => x.id === it.id);
-    if (f && f.ext) Object.assign(it, { ext: 1, ponte: f.ponte, src: f.src, eps: f.eps, tmdb: it.tmdb || f.tmdb });
+    if (f && f.ext) Object.assign(it, { ext: 1, src: f.src, eps: f.eps, tmdb: it.tmdb || f.tmdb });
     else if (!f && it.tmdb) {
       const X = await catx();
-      if (X.tmdb && X.ponte) Object.assign(it, { ext: 1, ponte: X.ponte });
+      if (X.tmdb) Object.assign(it, { ext: 1 });
     }
     return it;
   }
@@ -714,7 +713,7 @@
   var TMGEN = (serie, tm) => Object.keys(gmapa(tm, serie));
   async function tmdbAtivo() {
     const X = await catx();
-    return !!(X.tmdb && X.ponte);
+    return !!X.tmdb;
   }
   function idsDe(j) {
     const a = Array.isArray(j) ? j : j && (j.data || j.results || j.ids || j.items) || [];
@@ -762,8 +761,7 @@
         genres: [],
         letra: /[A-Z]/.test(r.title[0].toUpperCase()) ? r.title[0].toUpperCase() : "#",
         n: norm(r.title),
-        ext: 1,
-        ponte: X.ponte
+        ext: 1
       });
     }
     return out;
