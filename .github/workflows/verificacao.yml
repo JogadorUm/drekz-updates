@@ -26,4 +26,4 @@ jobs:
       - name: Testar parser M3U
         run: node testes/m3u-parser.js
       - name: Validar sintaxe Python
-        run: python3 -m py_compile fonte/tools/montar.py fonte/tools/verifica.js publicar.py publicar_v2.py
+        run: python3 -m py_compile fonte/tools/montar.py publicar.py publicar_v2.py
