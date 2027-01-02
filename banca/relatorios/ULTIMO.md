@@ -1,12 +1,12 @@
 # Relatorio da Banca Drekz
 
-Ciclo 23, 01/01/2027 19:48 (UTC). App publicado: 2.3.36 (build 246).
+Ciclo 24, 02/01/2027 06:02 (UTC). App publicado: 2.3.36 (build 246).
 
 ## Resumo
 2 problema(s) aberto(s), 0 grave(s).
 
 ## Problemas abertos (por gravidade)
-- [MEDIO] Pasta de logs nao encontrada; nao foi possivel olhar os erros. (visto 20x desde 2026-12-25T13:40)
+- [MEDIO] Pasta de logs nao encontrada; nao foi possivel olhar os erros. (visto 21x desde 2026-12-25T13:40)
 - [LEVE] Erro de codigo (1x, v2.3.09, versao antiga: pode ja estar corrigido): promise: The play() request was interrupted by a call to pause(). https://goo.gl/LdLk22 (visto 3x desde 2026-12-25T05:05)
 
 ## Feedback do Supervisor para o Gerente
@@ -15,9 +15,9 @@ Ciclo 23, 01/01/2027 19:48 (UTC). App publicado: 2.3.36 (build 246).
 
 ## Placar (estrelas; 10 estrelas = 1 presente)
 - Vigia de Logs: 6 estrelas, 0 presente(s), ultimas notas [0, 0, 0, 0, 0, 0, 0] -> candidato a substituicao
-- Vigia de Interface e Versao: 46 estrelas, 4 presente(s), ultimas notas [2, 2, 2, 2, 2, 2, 2] -> bem
-- Supervisor: 43 estrelas, 4 presente(s), ultimas notas [2, 2, 2, 2, 2, 2, 2] -> bem
-- Gerente: 44 estrelas, 4 presente(s), ultimas notas [2, 2, 2, 2, 2, 2, 2] -> bem
-- Comunicador: 46 estrelas, 4 presente(s), ultimas notas [2, 2, 2, 2, 2, 2, 2] -> bem
+- Vigia de Interface e Versao: 48 estrelas, 4 presente(s), ultimas notas [2, 2, 2, 2, 2, 2, 2] -> bem
+- Supervisor: 45 estrelas, 4 presente(s), ultimas notas [2, 2, 2, 2, 2, 2, 2] -> bem
+- Gerente: 46 estrelas, 4 presente(s), ultimas notas [2, 2, 2, 2, 2, 2, 2] -> bem
+- Comunicador: 48 estrelas, 4 presente(s), ultimas notas [2, 2, 2, 2, 2, 2, 2] -> bem
 
 _Os presentes sao simbolicos: servem para voce ver quem rende e quem precisa ser trocado._
